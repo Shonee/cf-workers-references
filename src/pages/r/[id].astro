@@ -21,7 +21,7 @@ const feedback = (card = '') =>
 const heading = data.display_title || data.title;
 ---
 
-<Shell lang={data.lang} title={data.title} summary={data.summary}>
+<Shell documentTools lang={data.lang} title={data.title} summary={data.summary}>
   <article data-page={data.id} data-page-title={data.title} data-pagefind-body>
     <header class="hero">
       <div>
@@ -39,9 +39,12 @@ const heading = data.display_title || data.title;
         </h1>
         <p class="summary">{data.summary}</p>
       </div>
-      <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
-        <button data-view-choice="quick" aria-pressed="true">速查</button>
-        <button data-view-choice="read" aria-pressed="false">阅读</button>
+      <div class="layout-controls" data-pagefind-ignore>
+        <button class="width-choice" aria-pressed="true" title="切换标准宽度与全宽">全宽</button>
+        <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
+          <button data-view-choice="quick" aria-pressed="true">速查</button>
+          <button data-view-choice="read" aria-pressed="false">阅读</button>
+        </div>
       </div>
     </header>
     <div class="spread">
@@ -82,7 +85,8 @@ const heading = data.display_title || data.title;
           </section>
         ))}
       </div>
-      <aside class="margin">
+      <aside class="margin" id="doc:panel" aria-label="目录与工具">
+        <button class="panel-close" popovertarget="doc:panel" popovertargetaction="hide" aria-label="关闭目录与工具">关闭 ×</button>
         <details id="toc" open data-pagefind-ignore>
           <summary>本篇目录</summary>
           <nav aria-label="本篇目录">

@@ -22,7 +22,7 @@ sources: [{"id":"manual","url":"https://developer.mozilla.org/en-US/docs/Web/Jav
 ### 先确定是查找还是整串校验
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-正则表达式描述字符模式。查找一段文本是否含数字可以用 `/\d/`；如果要求整串都是数字，就需要起点、终点和重复次数。这里使用 JavaScript 的语法与方法。
+`/\d/` 查找任一数字；`/^\d+$/` 校验整串数字。以下示例使用 JavaScript。
 
 ### 在浏览器试一个正例和一个反例
 <!--ref:card {"id":"playground","kind":"steps","priority":90,"width":"normal","source_ids":["manual","console"]} -->
@@ -95,7 +95,7 @@ digits.lastIndex = 0
 ### 修正点号意外匹配其他字符
 <!--ref:card {"id":"escape-dot","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["manual"]} -->
 
-文件名后缀中的点应匹配字面字符。正则字面量写一个反斜杠；通过字符串创建 RegExp 时，反斜杠还要经过字符串解析。
+字面量用 `\.` 匹配点号。RegExp 字符串需再转义一层：
 
 ```js
 /\.csv$/.test("salesXcsv")                 // false

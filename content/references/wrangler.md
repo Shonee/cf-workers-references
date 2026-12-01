@@ -22,7 +22,7 @@ sources: [{"id":"manual","url":"https://developers.cloudflare.com/workers/static
 ### 区分构建目录与发布工具
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-静态资源是可直接返回给浏览器的 HTML、CSS、脚本等文件。Wrangler 读取配置中的目录，为这些文件提供本地预览或部署。使用 Astro 等框架时先构建站点；练习时可以直接写两个 HTML 文件。
+`HTML / CSS / JS → dist/ → Wrangler 本地预览或部署`。框架项目先构建；练习可以直接创建 HTML。
 
 ### 在项目内安装 Wrangler 4
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
@@ -102,7 +102,7 @@ npx wrangler deploy --dry-run
 ### 缺失页面为何返回首页或错误内容
 <!--ref:card {"id":"verify-fallback","kind":"troubleshooting","priority":95,"width":"normal","source_ids":["manual","routing"]} -->
 
-若访问不存在的地址却显示首页，核对 `assets.not_found_handling` 是否为 `404-page`，同时确认实际发布目录中存在 404.html。保存配置并重新开始本地预览。按终端给出的端口测试（下例为 8787）：
+未知地址返回首页 → 确认 `assets.not_found_handling` 为 `404-page`，且 `dist/404.html` 存在 → 重启预览并复验（示例端口 8787）。
 
 ```sh
 curl -i http://localhost:8787/

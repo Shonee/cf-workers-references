@@ -162,6 +162,26 @@ try {
   assert.equal(await page.locator('.toolbar').isVisible(), false);
   assert.ok(await page.locator('.bibliography').isVisible());
   await page.emulateMedia({ media: 'screen' });
+  const panel = page.locator('.margin');
+  assert.equal(await panel.isVisible(), false);
+  const fullWidth = await page.locator('.page').evaluate(el => el.clientWidth);
+  const cardColumns = await page.locator('.card').evaluateAll(cards =>
+    new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size
+  );
+  assert.ok(cardColumns >= 3, 'wide quick view should use at least three columns');
+  await page.getByRole('button', {name: '全宽'}).click();
+  assert.ok(await page.locator('.page').evaluate(el => el.clientWidth) < fullWidth);
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-width'), 'standard');
+  await page.getByRole('button', {name: '全宽'}).click();
+  await page.locator('.panel-trigger').click();
+  assert.ok(await panel.isVisible());
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.isVisible(), false);
+  await page.locator('.panel-trigger').click();
+  await panel.locator('a[href="#status"]').click();
+  assert.equal(await panel.isVisible(), false);
+  await page.locator('.panel-trigger').click();
   await page.locator('.document-options summary').click();
   await page.locator('#offline').click();
   await page.getByRole('status').filter({ hasText: '已保存本主题' }).waitFor({ timeout: 20000 });
@@ -180,7 +200,7 @@ try {
   await page.locator('#saved').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/r/wrangler/', '/r/javascript/']) {
+    for (const path of ['/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
       await page.goto(origin + path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);

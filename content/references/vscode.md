@@ -22,7 +22,7 @@ sources: [{"id":"manual","url":"https://code.visualstudio.com/docs/configure/key
 ### 用命令名称找到对应快捷键
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-编辑器把动作称为命令，同一个命令在不同系统上可以绑定不同按键。本页用桌面版默认键位。先记住动作名称：忘记组合键时，可以在命令面板按名称搜索并执行。
+忘记按键时，用命令面板按名称执行操作。本页使用桌面版默认键位。
 
 ### 安装桌面版并打开练习目录
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
@@ -79,9 +79,13 @@ sources: [{"id":"manual","url":"https://code.visualstudio.com/docs/configure/key
 ### 为一个命令更换快捷键
 <!--ref:card {"id":"change-binding","kind":"steps","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-在命令面板运行 Preferences: Open Keyboard Shortcuts。按命令名找到目标，点铅笔图标，按下新组合并回车。在练习文件中试用；需要恢复时在同一条目上打开右键菜单，选择 Reset Keybinding。
+1. 命令面板 → Preferences: Open Keyboard Shortcuts。
+2. 找到命令 → 铅笔图标 → 按新组合键 → 回车。
+3. 在练习文件验证。恢复默认用右键 → Reset Keybinding。
 
 ### 按下组合键却执行了别的命令
 <!--ref:card {"id":"diagnose-key","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["manual"]} -->
 
-运行 Developer: Toggle Keyboard Shortcuts Troubleshooting，再把焦点放回出问题的编辑区并按一次组合键。查看输出日志中的按键和最终匹配的命令；对照快捷键列表中的 When 条件，区分编辑区焦点、扩展绑定和用户自定义绑定。再次运行该命令可停止记录。
+1. 运行 `Developer: Toggle Keyboard Shortcuts Troubleshooting`。
+2. 在出问题的编辑区按组合键，核对日志中的按键、匹配命令和 When 条件。
+3. 再次运行同一命令，停止记录。

@@ -22,12 +22,16 @@ sources: [{"id":"manual","url":"https://developer.mozilla.org/en-US/docs/Web/Jav
 ### 根据期望结果选数组方法
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-需要每项对应一个新值，用 `map`；需要保留满足条件的若干项，用 `filter`；只要第一个匹配值，用 `find`。空结果也不同：filter 返回空数组，find 返回 undefined。
+| 目标 | 方法 | 空数组的结果 |
+| --- | --- | --- |
+| 逐项转换 | `map` | `[]` |
+| 筛出所有匹配项 | `filter` | `[]` |
+| 找第一个匹配项 | `find` | `undefined` |
 
 ### 打开控制台运行第一段代码
 <!--ref:card {"id":"playground","kind":"steps","priority":90,"width":"normal","source_ids":["console","manual"]} -->
 
-数组是 JavaScript 内建类型。在 Chrome 新标签页打开开发者工具，选 Console，输入下面的表达式并回车。后续代码也可以在这里逐条执行。
+Chrome → 开发者工具 → Console。直接运行：
 
 ```js
 [3, 5, 8].length
@@ -86,7 +90,7 @@ map 的回调按下表顺序接收参数。
 [3, 5, 8].reduce((sum, n) => sum + n, 0)
 ```
 
-结果是 16。最后一个参数是初始累加值；将输入换成空数组，结果是 0。省略初始值时在空数组上调用 reduce 会抛出 TypeError。
+结果为 16。初始值 `0` 使空数组也能求和；省略它时，空数组会抛出 TypeError。
 
 ### map 结果为什么全是 undefined
 <!--ref:card {"id":"missing-return","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["manual"]} -->

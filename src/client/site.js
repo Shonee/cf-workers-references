@@ -19,6 +19,10 @@ function decorateCode(page) {
     const code = pre.querySelector('code');
     if (!code) continue;
     const lang = code.className.replace(/^language-/, '');
+    if (lang === 'diagram') {
+      pre.classList.add('diagram');
+      continue;
+    }
     const language = { sh: 'Shell', bash: 'Bash', js: 'JavaScript', output: '标准输出' }[lang] || lang || '代码';
     const panel = document.createElement('div');
     panel.className = lang === 'output' ? 'example result' : 'example';
@@ -64,14 +68,26 @@ if (page) {
   write('recent', [id, ...read('recent', []).filter((key) => key !== id)].slice(0, 6));
   const toc = $('#toc'),
     links = [...toc.querySelectorAll('a')];
+  const panel = page.querySelector('.margin');
+  const widthChoice = page.querySelector('.width-choice');
+  widthChoice.onclick = () => {
+    preference('width', root.dataset.width === 'full' ? 'standard' : 'full');
+    widthChoice.setAttribute('aria-pressed', String(root.dataset.width === 'full'));
+  };
+  widthChoice.setAttribute('aria-pressed', String(root.dataset.width === 'full'));
   const mobile = matchMedia('(max-width:700px)');
   function sizeToc() {
-    toc.open = !mobile.matches;
+    const quick = root.dataset.view === 'quick';
+    if (quick && typeof panel.showPopover === 'function') panel.setAttribute('popover', 'auto');
+    else panel.removeAttribute('popover');
+    toc.open = quick || !mobile.matches;
   }
   sizeToc();
   mobile.addEventListener('change', sizeToc);
   toc.addEventListener('click', (event) => {
-    if (mobile.matches && event.target.closest('a')) toc.open = false;
+    if (!event.target.closest('a')) return;
+    if (panel.hasAttribute('popover')) panel.hidePopover();
+    else if (mobile.matches) toc.open = false;
   });
   function refresh() {
     for (const button of page.querySelectorAll('[data-view-choice]'))
@@ -110,6 +126,7 @@ if (page) {
       const view = button.dataset.viewChoice;
       preference('view', view);
       root.dataset.density = densities[view];
+      sizeToc();
       arrangeCards();
       refresh();
       schedule();

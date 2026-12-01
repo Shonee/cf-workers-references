@@ -1,11 +1,11 @@
 ---
 import '../styles/site.css';
 import { href, repo, siteName, build, base } from '../lib/site.mjs';
-const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术速查卡片。' } = Astro.props;
+const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任务查找中文技术速查卡片。' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark" data-base={base} data-view="quick" data-density="compact">
+<html lang={lang} data-theme="dark" data-base={base} data-view="quick" data-width="full" data-density="compact">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,6 +14,7 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
     <script is:inline>
       try {
         const prefs = document.documentElement.dataset;
+        prefs.width = localStorage.getItem('ref:width') === 'standard' ? 'standard' : 'full';
         prefs.theme = localStorage.getItem('ref:theme') || prefs.theme;
         prefs.view = localStorage.getItem('ref:view') === 'read' ? 'read' : 'quick';
         const density = localStorage.getItem('ref:density:' + prefs.view);
@@ -34,6 +35,12 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
           {siteName}
         </a>
         <nav aria-label="全站">
+          {documentTools && (
+            <button class="panel-trigger" popovertarget="doc:panel" aria-controls="doc:panel">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>
+              目录与工具
+            </button>
+          )}
           <a class="index-btn" href={href('')} aria-label="主题目录">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 5h18M3 12h18M3 19h18" />

@@ -36,12 +36,17 @@ sources:
 ### 什么时候使用 json.tool
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["python-docs"]} -->
 
-要确认一段文本能否被 Python 的 JSON 解析器读取，或将压在一行的数据缩进显示，可以直接调用标准库的 json.tool。它检查解析是否成功；必填字段、金额范围等业务规则仍需单独验证。
+`JSON 文本 → json.tool → 缩进输出 / 解析错误`。必填字段和取值范围需另行验证。
 
 ### 安装 Python 并确认模块可用
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install","python-docs"]} -->
 
-macOS / Linux 先运行 `python3 --version`，Windows 运行 `py -3 --version`。缺少解释器时从 [Python 下载页](https://www.python.org/downloads/) 安装 Python 3，Linux 也可用发行版的 python3 包。json.tool 随解释器提供。
+| 平台 | 检查解释器 |
+| --- | --- |
+| macOS / Linux | `python3 --version` |
+| Windows | `py -3 --version` |
+
+缺少解释器时[安装 Python 3](https://www.python.org/downloads/)。json.tool 随解释器提供。
 
 ```sh
 python3 -m json.tool --help
@@ -94,7 +99,7 @@ python3 -m json.tool sample.json pretty.json
 ### 保留可读的中文字符
 <!--ref:card {"id":"unicode","kind":"parameters","priority":90,"width":"normal","source_ids":["python-docs"]} -->
 
-在 Python 3.9 及以上，默认输出的 Unicode 转义可以用 `--no-ensure-ascii` 改为可读字符。沿用上面的 sample.json：
+Python 3.9+：保留原始中文，沿用上例的 `sample.json`。
 
 ```sh
 python3 -m json.tool --no-ensure-ascii sample.json

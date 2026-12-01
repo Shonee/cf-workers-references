@@ -22,7 +22,7 @@ sources: [{"id":"manual","url":"https://pandas.pydata.org/docs/getting_started/i
 ### 选用 DataFrame 还是 Series
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-一张有行和列的订单表适合用 DataFrame；其中一列金额可以作为 Series 计算。下面的代码卡在同一个 Python 会话中执行，示例变量 `orders` 在「构造示例表」中创建。
+`orders` → DataFrame（整表）；`orders["total"]` → Series（单列）。先运行「构造示例表」，后续沿用同一会话。
 
 ### 创建虚拟环境并安装 pandas
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install","venv"]} -->
@@ -35,7 +35,7 @@ python3 -m venv .venv
 .venv/bin/python -c "import pandas as pd; print(pd.__version__)"
 ```
 
-Windows PowerShell 用 `py -3 -m venv .venv` 创建环境，将后两条命令中的解释器替换为 `.\.venv\Scripts\python.exe`。输出版本号后，用同一解释器进入交互会话。
+Windows 用 `py -3 -m venv .venv` 建环境，后两条改用 `.\.venv\Scripts\python.exe`。看到版本号后用该解释器继续。
 
 ### 用两行数据核对表形状
 <!--ref:card {"id":"first-frame","kind":"example","priority":85,"width":"normal","source_ids":["manual"]} -->
@@ -116,4 +116,4 @@ import sys
 print(sys.executable)
 ```
 
-若输出路径不在刚创建的 .venv，切换编辑器的解释器或用虚拟环境中的 Python 重开会话。在终端用这个解释器运行 `-m pip show pandas`，可看到该环境中的安装版本和位置。
+路径不在 `.venv` → 切换到虚拟环境解释器 → 用该解释器执行 `-m pip show pandas` 检查安装位置。

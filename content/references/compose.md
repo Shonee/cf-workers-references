@@ -22,19 +22,20 @@ sources: [{"id":"manual","url":"https://docs.docker.com/reference/cli/docker/com
 ### 从配置文件到服务容器
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["quick"]} -->
 
-Compose 用一个 YAML 文件描述一组服务。服务名是日后查状态和日志用的名字，镜像定义要启动的软件。以下示例在独立练习目录里操作，使用同一份 `compose.yaml`。
+`compose.yaml` 定义服务及镜像。后续在同一练习目录执行；`web` 是示例服务名。
 
 ### 安装 Compose 并检查引擎
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-macOS / Windows 安装并启动 Docker Desktop，其中包含 Compose。Linux 已有 Docker Engine 时，按 [官方安装页](https://docs.docker.com/compose/install/) 选择 Compose 插件。配置好 Docker 的 apt 软件源后可运行 `sudo apt install docker-compose-plugin`。
+- macOS / Windows：安装并启动 Docker Desktop。
+- Linux：已有 Engine 且已配置 Docker apt 源时，执行 `sudo apt install docker-compose-plugin`。其他发行版见[安装指南](https://docs.docker.com/compose/install/)。
 
 ```sh
 docker compose version
 docker info
 ```
 
-第一条验证插件；第二条应输出 Server 信息。如果只显示客户端信息并报连接错误，先启动 Docker Desktop 或 Linux 的 Docker 服务。
+`version` 应显示插件版本，`info` 应包含 Server。连接失败时先启动 Docker 引擎。
 
 ### 在本机启动一个网页服务
 <!--ref:card {"id":"first-service","kind":"steps","priority":85,"width":"normal","source_ids":["quick","ports"]} -->
@@ -112,7 +113,7 @@ docker compose logs --since 10m --tail 20 web
 ### 解决宿主机端口已占用
 <!--ref:card {"id":"port-conflict","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["ports","manual"]} -->
 
-若启动时提示 `port is already allocated`，把示例映射改为 `127.0.0.1:8081:80`，保留容器端口 80。在同一目录重新应用配置，然后查询实际地址。
+`port is already allocated` → 将映射改为 `127.0.0.1:8081:80` → 重新应用并确认宿主机端口：
 
 ```sh
 docker compose up -d web

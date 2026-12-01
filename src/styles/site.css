@@ -437,6 +437,14 @@ pre {
 }
 .prose pre code { font: inherit; }
 .example { border-radius: 6px; }
+.prose pre.diagram {
+  padding: 9px 12px;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 4px;
+  background: var(--tint);
+  font: 13px/1.5 var(--mono);
+  white-space: pre;
+}
 .example.result {
   background: var(--output);
   border-inline-start: 2px solid var(--line);
@@ -639,21 +647,12 @@ dialog::backdrop {
 [data-density='compact'] {
   --entry: 12px;
 }
-[data-view='quick'] .grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 20px;
-}
 [data-density='compact'] .prose { font-size: 15px; line-height: 1.65; }
 [data-density='compact'] .prose > :last-child { margin-bottom: 0; }
 [data-density='compact'] .example { padding: 0 12px 10px; margin: 8px 0; }
 [data-density='compact'] .codehead, [data-density='compact'] .codehead button { min-height: 30px; }
 [data-density='compact'] pre { font-size: 14px; }
 [data-view='read'] .card-heading h3 { font-size: 19px; }
-[data-view='quick'] .wide,
-[data-view='quick'] .full {
-  grid-column: 1/-1;
-}
 @media (max-width: 950px) {
   :root {
     --rail: 170px;
@@ -746,11 +745,64 @@ dialog::backdrop {
     grid-template-columns: 80px 1fr;
     gap: 0 12px;
   }
-  [data-view='quick'] .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .footer {
     margin-top: 24px;
+  }
+}
+.layout-controls { display: flex; flex: none; gap: 8px; align-items: center; }
+.panel-trigger, .panel-close, .width-choice { display: none; }
+@media screen {
+  [data-view='quick'] body:has([data-page]) { --mast-height: 56px; }
+  [data-view='quick'][data-width='full'] body:has([data-page]) :is(.page,.mast-inner,.footer) {
+    width: calc(100% - clamp(32px, 4vw, 72px));
+  }
+  [data-view='quick'] .spread { display: block; }
+  [data-view='quick'] .chapters {
+    columns: 330px 4;
+    column-gap: clamp(16px, 1.75vw, 30px);
+    column-rule: 1px solid var(--line);
+  }
+  [data-view='quick'] .group-title {
+    break-after: avoid;
+    margin: 0;
+    padding: 12px 0 4px;
+    font: 620 16px/1.4 var(--sans);
+  }
+  [data-view='quick'] .card {
+    break-inside: avoid;
+    padding-block: var(--entry);
+  }
+  [data-view='quick'] .card:is(.wide,.full) { column-span: all; }
+  [data-view='quick'][data-density='compact'] .card { padding-block: 8px; }
+  [data-view='quick'] .card-heading { gap: 4px; margin-bottom: 4px; }
+  [data-view='quick'] .card-heading h3 { font-size: 16px; }
+  [data-view='quick'][data-density='compact'] .prose { font-size: 14px; line-height: 1.55; }
+  [data-view='quick'][data-density='compact'] .prose :is(p, ul, ol, table):not(:last-child) { margin-bottom: 6px; }
+  [data-view='quick'] .prose :is(th,td) { padding: 4px 8px; }
+  [data-view='quick'] .hero { padding-block: 8px 12px; }
+  [data-view='quick'] .hero .path a { min-height: 28px; }
+  [data-view='quick'] body:has(.margin[popover]) .panel-trigger, [data-view='quick'] .width-choice {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 36px; padding-inline: 9px; font-size: 14px; border: 1px solid var(--line); border-radius: 6px;
+  }
+  .width-choice[aria-pressed='true'] { text-decoration: none; background: var(--tint); }
+  .spread .margin[popover] {
+    display: none;
+    position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 10;
+    width: min(340px, 92vw); height: 100dvh; max-height: none; padding: 16px 20px;
+    background: var(--paper); color: var(--ink); border: 0; border-left: 1px solid var(--rule);
+    box-shadow: -8px 0 30px #0002; overflow: auto; overscroll-behavior: contain;
+  }
+  .spread .margin:popover-open { display: block; }
+  .margin[popover]::backdrop { background: #080d172b; }
+  .margin[popover] .panel-close { float: right; display: block; min-height: 40px; padding-inline: 8px; font-size: 14px; }
+  .margin[popover] #toc nav { clear: both; }
+  @media (max-width: 700px) {
+    [data-view='quick'] .layout-controls { margin-top: 8px; }
+    [data-view='quick'] .view-switch { margin-top: 0; }
+    [data-view='quick'] .mast nav { gap: 2px; }
+    [data-view='quick'] .mast:has(.panel-trigger) .index-btn { display: none; }
+    [data-view='quick'] .chapters { columns: 1; }
   }
 }
 @media print {
@@ -789,7 +841,8 @@ dialog::backdrop {
   [data-view='quick'] .grid {
     display: block;
   }
-  .margin {
+  .margin, .margin[popover] {
+    display: block; border: 0; width: auto; margin: 0; color: var(--ink); background: transparent;
     position: static;
     max-height: none;
     overflow: visible;

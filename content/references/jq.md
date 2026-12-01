@@ -22,12 +22,23 @@ sources: [{"id":"manual","url":"https://jqlang.org/manual/","label":"技术手�
 ### 阅读 jq 命令的三个部分
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["v16"]} -->
 
-jq 把输入的每个 JSON 值交给一个过滤器。命令形式是 `jq '过滤器' 文件名`；省略文件名时从标准输入读取。`.` 表示原样输出当前值，`.city` 读取对象的 city 字段。
+| 调用 | 输入 |
+| --- | --- |
+| `jq '.city' data.json` | 文件 |
+| `jq '.city'` | 标准输入 |
+
+`.` 原样输出当前值，`.city` 取字段。
 
 ### 安装 jq 并检查版本
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-macOS 已安装 Homebrew 时运行 `brew install jq`；Debian / Ubuntu 运行 `sudo apt install jq`。Windows 可在 [官方下载页](https://jqlang.org/download/) 选择对应架构的可执行文件，命名为 `jq.exe` 并放入 PATH 中的目录。重新打开终端运行 `jq --version`，输出应以 `jq-` 开头。
+| 平台 | 安装 |
+| --- | --- |
+| macOS（Homebrew） | `brew install jq` |
+| Debian / Ubuntu | `sudo apt install jq` |
+| Windows | 从[下载页](https://jqlang.org/download/)取对应架构，命名为 `jq.exe` 并加入 PATH |
+
+重开终端运行 `jq --version`，应输出 `jq-…`。
 
 ### 从标准输入读取数组
 <!--ref:card {"id":"first-input","kind":"example","priority":85,"width":"normal","source_ids":["v16"]} -->
@@ -92,7 +103,7 @@ printf '%s\n' '{"city":null}' | jq -r '.city // "未知"'
 ### 排查无法按字段索引数组
 <!--ref:card {"id":"inspect-type","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["v16"]} -->
 
-如果 `.city` 报 `Cannot index array with string`，先把过滤器改成 `type`。结果为 `"array"` 时，需要先用 `.[]` 逐个取出元素，再访问对象字段。
+`Cannot index array with string` → 用 `type` 检查输入 → 若为 `array`，先 `.[]` 再 `.city`。
 
 ```sh
 printf '%s\n' '[{"city":"上海"}]' | jq -r '.[] | .city'

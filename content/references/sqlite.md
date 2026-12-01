@@ -22,23 +22,35 @@ sources: [{"id":"manual","url":"https://www.sqlite.org/lang.html","label":"技�
 ### 区分数据库文件和命令行工具
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["shell"]} -->
 
-SQLite 将数据保存在本地，无需启动数据库服务器。`sqlite3` 是执行 SQL 的命令行工具。在终端运行它后，提示符变为 `sqlite>`；SQL 通常以分号结束，`.tables` 等点命令单独占一行。
+`sqlite3` 是终端工具，数据库可存为本地文件。提示符 `sqlite>` 下，SQL 以分号结束，点命令独占一行。
+
+```diagram
+sqlite3 CLI            SQLite
+    |--- SELECT ...; ---->|
+    |<------ rows --------|
+```
 
 ### 安装 sqlite3 并检查版本
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install","shell"]} -->
 
-先在终端运行 `sqlite3 --version`。Debian / Ubuntu 可用 `sudo apt install sqlite3`；macOS 可先检查系统自带的程序。Windows 从 [官方下载页](https://sqlite.org/download.html) 获取匹配架构的 sqlite-tools 压缩包，解压后在该目录的 PowerShell 运行 `.\sqlite3.exe --version`。
+| 平台 | 安装或验证 |
+| --- | --- |
+| macOS | `sqlite3 --version` |
+| Debian / Ubuntu | `sudo apt install sqlite3` |
+| Windows | 解压 [sqlite-tools](https://sqlite.org/download.html)，运行 `.\sqlite3.exe --version` |
+
+安装后运行 `sqlite3 --version`，确认输出为 3.x。
 
 ### 打开内存库做第一次查询
 <!--ref:card {"id":"first-session","kind":"command","priority":85,"width":"normal","source_ids":["shell"]} -->
 
-在终端运行 `sqlite3 :memory:`，然后在出现的提示符下输入：
+终端执行 `sqlite3 :memory:`，在 `sqlite>` 下输入：
 
 ```sql
 SELECT 2 + 3 AS total;
 ```
 
-应得到 5。保持此会话打开，继续下一组创建演示表；输入 `.quit` 会关闭会话并释放内存库。
+结果为 **5**。继续用当前会话；`.quit` 会释放内存库。
 
 ## 查询
 
@@ -97,12 +109,12 @@ CREATE INDEX sales_city ON sales(city);
 EXPLAIN QUERY PLAN SELECT * FROM sales WHERE city = '上海';
 ```
 
-比较是否由 `SCAN` 变为使用 `sales_city` 的 `SEARCH`。计划取决于数据分布和 SQLite 版本，索引是否提速需用实际数据计时。
+比较 `SCAN` 和 `SEARCH … USING INDEX sales_city`。实际计划取决于版本与数据分布。
 
 ### 定位 no such table
 <!--ref:card {"id":"missing-table","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["shell"]} -->
 
-在 sqlite3 提示符中运行以下点命令，查看实际打开的文件以及当前连接中的表。若本页的 sales 不在列表里，重新运行建表和插入示例；临时表只在创建它的连接中可见。
+在 `sqlite>` 检查所连数据库和表。缺少 `sales` 时，在当前连接重新建临时表。
 
 ```text
 .databases

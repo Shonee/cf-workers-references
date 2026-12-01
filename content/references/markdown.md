@@ -22,12 +22,12 @@ sources: [{"id":"manual","url":"https://github.github.com/gfm/","label":"技术�
 ### 从纯文本组织一份说明
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual","writing"]} -->
 
-GitHub 使用 Markdown 渲染 README、Issue 和拉取请求中的说明。`#` 写文档标题，`##` 划分主题，`###` 表示主题下的任务。保留层级有助于生成可导航的大纲。
+README、Issue、PR 均支持 Markdown。标题依次用 `# 文档`、`## 主题`、`### 任务`。
 
 ### 在 Issue 草稿里预览第一段内容
 <!--ref:card {"id":"playground","kind":"steps","priority":90,"width":"normal","source_ids":["writing"]} -->
 
-打开允许你创建 Issue 的仓库，进入新 Issue 的正文编辑框，输入下面的文本，再切到 Preview。应看到一个二级标题和两项列表。预览练习无需提交 Issue，也无需安装软件。
+新 Issue → 正文编辑框 → 输入示例 → Preview。应看到标题和两项列表，无需提交。
 
 ```markdown
 ## 发布前检查
@@ -94,7 +94,7 @@ git status
 ## Install
 ```
 
-渲染后点击链接应定位到 Install。对于含标点或重名的标题，直接从渲染后的标题旁复制链接，避免猜测生成的片段名。
+点链接应跳至 Install；重名或带标点时，从渲染后的标题旁复制链接。
 
 ### 修复单元格里的竖线导致错列
 <!--ref:card {"id":"table-pipe","kind":"troubleshooting","priority":95,"width":"normal","source_ids":["tables"]} -->

@@ -22,12 +22,22 @@ sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"
 ### 理解工作区、暂存区和提交
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-工作区是正在编辑的文件；`git add` 把选定内容放入暂存区；`git commit` 将暂存区记录成一次提交。在本地创建仓库和提交不需要 GitHub 账号。
+```diagram
+工作区 ──git add──→ 暂存区 ──git commit──→ 本地历史
+```
+
+本地提交无需 GitHub 账号。
 
 ### 安装 Git 并检查版本
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-macOS 可在终端运行 `git --version`，按系统提示安装命令行工具。Debian / Ubuntu 用 `sudo apt install git`。Windows 从 [Git 安装指南](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) 进入 Git for Windows 安装程序，完成后打开 Git Bash。运行 `git --version`，本页示例适用 2.23 及以上。
+| 平台 | 安装 |
+| --- | --- |
+| macOS | 运行 `git --version`，按提示安装命令行工具 |
+| Debian / Ubuntu | `sudo apt install git` |
+| Windows | 安装 [Git for Windows](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)，打开 Git Bash |
+
+验证：`git --version`，本页适用 2.23+。
 
 ### 在练习仓库创建第一次提交
 <!--ref:card {"id":"first-commit","kind":"steps","priority":85,"width":"normal","source_ids":["manual"]} -->
@@ -91,7 +101,7 @@ git rev-parse --short HEAD
 ### 推送被拒时检查远端进度
 <!--ref:card {"id":"force-with-lease","kind":"troubleshooting","priority":70,"width":"normal","source_ids":["push-manual"]} -->
 
-当前分支配置了上游时，先更新远端跟踪引用，再比较双方各自新增的提交。输出中的左箭头指向本地独有提交，右箭头指向上游独有提交。
+已配置上游分支时：先 fetch，再比较提交。`<` 表示仅本地，`>` 表示仅上游。
 
 ```bash
 git fetch origin
@@ -114,7 +124,7 @@ git log --follow --oneline -- note.txt
 ### 定位当前仓库根目录
 <!--ref:card {"id":"missing-repo","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["manual"]} -->
 
-遇到 `not a git repository`，先运行下面的命令。在仓库内会打印根目录，在仓库外会报错。已有项目应先切换到它的目录；只有确实要把新目录作为仓库时才运行 `git init`。
+成功时输出仓库根目录。报 `not a git repository` 时先切回项目目录；新建仓库才使用 `git init`。
 
 ```sh
 git rev-parse --show-toplevel
