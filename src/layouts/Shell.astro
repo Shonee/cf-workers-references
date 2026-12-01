@@ -5,7 +5,7 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark" data-base={base} data-view="quick" data-density="compact">
+<html lang={lang} data-base={base} data-view="quick" data-density="compact">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,7 +14,6 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
     <script is:inline>
       try {
         const prefs = document.documentElement.dataset;
-        prefs.theme = localStorage.getItem('ref:theme') || prefs.theme;
         prefs.view = localStorage.getItem('ref:view') === 'read' ? 'read' : 'quick';
         const density = localStorage.getItem('ref:density:' + prefs.view);
         prefs.density = density || (prefs.view === 'quick' ? 'compact' : 'normal');
@@ -68,17 +67,7 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
           {build.dirty ? ' · 本地修改' : ''}
         </a>
       </div>
-      <div>
-        <a href={repo}>GitHub ↗</a>{' '}
-        <label>
-          外观{' '}
-          <select id="theme">
-            <option value="system">跟随系统</option>
-            <option value="light">浅色</option>
-            <option value="dark">深色</option>
-          </select>
-        </label>
-      </div>
+      <a href={repo}>GitHub ↗</a>
     </footer>
     <dialog data-picker aria-label="搜索手册">
       <form role="search" class="dialog-head">

@@ -1,8 +1,11 @@
 // Optional display metadata. The Markdown library remains the source of the catalogue.
 export const topicArt = {
+  arthas: { glyph: 'A', color: '#254f68', name: 'Arthas', badge: 'JVM', note: '调用耗时、线程与 Dubbo 服务发现' },
+  awk: { glyph: '$1', color: '#71512c', name: 'awk', note: '按字段过滤、分组与汇总' },
   compose: { icon: 'docker', color: '#175787', name: 'Docker Compose', note: '服务状态、日志与配置' },
   curl: { glyph: '>_', color: '#245d51', name: 'curl', badge: 'HTTP', note: '响应头、请求错误与超时' },
   git: { icon: 'git', color: '#873d34', name: 'Git', note: '工作区、差异与提交历史' },
+  grep: { glyph: '-E', color: '#315e50', name: 'grep', note: '日志匹配、上下文与退出码' },
   'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
   javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
   jq: { glyph: '{}', color: '#494277', name: 'jq', badge: 'JSON', note: '提取字段与过滤数组' },

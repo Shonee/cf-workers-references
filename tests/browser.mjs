@@ -67,7 +67,13 @@ try {
   const columns = () => page.locator('.topics-grid').evaluate(
     (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
   );
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.evaluate(() => localStorage.setItem('ref:theme', 'dark'));
+  await page.reload();
+  assert.equal(await page.locator('#theme').count(), 0);
+  for (const scheme of ['light', 'dark', 'light']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).colorScheme), scheme);
+  }
   assert.equal(await columns(), 4);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await columns(), 2);
@@ -153,7 +159,7 @@ try {
   await page.locator('#favorite').click();
   await page.locator('#density').click();
   assert.deepEqual(await layout(), ['read', 'compact']);
-  await page.selectOption('#theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
   assert.deepEqual(await layout(), ['read', 'compact']);
   await page.getByRole('button', {name: '速查', exact: true}).click();

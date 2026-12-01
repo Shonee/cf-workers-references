@@ -9,10 +9,6 @@ function preference(key, value, storageKey = key) {
     localStorage.setItem('ref:' + storageKey, value);
   } catch {}
 }
-const theme = $('#theme');
-theme.value = root.dataset.theme || 'system';
-theme.onchange = () => preference('theme', theme.value);
-
 function decorateCode(page) {
   let sequence = 0;
   for (const pre of page.querySelectorAll('.prose pre')) {
@@ -38,6 +34,10 @@ function decorateCode(page) {
     header.append(label, copy);
     const text = code.textContent.replace(/\n$/, '');
     const lines = text.split('\n');
+    if (lines.length === 1 && lang !== 'output') {
+      panel.classList.add('single-line');
+      copy.title = language + ' · 复制代码';
+    }
     if (lines.length > 10) {
       label.textContent = pre.closest('.card').querySelector('h3').textContent + ' · ' + language;
       const tail = document.createElement('span');
