@@ -759,23 +759,52 @@ dialog::backdrop {
   [data-view='quick'] .spread { display: block; }
   [data-view='quick'] .chapters {
     columns: 330px 4;
-    column-gap: clamp(16px, 1.75vw, 30px);
-    column-rule: 1px solid var(--line);
+    column-gap: clamp(14px, 1.3vw, 22px);
+    padding-top: 12px;
+    --card-gap: 16px;
+    --card-inset: 14px;
+    --card-surface: light-dark(white, #161f30);
   }
+  [data-view='quick'][data-density='compact'] .chapters {
+    --card-gap: 10px;
+    --card-inset: 10px;
+  }
+  [data-view='quick'] .group { --section-color: var(--accent); }
+  [data-view='quick'] .group:nth-child(4n + 2) { --section-color: light-dark(#34689c, #8bb7e5); }
+  [data-view='quick'] .group:nth-child(4n + 3) { --section-color: light-dark(#785694, #c2a2dd); }
+  [data-view='quick'] .group:nth-child(4n) { --section-color: light-dark(#895e23, #dcba83); }
   [data-view='quick'] .group-title {
     break-after: avoid;
-    margin: 0;
-    padding: 12px 0 4px;
+    margin: 0 0 6px;
+    color: var(--section-color);
     font: 620 16px/1.4 var(--sans);
   }
   [data-view='quick'] .card {
     break-inside: avoid;
-    padding-block: var(--entry);
+    margin: 0 0 var(--card-gap);
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, var(--rule));
+    border-radius: 9px;
+    background: var(--card-surface);
   }
   [data-view='quick'] .card:is(.wide,.full) { column-span: all; }
-  [data-view='quick'][data-density='compact'] .card { padding-block: 8px; }
-  [data-view='quick'] .card-heading { gap: 4px; margin-bottom: 4px; }
-  [data-view='quick'] .card-heading h3 { font-size: 16px; }
+  [data-view='quick'] .card:has(h3:target) { border-color: var(--section-color); }
+  [data-view='quick'] .card-heading {
+    gap: 4px;
+    margin: 0;
+    padding: 3px 5px 3px var(--card-inset);
+    border-bottom: 1px solid var(--line);
+    border-radius: 8px 8px 0 0;
+    background: color-mix(in srgb, var(--section-color) 9%, var(--card-surface));
+  }
+  [data-view='quick'] .card-heading h3 {
+    padding-inline-start: 8px;
+    border-inline-start: 3px solid var(--section-color);
+    font-size: 16px;
+  }
+  [data-view='quick'] .card > .prose { padding: 8px var(--card-inset) var(--card-inset); }
+  [data-view='quick'] .card > .prose > :first-child { margin-top: 0; }
+  [data-view='quick'] .card > .prose > :last-child { margin-bottom: 0; }
   [data-view='quick'][data-density='compact'] .prose { font-size: 14px; line-height: 1.55; }
   [data-view='quick'][data-density='compact'] .prose :is(p, ul, ol, table):not(:last-child) { margin-bottom: 6px; }
   [data-view='quick'] .prose :is(th,td) { padding: 4px 8px; }
