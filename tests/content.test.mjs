@@ -6,7 +6,8 @@ import { importLegacy } from '../scripts/import.mjs';
 const raw = readFileSync('content/references/git.md', 'utf8');
 test('Markdown validates structure, source IDs, raw HTML, code fences and publication gates', () => {
   const doc = parseReference(raw);
-  assert.equal(cardsOf(doc).length, 5);
+  const expectedCards = [...raw.matchAll(/^<!--ref:card (.+) -->$/gm)].map((m) => JSON.parse(m[1]).id);
+  assert.deepEqual(cardsOf(doc).map((card) => card.id), expectedCards);
   assert.ok(isPublished(doc));
   for (const broken of [
     raw.replace('"diff"', '"status"'),

@@ -196,8 +196,8 @@ try {
   await fixture.route('**/r/jq/', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
-      /<pre><code[^>]*>[\s\S]*?<\/code><\/pre>/,
-      [lines.slice(0, 10), lines].map((block, i) =>
+      /(<h3 id="field">[\s\S]*?)<pre><code[^>]*>[\s\S]*?<\/code><\/pre>/,
+      (_, heading) => heading + [lines.slice(0, 10), lines].map((block, i) =>
         '<pre><code class="language-' + (i ? 'output' : 'sh') + '">' +
         block.join('\n') + '\n</code></pre>'
       ).join(''),

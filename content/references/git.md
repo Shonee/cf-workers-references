@@ -2,7 +2,7 @@
 schema_version: 1
 id: "git"
 title: "Git"
-summary: "查看工作区、检查差异，追踪一次提交的来历。"
+summary: "从安装和第一次提交开始，检查暂存区、追踪文件历史并处理分支问题。"
 category: "workflow"
 version: "Git 2.23+"
 lang: "zh-CN"
@@ -12,10 +12,39 @@ status: "reviewed"
 visibility: "public"
 updated_at: "2026-12-01"
 last_verified_at: "2026-12-01"
-sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"},{"id":"push-manual","url":"https://git-scm.com/docs/git-push","label":"git push 手册"}]
+sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"},{"id":"push-manual","url":"https://git-scm.com/docs/git-push","label":"git push 手册"},{"id":"install","url":"https://git-scm.com/book/en/v2/Getting-Started-Installing-Git","label":"Git 安装指南"},{"id":"history","url":"https://git-scm.com/docs/git-log","label":"git log 手册"}]
 ---
 
 # Git
+
+## 认识仓库与安装 Git
+
+### 理解工作区、暂存区和提交
+<!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
+
+工作区是正在编辑的文件；`git add` 把选定内容放入暂存区；`git commit` 将暂存区记录成一次提交。在本地创建仓库和提交不需要 GitHub 账号。
+
+### 安装 Git 并检查版本
+<!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
+
+macOS 可在终端运行 `git --version`，按系统提示安装命令行工具。Debian / Ubuntu 用 `sudo apt install git`。Windows 从 [Git 安装指南](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) 进入 Git for Windows 安装程序，完成后打开 Git Bash。运行 `git --version`，本页示例适用 2.23 及以上。
+
+### 在练习仓库创建第一次提交
+<!--ref:card {"id":"first-commit","kind":"steps","priority":85,"width":"normal","source_ids":["manual"]} -->
+
+在新的练习目录中使用 POSIX shell 或 Git Bash。两条 config 只设置当前仓库的提交署名。
+
+```sh
+git init
+git config user.name "Reference Demo"
+git config user.email "demo@example.org"
+printf 'first note\n' > note.txt
+git add note.txt
+git commit -m "Add first note"
+git log -1 --oneline
+```
+
+末行会显示一个短提交号和 `Add first note`。
 
 ## 工作区
 
@@ -70,3 +99,23 @@ git log --oneline --left-right HEAD...@{upstream}
 ```
 
 推送选项 `--force` 允许覆盖远端历史。使用 `--force-with-lease=<refname>:<expect>` 可以要求远端引用仍指向已核对的提交。团队共享分支应先确认协作约定。
+
+## 文件历史与常见问题
+
+### 跟踪改名之前的文件历史
+<!--ref:card {"id":"follow-file","kind":"command","priority":95,"width":"normal","source_ids":["history"]} -->
+
+在已有提交的练习仓库中运行。把路径改为当前文件名，`--follow` 追踪单个文件的重命名，`--` 将路径与选项分开。
+
+```sh
+git log --follow --oneline -- note.txt
+```
+
+### 定位当前仓库根目录
+<!--ref:card {"id":"missing-repo","kind":"troubleshooting","priority":90,"width":"normal","source_ids":["manual"]} -->
+
+遇到 `not a git repository`，先运行下面的命令。在仓库内会打印根目录，在仓库外会报错。已有项目应先切换到它的目录；只有确实要把新目录作为仓库时才运行 `git init`。
+
+```sh
+git rev-parse --show-toplevel
+```

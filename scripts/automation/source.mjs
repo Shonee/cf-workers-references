@@ -24,6 +24,10 @@ const trusted = new Set([
   'jqlang.org',
   'github.github.com',
   'docs.github.com',
+  'docs.python.org',
+  'www.python.org',
+  'developer.chrome.com',
+  'learn.microsoft.com',
 ]);
 export async function snapshot(api, number) {
   const issue = await api('/issues/' + number);

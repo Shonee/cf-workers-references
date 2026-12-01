@@ -17,7 +17,8 @@ body:
     id: task
     attributes:
       label: 任务、命令和预期结果
-      description: 写明操作前提、要解决的问题和实际观察。
+      description: 新主题可按用途、安装或练习环境、首次使用、进阶场景和故障解决提供资料。更新已有主题时，只需说明要补哪项任务。
+      placeholder: "例如：Ubuntu 安装命令、验证版本的输出、第一次请求的预期结果，或一次失败的现象与复验步骤。"
     validations:
       required: true
   - type: textarea
