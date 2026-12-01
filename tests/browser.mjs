@@ -134,31 +134,30 @@ try {
     await page.evaluate(() => navigator.clipboard.readText()),
     'git status --short --branch',
   );
-  await status.locator('.card-options summary').click();
-  await status.getByText('复制链接').click();
+  await status.getByRole('button', { name: /复制本节链接/ }).click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
     origin + '/r/git/#status',
   );
-  await status.getByText('固定卡片').click();
+  await status.getByRole('button', { name: /固定到首页/ }).click();
+  assert.equal(await status.locator('[data-pin]').getAttribute('aria-pressed'), 'true');
+  await status.locator('.section-more summary').click();
+  assert.match(await status.getByText('报告本节错误').getAttribute('href'), /card=status/);
+  assert.ok(await status.getByText(/来源 · /).first().isVisible());
+  await status.locator('.section-more summary').click();
+  const layout = () => page.locator('html').evaluate((el) => [el.dataset.view, el.dataset.density]);
+  assert.deepEqual(await layout(), ['quick', 'compact']);
+  await page.getByRole('button', {name: '阅读', exact: true}).click();
+  assert.deepEqual(await layout(), ['read', 'normal']);
   await page.locator('.document-options summary').click();
   await page.locator('#favorite').click();
-  await page.locator('#view').click();
   await page.locator('#density').click();
+  assert.deepEqual(await layout(), ['read', 'compact']);
   await page.selectOption('#theme', 'dark');
   await page.reload();
-  assert.deepEqual(
-    await page.evaluate(() =>
-      ['theme', 'density', 'view'].map((k) => document.documentElement.dataset[k]),
-    ),
-    ['dark', 'compact', 'quick'],
-  );
-  await status.locator('.code-options summary').click();
-  await status.getByText('换行').click();
-  assert.equal(await status.locator('pre.wrap').count(), 0);
-  await status.getByText('换行').click();
-  await status.getByText('放大').click();
-  assert.ok(await status.locator('pre.zoom.wrap').count());
+  assert.deepEqual(await layout(), ['read', 'compact']);
+  await page.getByRole('button', {name: '速查', exact: true}).click();
+  assert.deepEqual(await layout(), ['quick', 'compact']);
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.locator('.toolbar').isVisible(), false);
   assert.ok(await page.locator('.bibliography').isVisible());
@@ -187,6 +186,41 @@ try {
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);
     }
   }
+  // Exercise the boundary with the production page and scripts without publishing test content.
+  const lines = Array.from({length: 11}, (_, i) => 'line ' + (i + 1));
+  lines[1] = 'x'.repeat(360);
+  const fixture = await browser.newPage({
+    serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  fixture.on('pageerror', (error) => errors.push(error.message));
+  await fixture.route('**/r/jq/', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /<pre><code[^>]*>[\s\S]*?<\/code><\/pre>/,
+      [lines.slice(0, 10), lines].map((block, i) =>
+        '<pre><code class="language-' + (i ? 'output' : 'sh') + '">' +
+        block.join('\n') + '\n</code></pre>'
+      ).join(''),
+    );
+    await route.fulfill({response, body});
+  });
+  await fixture.goto(origin + '/r/jq/');
+  const card = fixture.locator('.card').filter({has: fixture.locator('#field')});
+  const short = card.locator('.example').first(), long = card.locator('.result');
+  assert.equal(await short.locator('.fold-code').count(), 0);
+  assert.equal(await long.locator('.codehead small').textContent(), '选取对象字段 · 标准输出');
+  assert.equal(await long.locator('code').innerText(), lines.slice(0, 3).join('\n'));
+  await long.getByRole('button', {name:'复制输出'}).click();
+  assert.equal(await fixture.evaluate(() => navigator.clipboard.readText()), lines.join('\n'));
+  await long.getByRole('button', {name:'展开全部 11 行'}).click();
+  assert.equal((await long.locator('code').innerText()).trimEnd(), lines.join('\n'));
+  await long.getByRole('button', {name:'收起至前 3 行'}).click();
+  await fixture.setViewportSize({width: 320, height: 800});
+  assert.equal(await long.locator('pre').evaluate(el =>
+    getComputedStyle(el).whiteSpace === 'pre-wrap' && el.scrollWidth <= el.clientWidth), true);
+  await fixture.emulateMedia({media: 'print'});
+  assert.equal(await long.locator('.code-tail').isVisible(), true);
+  await fixture.close();
   assert.deepEqual(errors, []);
   console.log(
     'Workers 本地服务、404、Markdown、Pagefind 小节、复制、偏好、打印、收藏、离线与 4 种视口通过',

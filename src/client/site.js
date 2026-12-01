@@ -3,10 +3,10 @@ import { read, write, toggle, notice } from './storage.js';
 
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
-function preference(key, value) {
+function preference(key, value, storageKey = key) {
   root.dataset[key] = value;
   try {
-    localStorage.setItem('ref:' + key, value);
+    localStorage.setItem('ref:' + storageKey, value);
   } catch {}
 }
 const theme = $('#theme');
@@ -14,50 +14,47 @@ theme.value = root.dataset.theme || 'system';
 theme.onchange = () => preference('theme', theme.value);
 
 function decorateCode(page) {
+  let sequence = 0;
   for (const pre of page.querySelectorAll('.prose pre')) {
-    const lang = pre.querySelector('code')?.className.replace(/^language-/, '') || '';
-    const previous = pre.previousElementSibling;
-    if (lang === 'output' && previous?.classList.contains('example')) {
-      const result = document.createElement('div'),
-        label = document.createElement('small');
-      result.className = 'result';
-      label.textContent = '标准输出';
-      previous.append(result);
-      result.append(label, pre);
-      continue;
-    }
-    const panel = document.createElement('div'),
-      header = document.createElement('div');
-    panel.className = 'example';
+    const code = pre.querySelector('code');
+    if (!code) continue;
+    const lang = code.className.replace(/^language-/, '');
+    const language = { sh: 'Shell', bash: 'Bash', js: 'JavaScript', output: '标准输出' }[lang] || lang || '代码';
+    const panel = document.createElement('div');
+    panel.className = lang === 'output' ? 'example result' : 'example';
+    const header = document.createElement('div');
     header.className = 'codehead';
     header.setAttribute('data-pagefind-ignore', '');
     const label = document.createElement('small');
-    label.textContent = { sh: 'Shell', bash: 'Bash', js: 'JavaScript' }[lang] || lang || '代码';
-    const options = document.createElement('details'),
-      summary = document.createElement('summary');
-    options.className = 'code-options';
-    summary.textContent = '显示';
-    options.append(summary);
-    const tools = document.createElement('div');
-    options.append(tools);
+    label.textContent = language;
     const copy = document.createElement('button');
     copy.dataset.code = 'copy';
-    copy.textContent = '复制代码';
+    copy.textContent = lang === 'output' ? '复制输出' : '复制代码';
     copy.className = 'copy-button';
-    for (const [action, name] of [
-      ['wrap', '换行'],
-      ['zoom', '放大'],
-    ]) {
-      const button = document.createElement('button');
-      button.dataset.code = action;
-      button.textContent = name;
-      button.setAttribute('aria-pressed', String(action === 'wrap'));
-      tools.append(button);
+    header.append(label, copy);
+    const text = code.textContent.replace(/\n$/, '');
+    const lines = text.split('\n');
+    if (lines.length > 10) {
+      label.textContent = pre.closest('.card').querySelector('h3').textContent + ' · ' + language;
+      const tail = document.createElement('span');
+      tail.className = 'code-tail';
+      tail.id = 'code:tail:' + ++sequence;
+      tail.textContent = '\n' + lines.slice(3).join('\n') + '\n';
+      code.replaceChildren(lines.slice(0, 3).join('\n'), tail);
+      const fold = document.createElement('button');
+      fold.className = 'fold-code';
+      fold.setAttribute('aria-controls', tail.id);
+      const update = (expanded) => {
+        tail.hidden = !expanded;
+        fold.setAttribute('aria-expanded', String(expanded));
+        fold.textContent = expanded ? '收起至前 3 行' : '展开全部 ' + lines.length + ' 行';
+      };
+      update(false);
+      fold.onclick = () => update(tail.hidden);
+      panel.append(fold);
     }
-    pre.classList.add('wrap');
     pre.before(panel);
-    header.append(label, options, copy);
-    panel.append(header, pre);
+    panel.prepend(header, pre);
   }
 }
 const page = $('[data-page]');
@@ -77,27 +74,51 @@ if (page) {
     if (mobile.matches && event.target.closest('a')) toc.open = false;
   });
   function refresh() {
-    const quick = root.dataset.view === 'quick';
-    $('#view').textContent = quick ? '阅读视图' : '速查视图';
+    for (const button of page.querySelectorAll('[data-view-choice]'))
+      button.setAttribute('aria-pressed', String(root.dataset.view === button.dataset.viewChoice));
     $('#density').textContent = root.dataset.density === 'compact' ? '舒适排版' : '紧凑排版';
     $('#favorite').textContent = read('favorites', []).includes(id) ? '取消收藏' : '收藏主题';
-    for (const btn of page.querySelectorAll('[data-pin]'))
-      btn.textContent = read('pins', []).includes(id + '#' + btn.dataset.pin)
-        ? '取消固定'
-        : '固定卡片';
+    const pins = read('pins', []);
+    for (const btn of page.querySelectorAll('[data-pin]')) {
+      const pinned = pins.includes(id + '#' + btn.dataset.pin);
+      btn.setAttribute('aria-pressed', String(pinned));
+      btn.title = pinned ? '取消固定' : '固定到首页';
+    }
+  }
+  function arrangeCards() {
+    const quick = root.dataset.view === 'quick';
+    const outlines = toc.querySelectorAll('.toc-group');
+    let group = 0;
     for (const grid of page.querySelectorAll('.grid')) {
       const sorted = [...grid.children].sort((a, b) =>
         quick ? b.dataset.priority - a.dataset.priority : a.dataset.order - b.dataset.order,
       );
       grid.append(...sorted);
+      const outline = outlines[group++];
+      const entries = new Map([...outline.querySelectorAll('a')].map((a) => [a.hash, a]));
+      outline.append(...sorted.map((card) => entries.get('#' + card.querySelector('h3').id)));
     }
   }
-  $('#view').onclick = () => {
-    preference('view', root.dataset.view === 'quick' ? 'read' : 'quick');
-    refresh();
-  };
+  const densities = { quick: 'compact', read: 'normal' };
+  for (const view of Object.keys(densities)) {
+    try {
+      densities[view] = localStorage.getItem('ref:density:' + view) || densities[view];
+    } catch {}
+  }
+  for (const button of page.querySelectorAll('[data-view-choice]')) {
+    button.onclick = () => {
+      const view = button.dataset.viewChoice;
+      preference('view', view);
+      root.dataset.density = densities[view];
+      arrangeCards();
+      refresh();
+      schedule();
+    };
+  }
   $('#density').onclick = () => {
-    preference('density', root.dataset.density === 'compact' ? 'normal' : 'compact');
+    const view = root.dataset.view;
+    densities[view] = root.dataset.density === 'compact' ? 'normal' : 'compact';
+    preference('density', densities[view], 'density:' + view);
     refresh();
   };
   $('#favorite').onclick = () => {
@@ -105,17 +126,21 @@ if (page) {
     refresh();
   };
   $('#print').onclick = () => window.print();
+  arrangeCards();
   decorateCode(page);
   refresh();
   let scheduled = false;
   function activeHeading() {
     scheduled = false;
     const headings = [...page.querySelectorAll('.card h3[id]')];
-    const atBottom =
-      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
-    const active = atBottom
-      ? headings.at(-1)
-      : headings.filter((h) => h.getBoundingClientRect().top <= 120).at(-1) || headings[0];
+    // Two quick cards can share a row. Keep the chosen anchor active on short pages too.
+    const target = headings.find((heading) => '#' + heading.id === location.hash);
+    const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= 120);
+    const lastTop = passed.at(-1)?.getBoundingClientRect().top;
+    const active = target && target.getBoundingClientRect().top >= 0 &&
+      target.getBoundingClientRect().bottom < window.innerHeight
+      ? target
+      : passed.find((heading) => heading.getBoundingClientRect().top === lastTop) || headings[0];
     for (const link of links) {
       if (link.hash === '#' + active?.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -129,6 +154,18 @@ if (page) {
   }
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
+  window.addEventListener('hashchange', schedule);
+  document.addEventListener('click', (event) => {
+    const menu = page.querySelector('.section-more[open]');
+    if (menu && !menu.contains(event.target)) menu.open = false;
+  });
+  page.addEventListener('keydown', (event) => {
+    const menu = event.target.closest('.section-more[open]');
+    if (event.key === 'Escape' && menu) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
   schedule();
   page.addEventListener('click', async (event) => {
     const btn = event.target.closest('button');
@@ -137,6 +174,7 @@ if (page) {
       if (btn.dataset.pin) {
         toggle('pins', id + '#' + btn.dataset.pin);
         refresh();
+        notice(btn.getAttribute('aria-pressed') === 'true' ? '已固定到首页' : '已取消固定');
       }
       if (btn.dataset.share) {
         const url = new URL(location.href);
@@ -145,14 +183,10 @@ if (page) {
         await navigator.clipboard.writeText(url.href);
         notice('已复制卡片链接');
       }
-      if (btn.dataset.code) {
+      if (btn.dataset.code === 'copy') {
         const pre = btn.closest('.example').querySelector('pre');
-        if (btn.dataset.code === 'copy') {
-          await navigator.clipboard.writeText(pre.textContent.replace(/\n$/, ''));
-          notice('已复制代码');
-        } else {
-          btn.setAttribute('aria-pressed', String(pre.classList.toggle(btn.dataset.code)));
-        }
+        await navigator.clipboard.writeText(pre.textContent.replace(/\n$/, ''));
+        notice('已复制完整内容');
       }
     } catch {
       notice('浏览器未允许复制，可手动选择文本。');

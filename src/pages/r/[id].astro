@@ -1,6 +1,6 @@
 ---
 import Shell from '../../layouts/Shell.astro';
-import { href, repo, branch, categories, build, symbols } from '../../lib/site.mjs';
+import { href, repo, branch, categories, build } from '../../lib/site.mjs';
 import { published } from '../../lib/library.mjs';
 export function getStaticPaths() {
   return published().map((doc) => ({ params: { id: doc.data.id }, props: { doc } }));
@@ -19,7 +19,6 @@ const feedback = (card = '') =>
     version: data.version + ' · ' + build.revision.slice(0, 8),
   });
 const heading = data.display_title || data.title;
-const split = /^([A-Za-z][A-Za-z0-9.+-]*)\s+(.+)$/.exec(heading);
 ---
 
 <Shell lang={data.lang} title={data.title} summary={data.summary}>
@@ -36,48 +35,47 @@ const split = /^([A-Za-z][A-Za-z0-9.+-]*)\s+(.+)$/.exec(heading);
           <span>{data.version}</span>
         </nav>
         <h1 data-pagefind-meta={'title:' + data.title}>
-          {split ? (
-            <>
-              <i>{split[1]}</i>
-              {' ' + split[2]}
-            </>
-          ) : (
-            heading
-          )}
+          {heading}
         </h1>
         <p class="summary">{data.summary}</p>
       </div>
-      <div class="plate" aria-hidden="true">
-        <span>{symbols[data.id] || '¶'}</span>
+      <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
+        <button data-view-choice="quick" aria-pressed="true">速查</button>
+        <button data-view-choice="read" aria-pressed="false">阅读</button>
       </div>
     </header>
     <div class="spread">
       <div class="chapters">
         {groups.map((g, i) => (
           <section class="group">
-            <h2
-              id={'group-' + (i + 1)}
-              class:list={['group-title', { 'sr-only': groups.length === 1 }]}
-            >
-              {g.title}
-            </h2>
+            <h2 id={'group-' + (i + 1)} class="group-title">{g.title}</h2>
             <div class="grid">
               {g.cards.map((c, order) => (
                 <section class={'card ' + c.width} data-order={order} data-priority={c.priority}>
-                  <h3 id={c.id}>{c.title}</h3>
-                  <div class="prose" set:html={c.html} />
-                  <details class="card-options" data-pagefind-ignore>
-                    <summary>卡片选项</summary>
-                    <div class="actions">
-                      <button data-share={c.id}>复制链接</button>
-                      <button data-pin={c.id}>固定卡片</button>
-                      <a href={feedback(c.id)}>纠错</a>
-                      {c.source_ids.map((id) => {
-                        const s = data.sources.find((s) => s.id === id);
-                        return <a href={s.url}>{s.label || s.id} ↗</a>;
-                      })}
+                  <div class="card-heading">
+                    <h3 id={c.id}>{c.title}</h3>
+                    <div class="heading-actions" data-pagefind-ignore>
+                      <button data-share={c.id} title="复制本节链接" aria-label={'复制本节链接 · ' + c.title}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-5 2-2 2a3.5 3.5 0 0 0 5 5l3-3m0-4 2-2a3.5 3.5 0 0 0-5-5l-3 3" /></svg>
+                      </button>
+                      <button data-pin={c.id} aria-pressed="false" aria-label={'固定到首页 · ' + c.title} title="固定到首页">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
+                      </button>
+                      <details class="section-more" name={'section-tools-' + data.id}>
+                        <summary title="纠错与来源" aria-label={'纠错与来源 · ' + c.title}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2m5 0h2m5 0h2" /></svg>
+                        </summary>
+                        <div class="section-menu">
+                          <a href={feedback(c.id)}>报告本节错误 ↗</a>
+                          {c.source_ids.map((id) => {
+                            const s = data.sources.find((s) => s.id === id);
+                            return <a href={s.url}>来源 · {s.label || s.id} ↗</a>;
+                          })}
+                        </div>
+                      </details>
                     </div>
-                  </details>
+                  </div>
+                  <div class="prose" set:html={c.html} />
                 </section>
               ))}
             </div>
@@ -88,11 +86,12 @@ const split = /^([A-Za-z][A-Za-z0-9.+-]*)\s+(.+)$/.exec(heading);
         <details id="toc" open data-pagefind-ignore>
           <summary>本篇目录</summary>
           <nav aria-label="本篇目录">
-            {groups
-              .flatMap((g) => g.cards)
-              .map((c) => (
-                <a href={'#' + c.id}>{c.title}</a>
-              ))}
+            {groups.map((g) => (
+              <div class="toc-group">
+                <strong>{g.title}</strong>
+                {g.cards.map((c) => <a href={'#' + c.id}>{c.title}</a>)}
+              </div>
+            ))}
           </nav>
         </details>
         <div class="notes">
@@ -112,7 +111,6 @@ const split = /^([A-Za-z][A-Za-z0-9.+-]*)\s+(.+)$/.exec(heading);
         <details class="document-options" data-pagefind-ignore>
           <summary>阅读工具</summary>
           <div class="toolbar">
-            <button id="view">速查视图</button>
             <button id="density">紧凑排版</button>
             <button id="favorite">收藏主题</button>
             <button id="offline">离线保存</button>
