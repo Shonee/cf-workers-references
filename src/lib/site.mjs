@@ -49,6 +49,7 @@ export const categories = {
   platform: '平台与部署',
 };
 export const symbols = {
+  'python-json-tool': '{ }',
   git: '±',
   compose: '⬡',
   pandas: '▥',

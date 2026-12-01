@@ -5,7 +5,7 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
 ---
 
 <!doctype html>
-<html lang={lang} data-base={base}>
+<html lang={lang} data-base={base} data-view="read">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,9 +13,9 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
     <title>{title} · {siteName}</title>
     <script is:inline>
       try {
-        for (const key of ['theme', 'density', 'view']) {
-          const v = localStorage.getItem('ref:' + key);
-          if (v) document.documentElement.dataset[key] = v;
+        for (const key of ['theme', 'view', 'density']) {
+          const value = localStorage.getItem('ref:' + key);
+          if (value) document.documentElement.dataset[key] = value;
         }
       } catch {}
     </script>
@@ -25,36 +25,74 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
       跳至正文
     </a>
     <header class="mast">
-      <a class="brand" href={href('')}>
-        <b aria-hidden="true">
-          R<span>/</span>
-        </b>{' '}
-        {siteName}
-      </a>
-      <nav aria-label="全站">
-        <a href={href('')}>主题索引</a>
-        <a href={repo}>GitHub ↗</a>
+      <div class="mast-inner">
+        <a class="identity" href={href('')}>
+          <span class="mark" aria-hidden="true">
+            R/
+          </span>
+          {siteName}
+        </a>
+        <nav aria-label="全站">
+          <a class="index-btn" href={href('')} aria-label="主题目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18M3 12h18M3 19h18" />
+            </svg>
+            <span>主题目录</span>
+          </a>
+          <button class="search-btn" data-open-search aria-label="搜索命令或主题">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 5 5" />
+            </svg>
+            <span>搜索命令或主题</span>
+            <kbd data-shortcut>Ctrl K</kbd>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="page" id="main">
+      <slot />
+    </main>
+    <footer class="footer">
+      <div>
+        {siteName}{' '}
+        <a href={href('build.json')}>
+          构建 {build.revision.slice(0, 8)}
+          {build.dirty ? ' · 本地修改' : ''}
+        </a>
+      </div>
+      <div>
+        <a href={repo}>GitHub ↗</a>{' '}
         <label>
-          主题{' '}
-          <select id="theme" aria-label="颜色主题">
-            <option value="system">系统</option>
+          外观{' '}
+          <select id="theme">
+            <option value="system">跟随系统</option>
             <option value="light">浅色</option>
             <option value="dark">深色</option>
           </select>
         </label>
-      </nav>
-    </header>
-    <main id="main">
-      <slot />
-    </main>
-    <footer>
-      <span>{siteName}</span>
-      <a href={href('build.json')}>
-        构建 {build.revision.slice(0, 8)}
-        {build.dirty ? ' · 本地修改' : ''}
-      </a>
+      </div>
     </footer>
+    <dialog data-picker aria-label="搜索手册">
+      <form role="search" class="dialog-head">
+        <input
+          data-query
+          autocomplete="off"
+          type="search"
+          placeholder="搜索命令、参数或主题"
+          aria-label="搜索命令或主题"
+        />
+        <button type="button" data-close-search aria-label="关闭搜索">
+          关闭
+        </button>
+      </form>
+      <div class="dialog-list">
+        <p data-search-status role="status"></p>
+        <ul data-matches></ul>
+      </div>
+    </dialog>
     <div id="notice" role="status" aria-live="polite"></div>
     <script src="../client/site.js"></script>
+    <script src="../client/search.js"></script>
   </body>
 </html>

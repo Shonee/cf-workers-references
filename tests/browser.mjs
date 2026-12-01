@@ -68,8 +68,12 @@ try {
   assert.ok(expectedTopics > 0);
   await page.locator('#category').selectOption('data');
   assert.equal(await page.locator('[data-category="data"] .topic:visible').count(), expectedTopics);
-  assert.equal(await page.locator('[data-category]:not([data-category="data"]) .topic:visible').count(), 0);
+  assert.equal(
+    await page.locator('[data-category]:not([data-category="data"]) .topic:visible').count(),
+    0,
+  );
   await page.locator('#category').selectOption('');
+  await page.locator('.search-btn').click();
   for (const [query, anchor] of [
     ['docker compose logs', '/r/compose/#logs'],
     ['容器', '/r/compose/#status'],
@@ -78,9 +82,9 @@ try {
     ['regexp', '/r/regex/#test'],
     ['日志', '/r/compose/#logs'],
   ]) {
-    await page.fill('#query', query);
+    await page.fill('[data-query]', query);
     await page
-      .locator('#matches a[href="' + anchor + '"]')
+      .locator('[data-matches] a[href="' + anchor + '"]')
       .first()
       .waitFor({ timeout: 12000 });
   }
@@ -95,19 +99,38 @@ try {
     sections.some((url) => url.includes('/r/git/#status')),
     JSON.stringify(sections),
   );
+  // Follow a real hit, then restore the query and results through browser history.
+  await page.fill('[data-query]', 'json.tool');
+  await page
+    .locator('[data-matches] a[href="/r/python-json-tool/#json-tool-format"]')
+    .first()
+    .click();
+  await page.locator('h3#json-tool-format').waitFor();
+  await page.goBack();
+  await page.locator('dialog[open] [data-query]').waitFor();
+  assert.equal(await page.locator('[data-query]').inputValue(), 'json.tool');
+  await page.keyboard.press('Escape');
   await page.goto(origin + '/r/git/#status');
+  await page.keyboard.press('Control+k');
+  await page.fill('[data-query]', 'git status');
+  await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await page.locator('[data-matches] a:focus').count());
+  await page.keyboard.press('Escape');
   const status = page.locator('.card').filter({ has: page.locator('h3#status') });
   await status.getByText('复制代码', { exact: true }).click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
     'git status --short --branch',
   );
+  await status.locator('.card-options summary').click();
   await status.getByText('复制链接').click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
     origin + '/r/git/#status',
   );
   await status.getByText('固定卡片').click();
+  await page.locator('.document-options summary').click();
   await page.locator('#favorite').click();
   await page.locator('#view').click();
   await page.locator('#density').click();
@@ -117,8 +140,11 @@ try {
     await page.evaluate(() =>
       ['theme', 'density', 'view'].map((k) => document.documentElement.dataset[k]),
     ),
-    ['dark', 'compact', 'read'],
+    ['dark', 'compact', 'quick'],
   );
+  await status.locator('.code-options summary').click();
+  await status.getByText('换行').click();
+  assert.equal(await status.locator('pre.wrap').count(), 0);
   await status.getByText('换行').click();
   await status.getByText('放大').click();
   assert.ok(await status.locator('pre.zoom.wrap').count());
@@ -126,16 +152,18 @@ try {
   assert.equal(await page.locator('.toolbar').isVisible(), false);
   assert.ok(await page.locator('.bibliography').isVisible());
   await page.emulateMedia({ media: 'screen' });
+  await page.locator('.document-options summary').click();
   await page.locator('#offline').click();
   await page.getByRole('status').filter({ hasText: '已保存本主题' }).waitFor({ timeout: 20000 });
   await context.setOffline(true);
   await page.reload();
   assert.ok(await page.locator('#status').isVisible());
   await page.goto(origin);
-  await page.fill('#query', 'git status');
-  await page.locator('#matches a[href="/r/git/#status"]').first().waitFor();
+  await page.locator('.search-btn').click();
+  await page.fill('[data-query]', 'git status');
+  await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
   await context.setOffline(false);
-  await page.fill('#query', '');
+  await page.keyboard.press('Escape');
   await page.locator('#saved').click();
   assert.equal(await page.locator('.topic:visible').count(), 1);
   assert.ok(await page.locator('#personal a[href="/r/git/#status"]').count());

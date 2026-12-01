@@ -2,6 +2,7 @@
 schema_version: 1
 id: python-json-tool
 title: Python 标准库 JSON 格式化与校验速查
+display_title: JSON 格式化与校验
 summary: 使用 Python 3 标准库中的 json.tool 模块格式化和校验 JSON 数据
 lang: zh-CN
 category: data
@@ -36,6 +37,13 @@ sources:
 
 ```sh
 printf '%s\n' '{"tool":"reference","count":2}' | python3 -m json.tool
+```
+
+```output
+{
+    "tool": "reference",
+    "count": 2
+}
 ```
 
 ### 定位 JSON 语法错误

@@ -36,6 +36,7 @@ export const metadata = z.strictObject({
   schema_version: z.literal(1),
   id: slug,
   title: line,
+  display_title: line.optional(),
   summary: line,
   lang: line,
   category: line,

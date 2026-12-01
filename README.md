@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-在首页按 `/` 聚焦搜索框，可以尝试 `容器`、`docker compose logs`、`暂存区`、`regexp` 或 `Array.prototype.map`。卡片的“固定”与主题的“收藏”保存在当前浏览器。打开主题后点击“离线保存”，等待成功提示，再断网访问该主题或主题索引。静态站需通过 HTTPS 或 localhost 访问才能使用剪贴板和 Service Worker。
+在主题目录或任一详情页按 `/` 或 `Ctrl/⌘ + K` 打开搜索，可以尝试 `容器`、`docker compose logs`、`暂存区`、`regexp` 或 `Array.prototype.map`。卡片的“固定”与主题的“收藏”保存在当前浏览器。打开主题的“阅读工具”，点击“离线保存”，等待成功提示，再断网访问该主题或主题索引。静态站需通过 HTTPS 或 localhost 访问才能使用剪贴板和 Service Worker。
 
 ## 编写和审核内容
 
