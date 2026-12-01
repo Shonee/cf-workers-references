@@ -110,7 +110,10 @@ function openSearch() {
   }
   field.focus();
 }
-for (const button of document.querySelectorAll('[data-open-search]')) button.onclick = openSearch;
+for (const button of document.querySelectorAll('[data-open-search]')) {
+  button.onclick = openSearch;
+  button.disabled = false;
+}
 dialog.querySelector('[data-close-search]').onclick = () => dialog.close();
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) {
