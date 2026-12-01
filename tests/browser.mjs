@@ -64,8 +64,11 @@ try {
     errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(origin);
+  const expectedTopics = await page.locator('[data-category="data"] .topic').count();
+  assert.ok(expectedTopics > 0);
   await page.locator('#category').selectOption('data');
-  assert.equal(await page.locator('.topic:visible').count(), 3);
+  assert.equal(await page.locator('[data-category="data"] .topic:visible').count(), expectedTopics);
+  assert.equal(await page.locator('[data-category]:not([data-category="data"]) .topic:visible').count(), 0);
   await page.locator('#category').selectOption('');
   for (const [query, anchor] of [
     ['docker compose logs', '/r/compose/#logs'],

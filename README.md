@@ -53,12 +53,12 @@ npm run import:reference -- /path/to/original.md imported-git https://example.or
 | 配置位置 | 名称 | 用途 |
 | --- | --- | --- |
 | Actions variable | `CLOUDFLARE_ACCOUNT_ID` | Workers AI 和生产发布使用的账户 |
-| Actions secret | `WORKERS_AI_TOKEN` | 具备 Workers AI 推理权限的专用 token |
+| Actions secret | `WORKERS_AI_TOKEN` | 当前账户的 Workers AI 专用 token，使用 Workers AI Read 和 Edit 权限 |
 | Actions variable | `WORKERS_AI_MODEL` | 可选，覆盖默认的 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，需支持 JSON Mode |
 | Actions variable | `REFERENCE_APP_ID` | 安装在本仓库的 GitHub App |
 | Actions secret | `REFERENCE_APP_PRIVATE_KEY` | 生成短期 installation token |
 | Actions variable | `DEPLOY_WORKERS` | 启用合并后自动部署时设为 `true` |
-| Actions secret | `CLOUDFLARE_DEPLOY_TOKEN` | 部署目标账户 Worker 所需的独立凭据 |
+| Actions secret | `CLOUDFLARE_DEPLOY_TOKEN` | 目标账户的独立部署 token，可从 Edit Cloudflare Workers 模板创建 |
 
 GitHub App 需要 Contents 和 Pull requests 的读写权限及 Issues 读取权限。将默认分支设置为必须审核与通过 `Validate and publish / verify` 后合并。投稿者可用 Issue 表单提供版本、命令、来源，以及已有目标文档 ID。
 

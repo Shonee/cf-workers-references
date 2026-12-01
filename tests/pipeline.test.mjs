@@ -184,10 +184,14 @@ test('Workers AI request uses the schema and surfaces HTTP failures', async () =
   const cfg = { account: 'account', token: 'dummy', model: '@cf/test' };
   const result = await workersAI({}, cfg, async (url, init) => {
     assert.match(url, /ai\/run\/@cf\/test$/);
-    assert.ok(JSON.parse(init.body).response_format.json_schema.properties.groups);
+    const request = JSON.parse(init.body);
+    assert.equal(request.response_format.type, 'json_object');
+    assert.match(request.messages[0].content, /"groups"/);
     return Response.json({ success: true, result: { response: { ok: true } } });
   });
   assert.ok(result.ok);
+  const chat = { choices: [{ message: { content: '{"ok":true}' } }] };
+  assert.equal(await workersAI({}, cfg, async () => Response.json({success:true, result:chat})), '{"ok":true}');
   await assert.rejects(
     workersAI({}, cfg, async () => new Response(null, { status: 503 })),
     /503/,
