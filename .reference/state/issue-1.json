@@ -1,0 +1,19 @@
+{
+  "number": 1,
+  "id": "python-json-tool",
+  "round": 1,
+  "digest": "2ce6b8c778387fe4f13bcbf74a9e649321bc338941f08659766dce24a0e4a3b9",
+  "sourceHash": "0b898023864c028c67b0774f571f9e89b5a873b7a7cdb41eb0793d6dcbdb663a",
+  "baseDocument": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "promptVersion": "1.1",
+  "schema": 1,
+  "cards": [
+    "json-tool-format",
+    "json-tool-validate"
+  ],
+  "issue": "https://github.com/Shonee/cf-workers-references/issues/1",
+  "comments": 0,
+  "mode": "organize",
+  "attempts": 1
+}
