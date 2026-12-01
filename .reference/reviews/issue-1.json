@@ -1,9 +1,9 @@
 {
   "issue": 1,
-  "gaps": [
-    "未读取链接或附件 https://docs.python.org/3/library/json.html#command-line-interface",
-    "未读取链接或附件 https://docs.python.org/3/library/json.html#command-line-interface"
-  ],
+  "gaps": [],
   "conflicts": [],
-  "suggestions": []
+  "suggestions": [],
+  "review_notes": [
+    "已对照 Python 标准库的命令行文档，并在 Python 3.14.0 上执行两条 POSIX shell 示例；格式化成功，缺值示例输出行列位置并返回退出码 1。"
+  ]
 }
