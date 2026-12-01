@@ -1,0 +1,105 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { published } from '../../lib/library.mjs';
+import { href, repo, branch, names, categories, build } from '../../lib/site.mjs';
+export function getStaticPaths() {
+  return published().map((doc) => ({ params: { id: doc.data.id }, props: { doc } }));
+}
+const { doc } = Astro.props;
+const { data, groups } = doc;
+const edit = repo + '/edit/' + branch + '/content/references/' + data.id + '.md';
+const feedback = (id = '') =>
+  repo +
+  '/issues/new?' +
+  new URLSearchParams({
+    template: 'correction.yml',
+    title: '纠错 · ' + data.title + (id ? ' / ' + id : ''),
+    target: data.id,
+    card: id,
+    version: data.version + ' · ' + build.revision.slice(0, 8),
+  });
+---
+
+<Shell lang={data.lang} title={data.title} summary={data.summary}>
+  <article data-page={data.id} data-page-title={data.title} data-pagefind-body>
+    <div class="crumb">
+      <a href={href('')}>主题索引</a>　/　{categories[data.category] || data.category}
+    </div>
+    <h1 data-pagefind-meta="title">{data.title}</h1>
+    <p class="lede">{data.summary}</p>
+    <div class="meta">
+      <span data-pagefind-meta="version">{data.version}</span>
+      <span>已审核</span>
+      <span>修改 {data.updated_at}</span>
+      <span>核验 {data.last_verified_at || '待核验'}</span>
+    </div>
+    <p class="keywords">{[...new Set([...data.tags, ...data.aliases])].join('　·　')}</p>
+    <div class="toolbar" data-pagefind-ignore>
+      <button id="view">阅读视图</button>
+      <button id="density">紧凑排版</button>
+      <button id="favorite">收藏主题</button>
+      <button id="offline">离线保存</button>
+      <button id="print">打印 / PDF</button>
+      <a href={href('markdown/' + data.id + '.md')} download>
+        下载 Markdown ↓
+      </a>
+    </div>
+    <div class="reader">
+      <aside data-pagefind-ignore>
+        <details id="toc" open>
+          <summary>本页目录</summary>
+          {groups.map((g, i) => (
+            <div>
+              <a href={'#group-' + (i + 1)}>{g.title}</a>
+              {g.cards.map((c) => (
+                <a class="sub" href={'#' + c.id}>
+                  {c.title}
+                </a>
+              ))}
+            </div>
+          ))}
+        </details>
+      </aside>
+      <div class="sections">
+        {groups.map((g, i) => (
+          <section class="group">
+            <h2 id={'group-' + (i + 1)}>{g.title}</h2>
+            <div class="grid">
+              {g.cards.map((c, order) => (
+                <section
+                  class={'card ' + c.width}
+                  style={'--order:' + order}
+                  data-priority={c.priority}
+                >
+                  <div class="card-type">{names[c.kind]}</div>
+                  <h3 id={c.id}>{c.title}</h3>
+                  <div class="prose" set:html={c.html} />
+                  <div class="sources">
+                    {c.source_ids.map((s) => {
+                      const source = data.sources.find((x) => x.id === s);
+                      return <a href={source.url}>{source.label || s} ↗</a>;
+                    })}
+                  </div>
+                  <div class="actions" data-pagefind-ignore>
+                    <button data-share={c.id}>复制链接</button>
+                    <button data-pin={c.id}>固定卡片</button>
+                    <a href={feedback(c.id)}>纠错</a>
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+    <section class="bibliography" data-pagefind-ignore>
+      <h2>文档来源</h2>
+      {data.sources.map((s) => (
+        <p>
+          <a href={s.url}>{s.label || s.id} ↗</a> <small>{s.url}</small>
+        </p>
+      ))}
+      <a href={edit}>编辑 Markdown ↗</a> <a href={feedback()}>反馈文档问题 ↗</a>
+    </section>
+  </article>
+</Shell>

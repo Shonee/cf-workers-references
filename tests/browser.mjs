@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { existsSync, readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const allocate = createServer();
+allocate.listen(0, '127.0.0.1');
+await once(allocate, 'listening');
+const port = allocate.address().port;
+await new Promise((r) => allocate.close(r));
+const origin = 'http://127.0.0.1:' + port;
+const server = spawn(
+  process.execPath,
+  [
+    'node_modules/wrangler/bin/wrangler.js',
+    'dev',
+    '--local',
+    '--ip',
+    '127.0.0.1',
+    '--port',
+    String(port),
+    '--inspector-port',
+    '0',
+  ],
+  {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    detached: process.platform !== 'win32',
+  },
+);
+let logs = '',
+  browser;
+server.stdout.on('data', (s) => (logs = (logs + s).slice(-4000)));
+server.stderr.on('data', (s) => (logs = (logs + s).slice(-4000)));
+try {
+  let ready = false;
+  for (let i = 0; i < 120; i++) {
+    if (server.exitCode !== null) break;
+    try {
+      ready = (await fetch(origin + '/build.json')).ok;
+    } catch {}
+    if (ready) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  assert.ok(ready, 'Wrangler 启动失败 ' + logs);
+  assert.equal((await fetch(origin + '/missing-route/')).status, 404);
+  const cards = await (await fetch(origin + '/cards.json')).json();
+  assert.ok(cards.length >= 40);
+  assert.equal(
+    await (await fetch(origin + '/markdown/git.md')).text(),
+    readFileSync('content/references/git.md', 'utf8'),
+  );
+  const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || (existsSync(macChrome) ? macChrome : undefined),
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage(),
+    errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(origin);
+  await page.locator('#category').selectOption('data');
+  assert.equal(await page.locator('.topic:visible').count(), 3);
+  await page.locator('#category').selectOption('');
+  for (const [query, anchor] of [
+    ['docker compose logs', '/r/compose/#logs'],
+    ['容器', '/r/compose/#status'],
+    ['Array.prototype.map', '/r/javascript/#map'],
+    ['--force', '/r/git/#force-with-lease'],
+    ['regexp', '/r/regex/#test'],
+    ['日志', '/r/compose/#logs'],
+  ]) {
+    await page.fill('#query', query);
+    await page
+      .locator('#matches a[href="' + anchor + '"]')
+      .first()
+      .waitFor({ timeout: 12000 });
+  }
+  // Exercise the WASM index separately so the literal fallback cannot hide a broken Pagefind build.
+  const sections = await page.evaluate(async () => {
+    const pf = await import('/pagefind/pagefind.js');
+    const hits = await pf.search('暂存区');
+    const data = await Promise.all(hits.results.map((r) => r.data()));
+    return data.flatMap((d) => d.sub_results.map((s) => s.url));
+  });
+  assert.ok(
+    sections.some((url) => url.includes('/r/git/#status')),
+    JSON.stringify(sections),
+  );
+  await page.goto(origin + '/r/git/#status');
+  const status = page.locator('.card').filter({ has: page.locator('h3#status') });
+  await status.getByText('复制代码', { exact: true }).click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    'git status --short --branch',
+  );
+  await status.getByText('复制链接').click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    origin + '/r/git/#status',
+  );
+  await status.getByText('固定卡片').click();
+  await page.locator('#favorite').click();
+  await page.locator('#view').click();
+  await page.locator('#density').click();
+  await page.selectOption('#theme', 'dark');
+  await page.reload();
+  assert.deepEqual(
+    await page.evaluate(() =>
+      ['theme', 'density', 'view'].map((k) => document.documentElement.dataset[k]),
+    ),
+    ['dark', 'compact', 'read'],
+  );
+  await status.getByText('换行').click();
+  await status.getByText('放大').click();
+  assert.ok(await status.locator('pre.zoom.wrap').count());
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.toolbar').isVisible(), false);
+  assert.ok(await page.locator('.bibliography').isVisible());
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('#offline').click();
+  await page.getByRole('status').filter({ hasText: '已保存本主题' }).waitFor({ timeout: 20000 });
+  await context.setOffline(true);
+  await page.reload();
+  assert.ok(await page.locator('#status').isVisible());
+  await page.goto(origin);
+  await page.fill('#query', 'git status');
+  await page.locator('#matches a[href="/r/git/#status"]').first().waitFor();
+  await context.setOffline(false);
+  await page.fill('#query', '');
+  await page.locator('#saved').click();
+  assert.equal(await page.locator('.topic:visible').count(), 1);
+  assert.ok(await page.locator('#personal a[href="/r/git/#status"]').count());
+  await page.locator('#saved').click();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/r/wrangler/', '/r/javascript/']) {
+      await page.goto(origin + path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      assert.equal(overflow, false, 'overflow ' + width + ' ' + path);
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    'Workers 本地服务、404、Markdown、Pagefind 小节、复制、偏好、打印、收藏、离线与 4 种视口通过',
+  );
+} finally {
+  await browser?.close();
+  if (server.exitCode === null) {
+    try {
+      process.kill(process.platform === 'win32' ? server.pid : -server.pid, 'SIGTERM');
+    } catch {}
+  }
+}

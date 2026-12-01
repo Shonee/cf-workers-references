@@ -1,0 +1,14 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { href } from '../lib/site.mjs';
+---
+
+<Shell title="页面未找到">
+  <section class="cover">
+    <div>
+      <p>HTTP 404</p>
+      <h1>页面未找到</h1>
+      <a href={href('')}>返回主题索引 →</a>
+    </div>
+  </section>
+</Shell>

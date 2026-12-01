@@ -1,0 +1,26 @@
+name: 投稿或更新
+description: 提供技术主题、版本和可核对的材料
+title: "[速查] "
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 目标文档 ID
+      description: 更新时填写已有 ID。新主题可留空。
+  - type: input
+    id: version
+    attributes:
+      label: 技术与适用版本
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: 任务、命令和预期结果
+      description: 写明操作前提、要解决的问题和实际观察。
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 官方来源和待核对问题
