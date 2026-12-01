@@ -34,6 +34,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@iconify-json/devicon-plain": "1.2.77",
     "pagefind": "1.6.0",
     "playwright": "1.65.1",
     "wrangler": "4.169.1"

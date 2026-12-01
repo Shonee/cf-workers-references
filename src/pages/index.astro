@@ -1,84 +1,63 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import { published } from '../lib/library.mjs';
-import { cardsOf } from '../lib/reference.mjs';
 import { categories, href } from '../lib/site.mjs';
+import { topicArt } from '../lib/topic-art.mjs';
+import artwork from '@iconify-json/devicon-plain/icons.json';
+import '../styles/catalog.css';
+
 const docs = published();
-const groups = [
-  ...new Set([...Object.keys(categories), ...docs.map((d) => d.data.category)]),
-].filter((k) => docs.some((d) => d.data.category === k));
-const tags = [...new Set(docs.flatMap((d) => d.data.tags))];
+const groups = [...new Set(docs.map((doc) => doc.data.category))];
+const tags = [...new Set(docs.flatMap((doc) => doc.data.tags))];
 ---
 
 <Shell title="主题目录">
-  <section class="catalog-hero">
-    <div>
-      <h1>主题目录</h1>
-      <p class="summary">
-        {docs.length} 个技术主题，{docs.flatMap(cardsOf).length} 项常用操作。
-      </p>
-    </div>
-    <button data-open-search class="catalog-search">
-      查找命令或参数 <span aria-hidden="true">⌕</span>
-    </button>
-  </section>
-  <section id="catalog" class="catalog-spread">
-    <aside class="filter-panel">
-      <h2>筛选主题</h2>
-      <label>
-        分类{' '}
-        <select id="category">
+  <section id="catalog" aria-labelledby="catalog-title">
+    <header class="catalog-head">
+      <div class="catalog-title">
+        <h1 id="catalog-title">主题目录</h1>
+        <span id="topic-count" aria-live="polite">{docs.length} 个主题</span>
+      </div>
+      <div class="catalog-tools" role="group" aria-label="筛选主题">
+        <select id="category" aria-label="分类">
           <option value="">全部分类</option>
-          {groups.map((k) => (
-            <option value={k}>{categories[k] || k}</option>
-          ))}
+          {groups.map((key) => <option value={key}>{categories[key] || key}</option>)}
         </select>
-      </label>
-      <label>
-        标签{' '}
-        <select id="tag">
+        <select id="tag" aria-label="标签">
           <option value="">全部标签</option>
-          {tags.map((t) => (
-            <option>{t}</option>
-          ))}
+          {tags.map((tag) => <option>{tag}</option>)}
         </select>
-      </label>
-      <button id="saved" aria-pressed="false">
-        我的收藏
-      </button>
-      <section id="personal" hidden>
-        <h2>最近访问与固定卡片</h2>
-        <ul></ul>
-      </section>
-    </aside>
-    <div>
-      {groups.map((key) => (
-        <section class="shelf" data-category={key}>
-          <header>
-            <h2>{categories[key] || key}</h2>
-          </header>
-          {docs
-            .filter((d) => d.data.category === key)
-            .map((doc) => (
-              <a
-                class="topic"
-                href={href('r/' + doc.data.id + '/')}
-                data-doc={doc.data.id}
-                data-tags={JSON.stringify(doc.data.tags)}
-              >
-                <div>
-                  <h3>{doc.data.title}</h3>
-                  <p>{doc.data.summary}</p>
-                </div>
-                <small>{cardsOf(doc).length} 项</small>
-              </a>
-            ))}
-        </section>
-      ))}
-      <p id="catalog-empty" hidden>
-        没有符合条件的主题。
-      </p>
-    </div>
+        <button id="saved" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
+          我的收藏
+        </button>
+      </div>
+    </header>
+    <ul class="topics-grid">
+      {docs.map(({ data }) => {
+        const art = topicArt[data.id] || {};
+        const icon = artwork.icons[art.icon];
+        return (
+          <li data-category={data.category}>
+            <a class="topic" href={href('r/' + data.id + '/')} data-doc={data.id}
+              data-tags={JSON.stringify(data.tags)} aria-label={data.title + ' · ' + (art.note || data.summary)}>
+              <div class="topic-face" style={art.color && {'--tile': art.color}}>
+                {art.badge && <span class="topic-badge">{art.badge}</span>}
+                {icon ? <svg aria-hidden="true" class="topic-icon" viewBox={`0 0 ${icon.width || artwork.width} ${icon.height || artwork.height}`} set:html={icon.body} />
+                  : <span aria-hidden="true" class="topic-glyph">{art.glyph || '#'}</span>}
+                <span class="topic-name">{art.name || data.title}</span>
+              </div>
+              <p class="topic-note"><span aria-hidden="true">👆</span>{art.note || data.summary}</p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p id="catalog-empty" hidden>没有符合条件的主题。</p>
+  </section>
+  <section id="personal" hidden>
+    <h2>最近访问与固定卡片</h2>
+    <ul></ul>
   </section>
   <script src="../client/catalog.js"></script>
 </Shell>

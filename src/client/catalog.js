@@ -4,19 +4,21 @@ const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base || '';
 let onlySaved = false;
 function filter() {
-  for (const shelf of document.querySelectorAll('.shelf')) {
-    for (const a of shelf.querySelectorAll('.topic'))
-      a.hidden = Boolean(
-        (!navigator.onLine && !read('offline', []).includes(a.dataset.doc)) ||
-        ($('#tag').value && !JSON.parse(a.dataset.tags).includes($('#tag').value)) ||
-        (onlySaved && !read('favorites', []).includes(a.dataset.doc)),
-      );
-    shelf.hidden = Boolean(
-      ($('#category').value && shelf.dataset.category !== $('#category').value) ||
-      !shelf.querySelector('.topic:not([hidden])'),
+  const category = $('#category').value, tag = $('#tag').value;
+  const offline = read('offline', []), favorites = read('favorites', []);
+  let visible = 0;
+  for (const entry of document.querySelectorAll('.topics-grid li')) {
+    const { doc, tags } = entry.querySelector('.topic').dataset;
+    entry.hidden = Boolean(
+      (category && entry.dataset.category !== category) ||
+      (tag && !JSON.parse(tags).includes(tag)) ||
+      (onlySaved && !favorites.includes(doc)) ||
+      (!navigator.onLine && !offline.includes(doc)),
     );
+    if (!entry.hidden) visible++;
   }
-  $('#catalog-empty').hidden = Boolean(document.querySelector('.shelf:not([hidden])'));
+  $('#topic-count').textContent = visible + ' 个主题';
+  $('#catalog-empty').hidden = visible > 0;
 }
 $('#category').onchange = $('#tag').onchange = filter;
 $('#saved').onclick = () => {

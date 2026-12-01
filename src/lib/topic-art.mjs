@@ -1,0 +1,15 @@
+// Optional display metadata. The Markdown library remains the source of the catalogue.
+export const topicArt = {
+  compose: { icon: 'docker', color: '#175787', name: 'Docker Compose', note: '服务状态、日志与配置' },
+  curl: { glyph: '>_', color: '#245d51', name: 'curl', badge: 'HTTP', note: '响应头、请求错误与超时' },
+  git: { icon: 'git', color: '#873d34', name: 'Git', note: '工作区、差异与提交历史' },
+  javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
+  jq: { glyph: '{}', color: '#494277', name: 'jq', badge: 'JSON', note: '提取字段与过滤数组' },
+  markdown: { glyph: 'M↓', color: '#414e66', name: 'Markdown', badge: 'GitHub', note: '任务列表、表格与代码块' },
+  pandas: { icon: 'pandas', color: '#553781', name: 'Pandas', badge: 'Python', note: '选列、筛选与分组聚合' },
+  'python-json-tool': { icon: 'python', color: '#345b83', name: 'Python', badge: 'JSON', note: '用 json.tool 格式化与校验' },
+  regex: { glyph: '.*', color: '#7a385b', name: '正则表达式', badge: 'JS', note: '文本匹配与捕获组' },
+  sqlite: { icon: 'sqlite', color: '#235d74', name: 'SQLite', badge: 'SQL', note: '查询、聚合与执行计划' },
+  vscode: { icon: 'vscode', color: '#214b7d', name: 'VS Code', note: 'macOS 与 Windows 快捷键' },
+  wrangler: { icon: 'cloudflareworkers', color: '#82482e', name: 'Workers', badge: 'Cloudflare', note: '本地预览与静态资源部署' },
+};

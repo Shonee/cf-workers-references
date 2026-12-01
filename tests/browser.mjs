@@ -64,6 +64,17 @@ try {
     errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(origin);
+  const columns = () => page.locator('.topics-grid').evaluate(
+    (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+  );
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.equal(await columns(), 4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await columns(), 2);
+  await page.locator('.topic[data-doc="compose"]').click();
+  await page.locator('[data-page="compose"]').waitFor();
+  await page.goBack();
+  await page.setViewportSize({ width: 1440, height: 900 });
   const expectedTopics = await page.locator('[data-category="data"] .topic').count();
   assert.ok(expectedTopics > 0);
   await page.locator('#category').selectOption('data');
