@@ -5,7 +5,7 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark" data-base={base} data-view="quick" data-width="full" data-density="compact">
+<html lang={lang} data-theme="dark" data-base={base} data-view="quick" data-density="compact">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,7 +14,6 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
     <script is:inline>
       try {
         const prefs = document.documentElement.dataset;
-        prefs.width = localStorage.getItem('ref:width') === 'standard' ? 'standard' : 'full';
         prefs.theme = localStorage.getItem('ref:theme') || prefs.theme;
         prefs.view = localStorage.getItem('ref:view') === 'read' ? 'read' : 'quick';
         const density = localStorage.getItem('ref:density:' + prefs.view);

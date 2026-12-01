@@ -39,12 +39,9 @@ const heading = data.display_title || data.title;
         </h1>
         <p class="summary">{data.summary}</p>
       </div>
-      <div class="layout-controls" data-pagefind-ignore>
-        <button class="width-choice" aria-pressed="true" title="切换标准宽度与全宽">全宽</button>
-        <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
-          <button data-view-choice="quick" aria-pressed="true">速查</button>
-          <button data-view-choice="read" aria-pressed="false">阅读</button>
-        </div>
+      <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
+        <button data-view-choice="quick" aria-pressed="true">速查</button>
+        <button data-view-choice="read" aria-pressed="false">阅读</button>
       </div>
     </header>
     <div class="spread">
@@ -57,7 +54,7 @@ const heading = data.display_title || data.title;
         {groups.map((g, i) => (
           <section class="group">
             <h2 id={'group-' + (i + 1)} class="group-title">{g.title}</h2>
-            <div class="grid">
+            <div class="grid" style={`--card-columns: ${Math.min(g.cards.length, 4)}`}>
               {/* Keep older curl links to the former transmission chapter at its first example. */}
               {g.cards.map((c, order) => (
                 <section class={'card ' + c.width} data-order={order} data-priority={c.priority}

@@ -62,6 +62,29 @@ function decorateCode(page) {
   }
 }
 const page = $('[data-page]');
+// Compare a few native column layouts with the actual fonts, wrapping and code-fold state.
+// Only the outer column count changes. Chapter membership, DOM order and anchors stay intact.
+function balanceChapters(sheet) {
+  const gap = parseFloat(getComputedStyle(sheet).columnGap) || 0;
+  const minimum = sheet.querySelector('.card.wide') ? 610 : 300;
+  const limit = Math.min(sheet.childElementCount, 4, Math.floor((sheet.clientWidth + gap) / (minimum + gap)));
+  if (limit < 2) {
+    delete sheet.dataset.balanced;
+    sheet.style.setProperty('--chapter-columns', 1);
+    return;
+  }
+  sheet.dataset.balanced = '';
+  let shortest = Infinity, best = 1;
+  for (let count = 1; count <= limit; count++) {
+    sheet.style.setProperty('--chapter-columns', count);
+    const height = sheet.offsetHeight;
+    if (height < shortest) {
+      shortest = height;
+      best = count;
+    }
+  }
+  sheet.style.setProperty('--chapter-columns', best);
+}
 if (page) {
   setupOffline(page);
   const id = page.dataset.page;
@@ -69,12 +92,25 @@ if (page) {
   const toc = $('#toc'),
     links = [...toc.querySelectorAll('a')];
   const panel = page.querySelector('.margin');
-  const widthChoice = page.querySelector('.width-choice');
-  widthChoice.onclick = () => {
-    preference('width', root.dataset.width === 'full' ? 'standard' : 'full');
-    widthChoice.setAttribute('aria-pressed', String(root.dataset.width === 'full'));
-  };
-  widthChoice.setAttribute('aria-pressed', String(root.dataset.width === 'full'));
+  const sheet = page.querySelector('.chapters');
+  let frame = 0;
+  function queueBalance() {
+    if (id === 'curl' || root.dataset.view !== 'quick' || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (root.dataset.view === 'quick') balanceChapters(sheet);
+    });
+  }
+  let previousWidth;
+  new ResizeObserver(([entry]) => {
+    if (previousWidth === entry.contentRect.width) return;
+    previousWidth = entry.contentRect.width;
+    queueBalance();
+  }).observe(sheet);
+  document.fonts.ready.then(queueBalance);
+  page.addEventListener('click', (event) => {
+    if (event.target.closest('.fold-code')) queueBalance();
+  });
   const mobile = matchMedia('(max-width:700px)');
   function sizeToc() {
     const quick = root.dataset.view === 'quick';
@@ -129,6 +165,7 @@ if (page) {
       sizeToc();
       arrangeCards();
       refresh();
+      queueBalance();
       schedule();
     };
   }
@@ -137,6 +174,7 @@ if (page) {
     densities[view] = root.dataset.density === 'compact' ? 'normal' : 'compact';
     preference('density', densities[view], 'density:' + view);
     refresh();
+    queueBalance();
   };
   $('#favorite').onclick = () => {
     toggle('favorites', id);

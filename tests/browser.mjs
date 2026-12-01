@@ -169,11 +169,18 @@ try {
     new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size
   );
   assert.ok(cardColumns >= 3, 'wide quick view should use at least three columns');
-  await page.getByRole('button', {name: '全宽'}).click();
-  assert.ok(await page.locator('.page').evaluate(el => el.clientWidth) < fullWidth);
+  await page.evaluate(() => localStorage.setItem('ref:width', 'standard'));
   await page.reload();
-  assert.equal(await page.locator('html').getAttribute('data-width'), 'standard');
-  await page.getByRole('button', {name: '全宽'}).click();
+  assert.equal(await page.getByRole('button', {name: '全宽'}).count(), 0);
+  assert.ok(fullWidth > 0.94 * page.viewportSize().width);
+  assert.equal(await page.locator('.page').evaluate(el => el.clientWidth), fullWidth);
+  await page.getByRole('button', {name: '阅读', exact: true}).click();
+  assert.ok(await page.locator('.page').evaluate(el => el.clientWidth) < fullWidth);
+  await page.getByRole('button', {name: '速查', exact: true}).click();
+  await page.waitForSelector('.chapters[data-balanced]');
+  assert.ok(await page.locator('.group').evaluateAll(groups =>
+    groups.every(group => group.getClientRects().length === 1)
+  ), 'quick sections should stay with their cards');
   await page.locator('.panel-trigger').click();
   assert.ok(await panel.isVisible());
   await page.keyboard.press('Escape');
