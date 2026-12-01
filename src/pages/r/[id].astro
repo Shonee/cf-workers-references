@@ -48,13 +48,20 @@ const heading = data.display_title || data.title;
       </div>
     </header>
     <div class="spread">
+      {data.id === 'curl' && (
+        <nav class="chapter-jumps" aria-label="跳至章节" data-pagefind-ignore>
+          {groups.map((g, i) => <a href={'#group-' + (i + 1)}>{g.title}</a>)}
+        </nav>
+      )}
       <div class="chapters">
         {groups.map((g, i) => (
           <section class="group">
             <h2 id={'group-' + (i + 1)} class="group-title">{g.title}</h2>
             <div class="grid">
+              {/* Keep older curl links to the former transmission chapter at its first example. */}
               {g.cards.map((c, order) => (
-                <section class={'card ' + c.width} data-order={order} data-priority={c.priority}>
+                <section class={'card ' + c.width} data-order={order} data-priority={c.priority}
+                  id={data.id === 'curl' && groups.length < 4 && c.id === 'form' ? 'group-4' : undefined}>
                   <div class="card-heading">
                     <h3 id={c.id}>{c.title}</h3>
                     <div class="heading-actions" data-pagefind-ignore>

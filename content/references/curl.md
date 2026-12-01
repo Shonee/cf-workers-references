@@ -2,7 +2,7 @@
 schema_version: 1
 id: "curl"
 title: "curl"
-summary: "从安装和第一次 GET 请求开始，学习提交表单、保存下载，以及用状态码和退出码定位失败。"
+summary: "安装与验证、HTTP 请求与下载、超时与退出码。"
 category: "workflow"
 version: "curl 7.32+"
 lang: "zh-CN"
@@ -17,21 +17,10 @@ sources: [{"id":"manual","url":"https://curl.se/docs/manpage.html","label":"技�
 
 # curl
 
-## 入门与安装
+## 安装与入门
 
-### 一次请求会返回什么
-<!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
-
-```diagram
-curl                     Server
-  |------ GET / ---------->|
-  |<-- 200 + HTML ---------|
-```
-
-`curl URL` 输出正文，`curl -I URL` 只取响应头。
-
-### 安装 curl 并验证 HTTPS 支持
-<!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install","windows"]} -->
+### 安装 curl 并检查版本
+<!--ref:card {"id":"install","kind":"steps","priority":95,"width":"normal","source_ids":["install","windows"]} -->
 
 查看版本及 `Protocols:` 中的 `https`。
 
@@ -44,7 +33,7 @@ curl --version
 - Windows PowerShell：`curl.exe --version` 可避开同名别名。缺少程序时选用 [Windows 下载包](https://curl.se/download.html)。
 
 ### 发出第一个 GET 请求
-<!--ref:card {"id":"first-get","kind":"example","priority":85,"width":"normal","source_ids":["manual"]} -->
+<!--ref:card {"id":"first-get","kind":"example","priority":94,"width":"normal","source_ids":["manual"]} -->
 
 ```sh
 curl -i https://example.com/
@@ -52,7 +41,27 @@ curl -i https://example.com/
 
 `-i` 显示状态行、响应头及正文；去掉它只显示正文。PowerShell 请用 `curl.exe`。
 
-## 请求与响应
+### 用状态码验证请求
+<!--ref:card {"id":"status","kind":"command","priority":93,"width":"normal","source_ids":["manual"]} -->
+
+在 POSIX shell 中仅输出 HTTP 状态码。示例站点通常返回 `200`。
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' https://example.com
+```
+
+### 一次请求会返回什么
+<!--ref:card {"id":"overview","kind":"note","priority":92,"width":"normal","source_ids":["manual"]} -->
+
+```diagram
+curl                     Server
+  |------ GET / ---------->|
+  |<-- 200 + HTML ---------|
+```
+
+`curl URL` 输出正文，`curl -I URL` 只取响应头。
+
+## 常用命令
 
 ### 只获取响应头
 <!--ref:card {"id":"headers","kind":"command","priority":95,"width":"normal","source_ids":["manual"]} -->
@@ -63,39 +72,8 @@ curl -i https://example.com/
 curl --head https://example.com
 ```
 
-### 只输出状态码
-<!--ref:card {"id":"status","kind":"command","priority":80,"width":"normal","source_ids":["manual"]} -->
-
-丢弃正文并输出最终响应的 HTTP 状态码。示例适用于 POSIX shell。
-
-```sh
-curl -sS -o /dev/null -w '%{http_code}\n' https://example.com
-```
-
-## 超时与排错
-
-### 限制请求耗时
-<!--ref:card {"id":"timeout","kind":"parameters","priority":95,"width":"normal","source_ids":["manual"]} -->
-
-连接阶段最多 3 秒，整个操作最多 10 秒。
-
-```sh
-curl --connect-timeout 3 --max-time 10 https://example.com
-```
-
-### 让 HTTP 错误可检测
-<!--ref:card {"id":"fail","kind":"troubleshooting","priority":80,"width":"normal","source_ids":["manual"]} -->
-
-常见的 4xx 和 5xx 响应会使 --fail 返回非零退出码。
-
-```sh
-curl --fail --silent --show-error https://example.com
-```
-
-## 进阶传输与故障定位
-
 ### 提交含空格的表单字段
-<!--ref:card {"id":"form","kind":"example","priority":95,"width":"normal","source_ids":["manual"]} -->
+<!--ref:card {"id":"form","kind":"example","priority":93,"width":"normal","source_ids":["manual"]} -->
 
 公开回显服务，仅发送示例值。`--data-urlencode` 使用 POST 并编码空格；预期 `form.q` 为 `a b`。
 
@@ -104,7 +82,7 @@ curl -sS --data-urlencode 'q=a b' https://httpbin.org/post
 ```
 
 ### 从文件发送 JSON 请求体
-<!--ref:card {"id":"post-json","kind":"example","priority":93,"width":"normal","source_ids":["manual"]} -->
+<!--ref:card {"id":"post-json","kind":"example","priority":92,"width":"normal","source_ids":["manual"]} -->
 
 将 `{"name":"demo","count":2}` 保存为 UTF-8 的 `request.json`。发送后检查 `json.count` 是否为 2。
 
@@ -113,7 +91,7 @@ curl -sS -H "Content-Type: application/json" --data-binary "@request.json" https
 ```
 
 ### 跟随跳转并保存正文
-<!--ref:card {"id":"redirect-download","kind":"command","priority":90,"width":"normal","source_ids":["manual"]} -->
+<!--ref:card {"id":"redirect-download","kind":"command","priority":91,"width":"normal","source_ids":["manual"]} -->
 
 `-L` 跟随跳转，`-o` 写入文件（会覆盖同名文件），`-w` 在终端打印最终 URL 和状态码。
 
@@ -121,10 +99,12 @@ curl -sS -H "Content-Type: application/json" --data-binary "@request.json" https
 curl -fLsS -o example.html -w '%{url_effective} %{http_code}\n' https://example.com/
 ```
 
-### 区分 HTTP 错误、域名错误和超时
-<!--ref:card {"id":"diagnose","kind":"troubleshooting","priority":85,"width":"normal","source_ids":["manual"]} -->
+## 排错
 
-在 POSIX shell 紧接着读取退出码。保留 `-S` 才能在静默模式看到错误信息。
+### 按退出码定位失败
+<!--ref:card {"id":"diagnose","kind":"troubleshooting","priority":95,"width":"normal","source_ids":["manual"]} -->
+
+在 POSIX shell 中，请求结束后立即读取退出码。
 
 ```sh
 curl -fsS --max-time 10 -o /dev/null https://example.com/
@@ -133,7 +113,25 @@ echo "$?"
 
 | 退出码 | 下一步 |
 | --- | --- |
-| 0 | 传输完成；需要精确区分 200 和 3xx 时用 `-w '%{http_code}'`。 |
+| 0 | 传输完成。用 `-w '%{http_code}'` 查看 HTTP 状态码。 |
 | 6 | 核对 URL 的主机名及 DNS 解析。 |
-| 22 | 使用了 `-f` 且收到 HTTP 错误；去掉 `-f`，加 `-i` 查看实际状态和响应正文。 |
-| 28 | 对照连接时限和总时限，判断服务是否在规定时间内响应。 |
+| 22 | HTTP 错误。去掉 `-f`，加 `-i` 查看响应。 |
+| 28 | 请求超时。检查连接时限和总时限。 |
+
+### 限制请求耗时
+<!--ref:card {"id":"timeout","kind":"parameters","priority":94,"width":"normal","source_ids":["manual"]} -->
+
+连接阶段最多 3 秒，整个操作最多 10 秒。
+
+```sh
+curl --connect-timeout 3 --max-time 10 https://example.com
+```
+
+### 让 HTTP 错误可检测
+<!--ref:card {"id":"fail","kind":"troubleshooting","priority":93,"width":"normal","source_ids":["manual"]} -->
+
+常见的 4xx 和 5xx 响应会使 --fail 返回非零退出码。
+
+```sh
+curl --fail --silent --show-error https://example.com
+```

@@ -750,7 +750,7 @@ dialog::backdrop {
   }
 }
 .layout-controls { display: flex; flex: none; gap: 8px; align-items: center; }
-.panel-trigger, .panel-close, .width-choice { display: none; }
+.panel-trigger, .panel-close, .width-choice, .chapter-jumps { display: none; }
 @media screen {
   [data-view='quick'] body:has([data-page]) { --mast-height: 56px; }
   [data-view='quick'][data-width='full'] body:has([data-page]) :is(.page,.mast-inner,.footer) {
@@ -805,6 +805,44 @@ dialog::backdrop {
   [data-view='quick'] .card > .prose { padding: 8px var(--card-inset) var(--card-inset); }
   [data-view='quick'] .card > .prose > :first-child { margin-top: 0; }
   [data-view='quick'] .card > .prose > :last-child { margin-bottom: 0; }
+  [data-view='quick'] [data-page='curl'] .spread { container: curl-sheet / inline-size; }
+  [data-view='quick'] [data-page='curl'] .chapters {
+    columns: auto;
+    display: grid;
+    align-items: start;
+    row-gap: 12px;
+  }
+  [data-view='quick'] [data-page='curl'] .group-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 18px;
+  }
+  [data-view='quick'] [data-page='curl'] .group-title::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid color-mix(in srgb, currentColor 50%, var(--line));
+  }
+  @container curl-sheet (width < 990px) {
+    .chapter-jumps { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; }
+    .chapter-jumps a {
+      padding: 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--tint);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .chapter-jumps a:hover { border-color: currentColor; }
+  }
+  @container curl-sheet (650px <= width < 990px) {
+    .group .grid { columns: 2; column-gap: 14px; }
+  }
+  @container curl-sheet (width >= 990px) {
+    .chapters { grid-template-columns: 1fr 1.12fr 1fr; }
+  }
+  [data-view='quick'] [data-page='curl'] th:first-child { white-space: nowrap; }
   [data-view='quick'][data-density='compact'] .prose { font-size: 14px; line-height: 1.55; }
   [data-view='quick'][data-density='compact'] .prose :is(p, ul, ol, table):not(:last-child) { margin-bottom: 6px; }
   [data-view='quick'] .prose :is(th,td) { padding: 4px 8px; }
