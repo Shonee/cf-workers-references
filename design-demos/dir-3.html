@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON 格式化与校验 · 开发者速查手册</title>
+<style>
+:root{--paper:#fbfaf6;--ink:#242520;--muted:#686961;--accent:#a23c29;--line:#d9d7ce;--tint:#f1f0e9;--song:"Songti SC","STSong","Noto Serif CJK SC",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--mono:"Menlo","Consolas",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans)}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.mast{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.mast-inner,.page{width:min(1160px,calc(100% - 120px));margin:auto}
+.mast-inner{display:flex;align-items:center;height:78px;gap:33px}
+.identity{display:inline-flex;align-items:center;min-height:44px;gap:15px;margin-right:auto;font:700 19px var(--song);letter-spacing:.045em}
+.mark{color:var(--accent);font:italic bold 36px/1 Georgia,serif;letter-spacing:-.14em;padding-right:4px}
+.index-btn,.search-btn,.icon-button,.copy{min-height:44px;display:inline-flex;align-items:center;gap:9px}
+.index-btn{font-size:14px;padding:0 4px}
+.search-btn{width:252px;border-bottom:1px solid #b2b1a8;color:var(--muted);padding:0 1px;text-align:left;font-size:14px}
+.search-btn kbd{margin-left:auto;font:12px var(--mono)}
+.icon{width:17px;height:17px;display:block;flex:none}
+.index-btn:hover,.search-btn:hover,.toc a:hover,.sources a:hover,.copy:hover{color:var(--accent)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 226px;column-gap:86px;align-items:center;border-bottom:1px solid #8e8d83;padding:46px 0 40px}
+.path{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+.path button{padding:0;min-height:44px;line-height:1}
+.path button:hover{color:var(--accent)}
+.path .sep{color:#939087}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(42px,4.8vw,72px)/1.22 var(--song);letter-spacing:-.045em;margin:8px 0 14px}
+h1 i{font-family:"Times New Roman",serif;font-weight:500;letter-spacing:-.075em;margin-right:.08em}
+.summary{font-size:17px;line-height:1.8;color:#51534c}
+.summary code,.entry p code{font: .9em var(--mono);color:#494841}
+.plate{height:152px;display:grid;place-items:center;position:relative;isolation:isolate}
+.plate:before{content:"";position:absolute;inset:12px 0 8px;background:repeating-linear-gradient(0deg,transparent 0 21px,#d7d1c6 21px 22px);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);z-index:-1}
+.glyph{color:var(--accent);font:normal 132px/.95 "Baskerville","Times New Roman",serif;letter-spacing:-.08em;margin-left:-.08em}
+.plate-keys{display:flex;align-items:center;gap:7px;color:var(--accent)}
+.plate-keys i{font:normal 115px/1 "Times New Roman",serif}
+.plate-keys small{font:italic 20px/1.1 "Times New Roman",serif;text-align:center;color:#865947;transform:translateY(6px)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) 226px;gap:86px;align-items:start}
+.chapters{min-width:0;padding-bottom:56px}
+.entry{border-bottom:1px solid var(--line);padding:33px 0 38px;scroll-margin-top:12px}
+.entry h2{font:700 34px/1.4 var(--song);letter-spacing:-.025em;margin-bottom:12px}
+.entry p{font-size:16px;line-height:1.95;margin-bottom:17px;max-width:52em}
+.entry p:last-child{margin-bottom:0}
+.entry li{margin:6px 0}
+.example{background:var(--tint);margin:14px 0 16px;padding:1px 22px 18px}
+.example:last-child{margin-bottom:0}
+.codehead{display:flex;align-items:center;justify-content:space-between;min-height:46px}
+.example .label{font:12px/1.5 var(--mono);color:var(--muted)}
+.copy{font:13px var(--sans);padding:0 0 0 8px;gap:6px;color:#5a5c54}
+.copy .icon{width:14px;height:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;tab-size:4;font:16px/1.65 var(--mono)}
+pre code{font:inherit}
+.result{margin:16px -22px -18px;padding:15px 22px 17px;border-top:1px solid #d6d4ca;background:#f6f5ef}
+.result pre{margin-top:7px}
+.output-key{color:#8a3929}
+.output-string{color:#536445}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font:14px/1.7 var(--sans);margin:10px 0}
+th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--tint)}
+.margin{padding:41px 0 32px;position:sticky;top:78px;font-size:14px}
+.margin h2{font:700 16px/1.5 var(--song);margin:0 0 6px}
+.toc{margin:12px 0 24px}
+.toc a{position:relative;display:flex;align-items:center;min-height:44px;line-height:1.5;border-left:1px solid var(--line);padding:5px 0 5px 16px;color:var(--muted)}
+.toc a[aria-current=true]{color:var(--accent);border-left:2px solid var(--accent);padding-left:15px;font-weight:600}
+.notes{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px;line-height:1.9}
+.notes dl{margin:0}.notes dt{color:var(--muted)}.notes dd{margin:0 0 13px;color:#3f413c}
+.sources a{color:#45483e;display:flex;align-items:center;min-height:44px;gap:3px}
+.sources a .icon{width:13px;height:13px}
+dialog{color:var(--ink);padding:0;background:var(--paper);border:1px solid #b4b2a8;border-radius:3px;width:min(600px,calc(100vw - 30px));max-height:min(75dvh,640px);box-shadow:0 20px 80px #24252024}
+dialog::backdrop{background:#24252055}
+.dialog-head{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.dialog-head input{width:100%;min-width:0;border:0;background:transparent;outline:none;padding:6px 0;font-size:16px}
+.icon-button{min-width:44px;justify-content:center;color:var(--muted)}
+.dialog-list{padding:8px 15px 15px;max-height:min(58dvh,510px);overflow:auto}
+.dialog-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;min-height:48px;border-bottom:1px solid var(--line);line-height:1.5}
+.dialog-list a small{color:var(--muted);font-size:12px}
+.dialog-list a:hover,.dialog-list a:focus-visible{color:var(--accent);background:var(--tint)}
+.dialog-list p{padding:12px;color:var(--muted)}
+@media(max-width:950px){
+.mast-inner,.page{width:calc(100% - 72px)}.hero,.spread{grid-template-columns:minmax(0,1fr) 172px;gap:35px}.hero{padding:33px 0}.plate{height:125px}.glyph{font-size:110px}
+}
+@media(max-width:700px){
+html{scroll-padding-top:64px}
+.mast-inner,.page{width:calc(100% - 40px)}
+.mast-inner{height:59px;gap:8px}
+.identity{font-size:16px;gap:9px}.mark{font-size:31px}
+.search-btn,.index-btn{width:44px;height:44px;justify-content:center;border:0;padding:0;gap:0}
+.search-btn span,.search-btn kbd,.index-btn span{display:none}
+.hero{display:block;position:relative;padding:23px 0 25px}
+.path{font-size:13px;gap:8px}.path button{min-height:44px}
+h1{font-size:clamp(34px,7.2vw,46px);margin:8px 0 12px;letter-spacing:-.055em}
+.plate{display:none}.summary{font-size:16px}
+.spread{display:flex;flex-direction:column;gap:0}.chapters,.margin{width:100%}
+.chapters{padding:0}.entry{padding:25px 0}
+.entry h2{font-size:27px;margin-bottom:9px}.entry p{line-height:1.8}
+.example{padding:0 14px 15px;}.result{margin:13px -14px -15px;padding:13px 14px 15px}.codehead{min-height:43px}pre{font-size:14px;line-height:1.65}
+.margin{position:static;padding:22px 0 30px}.margin .toc{display:none}.margin>h2{display:none}
+.notes{border:0;padding:0}.notes dl{display:grid;grid-template-columns:80px 1fr}
+.notes dd{margin-bottom:8px}.sources a{font-size:14px}.dialog-head{padding:7px 12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m16 16 5 5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 5V3H4v13h2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+</defs></svg>
+<header class="mast"><div class="mast-inner">
+<a href="#python-json-tool" class="identity" aria-label="开发者速查手册首页"><span class="mark" aria-hidden="true">R/</span>开发者速查手册</a>
+<button class="index-btn" data-library aria-label="打开主题目录"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#list"/></svg><span>主题目录</span></button>
+<button class="search-btn" data-search aria-label="搜索命令或主题"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#search"/></svg><span>搜索命令或主题</span><kbd>⌘ K</kbd></button>
+</div></header>
+<main class="page" id="reader"></main>
+<dialog id="picker" aria-label="搜索手册"><div class="dialog-head"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#search"/></svg><input id="query" aria-label="搜索命令或主题" placeholder="搜索命令或主题" autocomplete="off"><button class="icon-button" aria-label="关闭搜索" autofocus><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#close"/></svg></button></div><div class="dialog-list" id="results" aria-live="polite"></div></dialog>
+<script type="application/json" id="library">[{"schema_version":1,"id":"compose","title":"Docker Compose","summary":"从服务状态、实时日志到配置展开，检查一个 Compose 项目。","lang":"zh-CN","category":"platform","tags":["容器","container"],"aliases":["容器","container","docker-compose"],"version":"Docker Compose CLI（v2 / v5）","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://docs.docker.com/reference/cli/docker/compose/","label":"技术手册"}],"groups":[{"title":"运行状态","cards":[{"id":"status","title":"列出全部服务容器","html":"<p>在项目目录运行。加上 --all 可看到已停止的容器。</p>\n<pre><code class=\"language-sh\">docker compose ps --all\n</code></pre>","text":"在项目目录运行。加上 --all 可看到已停止的容器。 docker compose ps --all"},{"id":"logs","title":"跟踪最近日志","html":"<p>先读取最近 80 行，再持续输出。按 Ctrl+C 结束跟踪。</p>\n<pre><code class=\"language-sh\">docker compose logs --tail 80 --follow\n</code></pre>","text":"先读取最近 80 行，再持续输出。按 Ctrl+C 结束跟踪。 docker compose logs --tail 80 --follow"}]},{"title":"配置与诊断","cards":[{"id":"config","title":"检查最终配置","html":"<p>合并配置文件、解析变量并输出最终模型。分享结果前检查是否含敏感值。</p>\n<pre><code class=\"language-sh\">docker compose config\n</code></pre>","text":"合并配置文件、解析变量并输出最终模型。分享结果前检查是否含敏感值。 docker compose config"},{"id":"services","title":"列出服务名称","html":"<p>查到服务名后，可将它作为 logs 的最后一个参数以缩小范围。</p>\n<pre><code class=\"language-sh\">docker compose config --services\n</code></pre>","text":"查到服务名后，可将它作为 logs 的最后一个参数以缩小范围。 docker compose config --services"}]}]},{"schema_version":1,"id":"curl","title":"curl","summary":"查看响应头、区分 HTTP 错误，并给请求设置超时。","lang":"zh-CN","category":"workflow","tags":["HTTP","请求"],"aliases":["HTTP","请求","网络"],"version":"curl 7.32+","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://curl.se/docs/manpage.html","label":"技术手册"}],"groups":[{"title":"请求与响应","cards":[{"id":"headers","title":"只获取响应头","html":"<p>发送 HEAD 请求，可用于查看缓存和重定向信息。</p>\n<pre><code class=\"language-sh\">curl --head https://example.com\n</code></pre>","text":"发送 HEAD 请求，可用于查看缓存和重定向信息。 curl --head https://example.com"},{"id":"status","title":"只输出状态码","html":"<p>丢弃正文并输出最终响应的 HTTP 状态码。示例适用于 POSIX shell。</p>\n<pre><code class=\"language-sh\">curl -sS -o /dev/null -w '%{http_code}\\n' https://example.com\n</code></pre>","text":"丢弃正文并输出最终响应的 HTTP 状态码。示例适用于 POSIX shell。 curl -sS -o /dev/null -w '%{http_code}\\n' https://example.com"}]},{"title":"超时与排错","cards":[{"id":"timeout","title":"限制请求耗时","html":"<p>连接阶段最多 3 秒，整个操作最多 10 秒。</p>\n<pre><code class=\"language-sh\">curl --connect-timeout 3 --max-time 10 https://example.com\n</code></pre>","text":"连接阶段最多 3 秒，整个操作最多 10 秒。 curl --connect-timeout 3 --max-time 10 https://example.com"},{"id":"fail","title":"让 HTTP 错误可检测","html":"<p>常见的 4xx 和 5xx 响应会使 --fail 返回非零退出码。</p>\n<pre><code class=\"language-sh\">curl --fail --silent --show-error https://example.com\n</code></pre>","text":"常见的 4xx 和 5xx 响应会使 --fail 返回非零退出码。 curl --fail --silent --show-error https://example.com"}]}]},{"schema_version":1,"id":"git","title":"Git","summary":"查看工作区、检查差异，追踪一次提交的来历。","lang":"zh-CN","category":"workflow","tags":["版本控制","分支"],"aliases":["版本控制","分支"],"version":"Git 2.23+","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"},{"id":"push-manual","url":"https://git-scm.com/docs/git-push","label":"git push 手册"}],"groups":[{"title":"工作区","cards":[{"id":"status","title":"查看修改状态","html":"<p>用两列标记区分暂存区与工作区的修改。</p>\n<pre><code class=\"language-bash\">git status --short --branch\n</code></pre>","text":"用两列标记区分暂存区与工作区的修改。 git status --short --branch"},{"id":"diff","title":"比较待提交的修改","html":"<p>第一行查看尚未暂存的差异，第二行核对已经暂存的内容。</p>\n<pre><code class=\"language-bash\">git diff\ngit diff --staged\n</code></pre>","text":"第一行查看尚未暂存的差异，第二行核对已经暂存的内容。 git diff\ngit diff --staged"}]},{"title":"历史与分支","cards":[{"id":"history","title":"查找最近提交","html":"<p>每条提交占一行，并显示引用名称。</p>\n<pre><code class=\"language-bash\">git log -8 --oneline --decorate\n</code></pre>","text":"每条提交占一行，并显示引用名称。 git log -8 --oneline --decorate"},{"id":"branch","title":"确认所在分支","html":"<p>空输出通常表示处于 detached HEAD。此时可用第二条命令确认当前提交。</p>\n<pre><code class=\"language-bash\">git branch --show-current\ngit rev-parse --short HEAD\n</code></pre>","text":"空输出通常表示处于 detached HEAD。此时可用第二条命令确认当前提交。 git branch --show-current\ngit rev-parse --short HEAD"},{"id":"force-with-lease","title":"推送被拒时检查远端进度","html":"<p>当前分支配置了上游时，先更新远端跟踪引用，再比较双方各自新增的提交。输出中的左箭头指向本地独有提交，右箭头指向上游独有提交。</p>\n<pre><code class=\"language-bash\">git fetch origin\ngit log --oneline --left-right HEAD...@{upstream}\n</code></pre>\n<p>推送选项 <code>--force</code> 允许覆盖远端历史。使用 <code>--force-with-lease=&#x3C;refname>:&#x3C;expect></code> 可以要求远端引用仍指向已核对的提交。团队共享分支应先确认协作约定。</p>","text":"当前分支配置了上游时，先更新远端跟踪引用，再比较双方各自新增的提交。输出中的左箭头指向本地独有提交，右箭头指向上游独有提交。 git fetch origin\ngit log --oneline --left-right HEAD...@{upstream} 推送选项 --force 允许覆盖远端历史。使用 --force-with-lease=<refname>:<expect> 可以要求远端引用仍指向已核对的提交。团队共享分支应先确认协作约定。"}]}]},{"schema_version":1,"id":"javascript","title":"JavaScript 数组","summary":"选择 map、filter 和 find，明确回调和返回值。","lang":"zh-CN","category":"web","tags":["JS","Array.prototype.map"],"aliases":["JS","Array.prototype.map","数组"],"version":"ECMAScript 2015+","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array","label":"技术手册"}],"groups":[{"title":"转换与筛选","cards":[{"id":"map","title":"逐项转换数组","html":"<p>Array.prototype.map 为每个元素计算新值。本例返回 [6, 12, 18]。</p>\n<pre><code class=\"language-js\">[2, 4, 6].map(n => n * 3)\n</code></pre>","text":"Array.prototype.map 为每个元素计算新值。本例返回 [6, 12, 18]。 [2, 4, 6].map(n => n * 3)"},{"id":"filter","title":"保留匹配元素","html":"<p>保留偶数。没有匹配项时得到空数组。</p>\n<pre><code class=\"language-js\">[1, 2, 3, 4].filter(n => n % 2 === 0)\n</code></pre>","text":"保留偶数。没有匹配项时得到空数组。 [1, 2, 3, 4].filter(n => n % 2 === 0)"}]},{"title":"定位与参数","cards":[{"id":"find","title":"定位第一个匹配项","html":"<p>结果为 8；没有匹配项时返回 undefined。</p>\n<pre><code class=\"language-js\">[3, 8, 12].find(n => n > 5)\n</code></pre>","text":"结果为 8；没有匹配项时返回 undefined。 [3, 8, 12].find(n => n > 5)"},{"id":"callback","title":"核对回调参数","html":"<p>map 的回调按下表顺序接收参数。</p>\n<table>\n<thead>\n<tr>\n<th>参数</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>value</td>\n<td>当前元素</td>\n</tr>\n<tr>\n<td>index</td>\n<td>当前索引，从零开始</td>\n</tr>\n<tr>\n<td>array</td>\n<td>被遍历的数组</td>\n</tr>\n</tbody>\n</table>","text":"map 的回调按下表顺序接收参数。 参数含义value当前元素index当前索引，从零开始array被遍历的数组"}]}]},{"schema_version":1,"id":"jq","title":"jq","summary":"从 JSON 对象中选字段、过滤数组，并输出适合管道处理的文本。","lang":"zh-CN","category":"data","tags":["JSON","命令行"],"aliases":["JSON","命令行","过滤器"],"version":"jq 1.6+","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://jqlang.org/manual/","label":"技术手册"}],"groups":[{"title":"字段与输出","cards":[{"id":"field","title":"选取对象字段","html":"<p>默认输出仍是 JSON 字符串，包含引号。</p>\n<pre><code class=\"language-sh\">echo '{\"city\":\"上海\"}' | jq '.city'\n</code></pre>","text":"默认输出仍是 JSON 字符串，包含引号。 echo '{\"city\":\"上海\"}' | jq '.city'"},{"id":"raw","title":"输出原始字符串","html":"<p>加 -r 后只输出字符串内容，方便交给下一条命令。</p>\n<pre><code class=\"language-sh\">echo '{\"city\":\"上海\"}' | jq -r '.city'\n</code></pre>","text":"加 -r 后只输出字符串内容，方便交给下一条命令。 echo '{\"city\":\"上海\"}' | jq -r '.city'"}]},{"title":"数组与过滤","cards":[{"id":"select","title":"筛选数组元素","html":"<p>先逐个输出元素，再筛选大于 2 的值。</p>\n<pre><code class=\"language-sh\">echo '[1,3,5]' | jq '.[] | select(. > 2)'\n</code></pre>","text":"先逐个输出元素，再筛选大于 2 的值。 echo '[1,3,5]' | jq '.[] | select(. > 2)'"},{"id":"collect","title":"把结果收集为数组","html":"<p>用方括号将结果收集为单个 JSON 数组。</p>\n<pre><code class=\"language-sh\">echo '[1,3,5]' | jq '[.[] | select(. > 2)]'\n</code></pre>","text":"用方括号将结果收集为单个 JSON 数组。 echo '[1,3,5]' | jq '[.[] | select(. > 2)]'"}]}]},{"schema_version":1,"id":"markdown","title":"GitHub Markdown","summary":"编写可核对的任务列表、参数表格与保留缩进的代码块。","lang":"zh-CN","category":"workflow","tags":["GFM","标记语言"],"aliases":["GFM","标记语言"],"version":"GitHub Flavored Markdown","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://github.github.com/gfm/","label":"技术手册"}],"groups":[{"title":"协作记录","cards":[{"id":"task","title":"编写任务列表","html":"<p>在列表项开头标记待办和已完成状态。</p>\n<pre><code class=\"language-markdown\">- [x] 核对文档来源\n- [ ] 验证示例输出\n</code></pre>","text":"在列表项开头标记待办和已完成状态。 - [x] 核对文档来源\n- [ ] 验证示例输出"},{"id":"table","title":"对齐参数表","html":"<p>用分隔行声明列，末尾冒号表示右对齐。</p>\n<pre><code class=\"language-markdown\">| 参数 | 数值 |\n| :--- | ---: |\n| 超时 | 10 |\n</code></pre>","text":"用分隔行声明列，末尾冒号表示右对齐。 | 参数 | 数值 |\n| :--- | ---: |\n| 超时 | 10 |"}]},{"title":"技术写作","cards":[{"id":"fence","title":"展示带围栏的示例","html":"<p>外层使用比内层更长的围栏，便可展示 Markdown 代码块本身。</p>\n<pre><code class=\"language-markdown\">```sh\ngit status\n```\n</code></pre>","text":"外层使用比内层更长的围栏，便可展示 Markdown 代码块本身。 ```sh\ngit status\n```"},{"id":"link","title":"添加来源链接","html":"<p>将可读标题放入方括号，地址放在紧接着的圆括号内。</p>\n<pre><code class=\"language-markdown\">[Git 手册](https://git-scm.com/docs)\n</code></pre>","text":"将可读标题放入方括号，地址放在紧接着的圆括号内。 [Git 手册](https://git-scm.com/docs)"}]}]},{"schema_version":1,"id":"pandas","title":"Pandas","summary":"用一个小型 DataFrame 练习选列、筛选与分组聚合。","lang":"zh-CN","category":"data","tags":["数据框","DataFrame"],"aliases":["数据框","DataFrame","Python"],"version":"pandas 2.x / 3.x","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html","label":"技术手册"}],"groups":[{"title":"表与列","cards":[{"id":"frame","title":"构造示例表","html":"<p>后续卡片使用这张表，每一行代表一笔订单。</p>\n<pre><code class=\"language-python\">import pandas as pd\norders = pd.DataFrame({\n    \"city\": [\"上海\", \"深圳\", \"上海\"],\n    \"total\": [30, 20, 15],\n})\n</code></pre>","text":"后续卡片使用这张表，每一行代表一笔订单。 import pandas as pd\norders = pd.DataFrame({\n    \"city\": [\"上海\", \"深圳\", \"上海\"],\n    \"total\": [30, 20, 15],\n})"},{"id":"columns","title":"选取单列与多列","html":"<p>单层方括号返回 Series，列名列表返回 DataFrame。</p>\n<pre><code class=\"language-python\">orders[\"city\"]\norders[[\"city\", \"total\"]]\n</code></pre>","text":"单层方括号返回 Series，列名列表返回 DataFrame。 orders[\"city\"]\norders[[\"city\", \"total\"]]"}]},{"title":"筛选与汇总","cards":[{"id":"filter","title":"按条件筛选行","html":"<p>返回金额至少为 20 的两笔订单，只保留城市和金额。</p>\n<pre><code class=\"language-python\">orders.loc[orders[\"total\"] >= 20, [\"city\", \"total\"]]\n</code></pre>","text":"返回金额至少为 20 的两笔订单，只保留城市和金额。 orders.loc[orders[\"total\"] >= 20, [\"city\", \"total\"]]"},{"id":"group","title":"按城市汇总","html":"<p>上海的合计为 45，深圳为 20。as_index=False 将城市保留为普通列。</p>\n<pre><code class=\"language-python\">orders.groupby(\"city\", as_index=False)[\"total\"].sum()\n</code></pre>","text":"上海的合计为 45，深圳为 20。as_index=False 将城市保留为普通列。 orders.groupby(\"city\", as_index=False)[\"total\"].sum()"}]}]},{"schema_version":1,"id":"python-json-tool","title":"Python 标准库 JSON 格式化与校验速查","summary":"使用 Python 3 标准库中的 json.tool 模块格式化和校验 JSON 数据","lang":"zh-CN","category":"data","tags":["Python","JSON","格式化","校验"],"aliases":[],"version":"Python 3","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"issue-1","url":"https://github.com/Shonee/cf-workers-references/issues/1","label":"Issue #1"},{"id":"python-docs","url":"https://docs.python.org/3/library/json.html#command-line-interface","label":"Python 标准库命令行手册"}],"groups":[{"title":"JSON 格式化与校验","cards":[{"id":"json-tool-format","title":"格式化 JSON","html":"<p>在 POSIX shell 中执行。命令从标准输入读取对象，将两个键值按多行缩进写到标准输出，成功时退出码为 0。</p>\n<pre><code class=\"language-sh\">printf '%s\\n' '{\"tool\":\"reference\",\"count\":2}' | python3 -m json.tool\n</code></pre>","text":"在 POSIX shell 中执行。命令从标准输入读取对象，将两个键值按多行缩进写到标准输出，成功时退出码为 0。 printf '%s\\n' '{\"tool\":\"reference\",\"count\":2}' | python3 -m json.tool"},{"id":"json-tool-validate","title":"定位 JSON 语法错误","html":"<p>下面的输入故意省略了 count 的值。命令向标准错误报告解析失败的行、列和字符位置，返回非零退出码。</p>\n<pre><code class=\"language-sh\">printf '%s\\n' '{\"count\":}' | python3 -m json.tool\n</code></pre>\n<p>脚本只关心解析是否成功时，可以把标准输出重定向到 <code>/dev/null</code>，再用 shell 的 <code>if</code> 判断退出状态。</p>","text":"下面的输入故意省略了 count 的值。命令向标准错误报告解析失败的行、列和字符位置，返回非零退出码。 printf '%s\\n' '{\"count\":}' | python3 -m json.tool 脚本只关心解析是否成功时，可以把标准输出重定向到 /dev/null，再用 shell 的 if 判断退出状态。"}]}]},{"schema_version":1,"id":"regex","title":"正则表达式","summary":"在 JavaScript 中匹配文本、提取捕获组，检查重复测试的状态。","lang":"zh-CN","category":"web","tags":["regex","regexp"],"aliases":["regex","regexp","RegExp"],"version":"ECMAScript 2015+","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions","label":"技术手册"}],"groups":[{"title":"匹配与提取","cards":[{"id":"test","title":"检查字符串格式","html":"<p>使用首尾锚点要求完整匹配。本例仅检查四位年份的外形。</p>\n<pre><code class=\"language-js\">/^\\d{4}$/.test(\"2026\")\n</code></pre>","text":"使用首尾锚点要求完整匹配。本例仅检查四位年份的外形。 /^\\d{4}$/.test(\"2026\")"},{"id":"capture","title":"提取捕获组","html":"<p>索引 0 是整个匹配，索引 1 是第一组。无匹配时 exec 返回 null。</p>\n<pre><code class=\"language-js\">const result = /^v(\\d+)/.exec(\"v24.1\")\nresult &#x26;&#x26; result[1]\n</code></pre>","text":"索引 0 是整个匹配，索引 1 是第一组。无匹配时 exec 返回 null。 const result = /^v(\\d+)/.exec(\"v24.1\")\nresult && result[1]"}]},{"title":"标志与状态","cards":[{"id":"flags","title":"选择匹配标志","html":"<p>标志跟在正则字面量最后的斜线后。</p>\n<table>\n<thead>\n<tr>\n<th>标志</th>\n<th>用途</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>i</td>\n<td>忽略大小写</td>\n</tr>\n<tr>\n<td>m</td>\n<td>让首尾锚点匹配行边界</td>\n</tr>\n<tr>\n<td>g</td>\n<td>进行全局匹配</td>\n</tr>\n</tbody>\n</table>","text":"标志跟在正则字面量最后的斜线后。 标志用途i忽略大小写m让首尾锚点匹配行边界g进行全局匹配"},{"id":"last-index","title":"排查重复测试结果变化","html":"<p>全局正则会记录 lastIndex。在重复测试独立输入前重置它，或去掉 g。</p>\n<pre><code class=\"language-js\">const digits = /\\d/g\ndigits.test(\"1\")\ndigits.lastIndex = 0\n</code></pre>","text":"全局正则会记录 lastIndex。在重复测试独立输入前重置它，或去掉 g。 const digits = /\\d/g\ndigits.test(\"1\")\ndigits.lastIndex = 0"}]}]},{"schema_version":1,"id":"sqlite","title":"SQLite","summary":"从临时数据库开始，查询行、聚合结果并查看执行计划。","lang":"zh-CN","category":"data","tags":["SQL","数据库"],"aliases":["SQL","数据库","聚合"],"version":"SQLite 3.x","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://www.sqlite.org/lang.html","label":"技术手册"}],"groups":[{"title":"查询","cards":[{"id":"fixture","title":"创建演示数据","html":"<p>在同一个 SQLite 会话执行本页示例。临时表随连接关闭而消失。</p>\n<pre><code class=\"language-sql\">CREATE TEMP TABLE sales (city TEXT, total INTEGER);\nINSERT INTO sales VALUES ('上海', 30), ('深圳', 20), ('上海', 15);\n</code></pre>","text":"在同一个 SQLite 会话执行本页示例。临时表随连接关闭而消失。 CREATE TEMP TABLE sales (city TEXT, total INTEGER);\nINSERT INTO sales VALUES ('上海', 30), ('深圳', 20), ('上海', 15);"},{"id":"order","title":"查看金额最高的两行","html":"<p>ORDER BY 先排序，再由 LIMIT 截取结果。</p>\n<pre><code class=\"language-sql\">SELECT city, total FROM sales\nORDER BY total DESC LIMIT 2;\n</code></pre>","text":"ORDER BY 先排序，再由 LIMIT 截取结果。 SELECT city, total FROM sales\nORDER BY total DESC LIMIT 2;"}]},{"title":"分析","cards":[{"id":"group","title":"按城市求和","html":"<p>GROUP BY 对同名城市分组，再对各组金额求和。</p>\n<pre><code class=\"language-sql\">SELECT city, SUM(total) AS revenue\nFROM sales GROUP BY city;\n</code></pre>","text":"GROUP BY 对同名城市分组，再对各组金额求和。 SELECT city, SUM(total) AS revenue\nFROM sales GROUP BY city;"},{"id":"plan","title":"检查查询计划","html":"<p>观察输出中的 SCAN 或 SEARCH，判断查询如何定位行。</p>\n<pre><code class=\"language-sql\">EXPLAIN QUERY PLAN\nSELECT * FROM sales WHERE city = '上海';\n</code></pre>","text":"观察输出中的 SCAN 或 SEARCH，判断查询如何定位行。 EXPLAIN QUERY PLAN\nSELECT * FROM sales WHERE city = '上海';"}]}]},{"schema_version":1,"id":"vscode","title":"VS Code 快捷键","summary":"按操作比较 macOS 与 Windows 的默认编辑器快捷键。","lang":"zh-CN","category":"workflow","tags":["快捷键","编辑器"],"aliases":["快捷键","编辑器","keyboard"],"version":"VS Code 桌面版默认键位","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://code.visualstudio.com/docs/configure/keybindings","label":"技术手册"},{"id":"macos","url":"https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf","label":"macOS 默认键位"},{"id":"windows","url":"https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf","label":"Windows 默认键位"}],"groups":[{"title":"定位","cards":[{"id":"palette","title":"打开命令面板","html":"<p>通过命令名称查找操作。</p>\n<table>\n<thead>\n<tr>\n<th>系统</th>\n<th>默认快捷键</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>macOS</td>\n<td>⇧⌘P</td>\n</tr>\n<tr>\n<td>Windows</td>\n<td>Ctrl+Shift+P</td>\n</tr>\n</tbody>\n</table>","text":"通过命令名称查找操作。 系统默认快捷键macOS⇧⌘PWindowsCtrl+Shift+P"},{"id":"file","title":"快速打开文件","html":"<p>按文件名检索当前工作区。</p>\n<table>\n<thead>\n<tr>\n<th>系统</th>\n<th>默认快捷键</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>macOS</td>\n<td>⌘P</td>\n</tr>\n<tr>\n<td>Windows</td>\n<td>Ctrl+P</td>\n</tr>\n</tbody>\n</table>","text":"按文件名检索当前工作区。 系统默认快捷键macOS⌘PWindowsCtrl+P"}]},{"title":"编辑与排错","cards":[{"id":"line","title":"跳转到指定行","html":"<p>输入行号后按回车定位。</p>\n<table>\n<thead>\n<tr>\n<th>系统</th>\n<th>默认快捷键</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>macOS</td>\n<td>⌃G</td>\n</tr>\n<tr>\n<td>Windows</td>\n<td>Ctrl+G</td>\n</tr>\n</tbody>\n</table>","text":"输入行号后按回车定位。 系统默认快捷键macOS⌃GWindowsCtrl+G"},{"id":"bindings","title":"检查键位冲突","html":"<p>按顺序检查当前配置。</p>\n<ol>\n<li>在命令面板查找 Preferences: Open Keyboard Shortcuts。</li>\n<li>启用按键记录并按下目标组合键。</li>\n<li>查看绑定来源和生效条件。</li>\n</ol>","text":"按顺序检查当前配置。 在命令面板查找 Preferences: Open Keyboard Shortcuts。启用按键记录并按下目标组合键。查看绑定来源和生效条件。"}]}]},{"schema_version":1,"id":"wrangler","title":"Workers 静态资源","summary":"配置静态资源目录，在本地核对 404 并预演部署。","lang":"zh-CN","category":"platform","tags":["Cloudflare","部署"],"aliases":["Cloudflare","部署","Workers"],"version":"Wrangler 4.x","status":"reviewed","visibility":"public","updated_at":"2026-12-01","last_verified_at":"2026-12-01","sources":[{"id":"manual","url":"https://developers.cloudflare.com/workers/static-assets/","label":"技术手册"}],"groups":[{"title":"资源与路由","cards":[{"id":"assets","title":"指定资源目录","html":"<p>将配置放在项目根目录。dist 中需要包含构建后的页面和 404.html。</p>\n<pre><code class=\"language-json\">{\n  \"name\": \"reference-site\",\n  \"compatibility_date\": \"2026-06-01\",\n  \"assets\": {\n    \"directory\": \"./dist\",\n    \"not_found_handling\": \"404-page\"\n  }\n}\n</code></pre>","text":"将配置放在项目根目录。dist 中需要包含构建后的页面和 404.html。 {\n  \"name\": \"reference-site\",\n  \"compatibility_date\": \"2026-06-01\",\n  \"assets\": {\n    \"directory\": \"./dist\",\n    \"not_found_handling\": \"404-page\"\n  }\n}"},{"id":"local","title":"启动本地 Worker","html":"<p>先构建 dist，再在另一个终端请求本地地址。</p>\n<pre><code class=\"language-sh\">npx wrangler dev --local\n</code></pre>","text":"先构建 dist，再在另一个终端请求本地地址。 npx wrangler dev --local"}]},{"title":"发布检查","cards":[{"id":"missing","title":"核对未知路由","html":"<p>响应应为 404，并显示项目自己的错误页面。</p>\n<pre><code class=\"language-sh\">curl -i http://localhost:8787/missing-page\n</code></pre>","text":"响应应为 404，并显示项目自己的错误页面。 curl -i http://localhost:8787/missing-page"},{"id":"dry-run","title":"预演部署","html":"<p>显示部署准备结果，不上传到生产环境。资源路由仍需用本地服务验证。</p>\n<pre><code class=\"language-sh\">npx wrangler deploy --dry-run\n</code></pre>","text":"显示部署准备结果，不上传到生产环境。资源路由仍需用本地服务验证。 npx wrangler deploy --dry-run"}]}]}]</script>
+<script>
+const docs=JSON.parse(document.querySelector('#library').textContent);
+const defaultId='python-json-tool';
+const categories={workflow:'开发工作流',data:'数据处理',web:'Web 开发',platform:'平台与部署'};
+const glyphs={'python-json-tool':'{ }',compose:'≋',curl:'⇄',git:'±',javascript:'[ ]',jq:'{ }',markdown:'¶',pandas:'▥',regex:'.*',sqlite:'≡',vscode:'⌘',wrangler:'∿'};
+const reader=document.querySelector('#reader'), dialog=document.querySelector('#picker'), input=document.querySelector('#query'), results=document.querySelector('#results');
+let current, watcher, trigger;
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=id=>'<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#'+id+'"/></svg>';
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('.search-btn kbd').textContent='Ctrl K';
+const cards=d=>d.groups.flatMap(g=>g.cards);
+const link=(d,c)=>'#'+d.id+(c?'/'+c.id:'');
+function getRoute(){
+  const [docId,cardId]=location.hash.slice(1).split('/');
+  const doc=docs.find(d=>d.id===docId);
+  if(doc)return {doc,card:cards(doc).find(c=>c.id===cardId)};
+  const fallback=docs.find(d=>d.id===defaultId);
+  const byCard=[fallback,...docs].find(d=>cards(d).some(c=>c.id===docId));
+  return {doc:byCard||fallback,card:byCard&&cards(byCard).find(c=>c.id===docId)};
+}
+function output(cardId){
+  if(cardId==='json-tool-format')return '<div class="result"><div class="label">标准输出</div><pre>{\n    <span class="output-key">"tool"</span>: <span class="output-string">"reference"</span>,\n    <span class="output-key">"count"</span>: 2\n}</pre></div>';
+  if(cardId==='json-tool-validate')return '<div class="result"><div class="label">标准错误</div><pre>Expecting value: line 1 column 10 (char 9)</pre></div>';
+  return '';
+}
+function renderDoc(doc){
+  const python=doc.id===defaultId, list=cards(doc), title=python?'<i>JSON</i> 格式化与校验':escapeHtml(doc.title);
+  document.title=doc.title+' · 开发者速查手册';
+  reader.innerHTML='<section class="hero"><div><div class="path"><button data-library>主题目录</button><span class="sep">/</span>'+categories[doc.category]+(python?'<span class="sep">/</span>Python 标准库':'')+'</div><h1>'+title+'</h1><p class="summary">'+(python?'使用 Python 3 标准库中的 <code>json.tool</code> 模块格式化和校验 JSON 数据。':escapeHtml(doc.summary))+'</p></div><div class="plate" aria-hidden="true">'+(python?'<span class="plate-keys"><i>{</i><small>tool<br>count</small><i>}</i></span>':'<span class="glyph">'+glyphs[doc.id]+'</span>')+'</div></section>'+
+    '<div class="spread"><div class="chapters">'+list.map(c=>'<section class="entry" id="'+c.id+'"><h2>'+escapeHtml(c.title)+'</h2>'+c.html+'</section>').join('')+'</div>'+
+    '<aside class="margin"><h2>本篇目录</h2><nav class="toc" aria-label="本篇目录">'+list.map(c=>'<a href="'+link(doc,c)+'">'+escapeHtml(c.title)+'</a>').join('')+'</nav>'+
+    '<div class="notes"><dl><dt>适用版本</dt><dd>'+escapeHtml(doc.version)+'</dd><dt>最近核验</dt><dd>'+escapeHtml(doc.last_verified_at)+'</dd></dl><div>文档来源</div><div class="sources">'+doc.sources.map(s=>'<a href="'+escapeHtml(s.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(s.label)+icon('up-right')+'</a>').join('')+'</div></div></aside></div>';
+  for(const pre of reader.querySelectorAll('.entry pre')){
+    const block=document.createElement('div');block.className='example';
+    const code=pre.querySelector('code'), lang=code?.className.replace('language-','')||'text';
+    const name=({sh:'Shell',bash:'Bash',js:'JavaScript',javascript:'JavaScript',python:'Python',sql:'SQL',json:'JSON',text:'示例'})[lang]||lang;
+    pre.before(block);
+    block.innerHTML='<div class="codehead"><span class="label">'+escapeHtml(name)+'</span><button class="copy" aria-label="复制代码">'+icon('copy')+'<span aria-live="polite">复制代码</span></button></div>';
+    block.append(pre);block.insertAdjacentHTML('beforeend',output(block.closest('.entry').id));
+  }
+  reader.querySelectorAll('table').forEach(table=>{const wrap=document.createElement('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table)});
+  watcher?.disconnect();watcher=new IntersectionObserver(highlight,{rootMargin:'-12% 0px -53% 0px'});reader.querySelectorAll('.entry').forEach(section=>watcher.observe(section));
+}
+function highlight(){
+  const sections=Array.from(reader.querySelectorAll('.entry'));
+  const section=sections.find(s=>s.getBoundingClientRect().bottom>innerHeight*.24)||sections.at(-1);
+  reader.querySelectorAll('.toc a').forEach((a,i)=>a.setAttribute('aria-current',String(sections[i]===section)));
+}
+function route(){
+  const {doc,card}=getRoute();if(current?.id!==doc.id){current=doc;renderDoc(doc)}
+  if(card)document.getElementById(card.id).scrollIntoView();else window.scrollTo(0,0);
+  highlight();
+}
+function listResults(){
+  const q=input.value.trim().toLowerCase(), terms=q.split(/\s+/).filter(Boolean);let rows;
+  if(!q)rows=docs.map(d=>({href:link(d),title:d.title,context:categories[d.category]}));
+  else rows=docs.flatMap(d=>cards(d).map(c=>{
+    const title=c.title.toLowerCase(), body=c.text.toLowerCase(), topic=[d.title,d.id,...d.tags,...d.aliases].join(' ').toLowerCase();
+    if(!terms.every(t=>(title+' '+body+' '+topic).includes(t)))return null;
+    return {href:link(d,c),title:c.title,context:d.id===defaultId?'Python 标准库':d.title,score:terms.reduce((s,t)=>s+(title.includes(t)?4:0)+(body.includes(t)?2:0),0)};
+  }).filter(Boolean)).sort((a,b)=>b.score-a.score);
+  results.innerHTML=rows.length?rows.map(r=>'<a href="'+r.href+'"><span>'+escapeHtml(r.title)+'</span><small>'+escapeHtml(r.context)+'</small></a>').join(''):'<p>没有找到匹配的命令或主题。</p>';
+}
+function openPicker(button){
+  trigger=button||document.activeElement;input.value='';listResults();if(!dialog.open)dialog.showModal();input.focus();
+}
+document.addEventListener('click',async e=>{
+  const opener=e.target.closest('[data-search],[data-library]');if(opener){openPicker(opener);return}
+  if(e.target.closest('.icon-button')||e.target===dialog){dialog.close();return}
+  const result=e.target.closest('#results a');
+  if(result){dialog.close();if(result.hash===location.hash)route();return}
+  const button=e.target.closest('.copy');if(!button)return;
+  const content=button.closest('.example').querySelector('pre').textContent.replace(/\n$/,'');
+  let copied=false;
+  try{await navigator.clipboard.writeText(content);copied=true}catch{
+    const ta=document.createElement('textarea');ta.value=content;ta.style.cssText='position:fixed;top:0;left:-9999px';document.body.append(ta);ta.select();copied=document.execCommand('copy');ta.remove();button.focus();
+  }
+  const label=button.querySelector('span');label.textContent=copied?'已复制':'请选中代码复制';
+  setTimeout(()=>label.textContent='复制代码',1500);
+});
+dialog.addEventListener('close',()=>{if(trigger?.isConnected)trigger.focus({preventScroll:true})});
+input.addEventListener('input',listResults);
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!dialog.open&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();openPicker(document.querySelector('[data-search]'));return}
+  if(!dialog.open)return;
+  const choices=Array.from(results.querySelectorAll('a'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();if(!choices.length)return;const step=e.key==='ArrowDown'?1:-1,idx=choices.indexOf(document.activeElement);
+    choices[idx===-1?(step===1?0:choices.length-1):(idx+step+choices.length)%choices.length].focus();
+  }else if(e.key==='Enter'&&document.activeElement===input&&choices.length){e.preventDefault();choices[0].click()}
+});
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
