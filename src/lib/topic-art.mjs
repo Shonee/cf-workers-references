@@ -3,6 +3,7 @@ export const topicArt = {
   compose: { icon: 'docker', color: '#175787', name: 'Docker Compose', note: '服务状态、日志与配置' },
   curl: { glyph: '>_', color: '#245d51', name: 'curl', badge: 'HTTP', note: '响应头、请求错误与超时' },
   git: { icon: 'git', color: '#873d34', name: 'Git', note: '工作区、差异与提交历史' },
+  'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
   javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
   jq: { glyph: '{}', color: '#494277', name: 'jq', badge: 'JSON', note: '提取字段与过滤数组' },
   markdown: { glyph: 'M↓', color: '#414e66', name: 'Markdown', badge: 'GitHub', note: '任务列表、表格与代码块' },

@@ -47,6 +47,7 @@ export const categories = {
   data: '数据处理',
   web: 'Web 开发',
   platform: '平台与部署',
+  hardware: '硬件与外设',
 };
 export const symbols = {
   'python-json-tool': '{ }',
