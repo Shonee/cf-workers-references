@@ -61,20 +61,27 @@ test('topicArt resolves defaults from category and optional frontmatter fields',
   assert.equal(art.glyph, '{}');
   assert.equal(art.note, '工具简介');
 });
-test('enhanceCardHtml highlights code with Shiki, preserves plain text, and folds >10 line blocks', async () => {
+test('enhanceCardHtml highlights code with Shiki, decodes entities, unifies single-line headers, and folds >10 line blocks', async () => {
   const longLines = Array.from({ length: 12 }, (_, i) => `echo "line ${i + 1}"`).join('\n');
-  const html = `<p><a href="https://example.com">docs</a></p><pre><code class="language-sh">${longLines}\n</code></pre>`;
+  const html =
+    `<p><a href="https://example.com">docs</a></p>` +
+    `<pre><code class="language-js">result &#x26;&#x26; result[1] &#x3C; 10\n</code></pre>` +
+    `<pre><code class="language-sh">${longLines}\n</code></pre>`;
   const enhanced = await enhanceCardHtml(html, '长命令', { seq: 0 });
   assert.match(enhanced, /target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(enhanced, /&#x26;|&#x3C;|single-line/);
   assert.match(enhanced, /class="shiki-tok"/);
   assert.match(enhanced, /class="fold-code"/);
   assert.match(enhanced, /展开全部 12 行/);
-  const codeHtml = enhanced.match(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/)[1];
-  const stripped = codeHtml
-    .replace(/<[^>]+>/g, '')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
-  assert.equal(stripped.replace(/\n$/, ''), longLines);
+  const blocks = [...enhanced.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)];
+  assert.equal(blocks.length, 2);
+  const decode = (s) =>
+    s
+      .replace(/<[^>]+>/g, '')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&');
+  assert.equal(decode(blocks[0][1]).replace(/\n$/, ''), 'result && result[1] < 10');
+  assert.equal(decode(blocks[1][1]).replace(/\n$/, ''), longLines);
 });

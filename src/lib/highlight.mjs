@@ -35,11 +35,12 @@ function escapeHtml(text) {
 
 function decodeEntities(text) {
   return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
     .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&#x27;', "'")
+    .replaceAll('&apos;', "'")
     .replaceAll('&amp;', '&');
 }
 
@@ -114,13 +115,11 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
     const rawLines = cleanText.split('\n');
     const languageLabel = LANG_ALIASES[lang] || lang || '代码';
     const isOutput = lang === 'output';
-    const isSingleLine = rawLines.length === 1 && !isOutput;
     const isLong = rawLines.length > 10;
 
     const renderedLines = await highlightLines(cleanText, lang);
     const labelText = isLong && cardTitle ? `${cardTitle} · ${languageLabel}` : languageLabel;
     const copyLabel = isOutput ? '复制输出' : '复制代码';
-    const copyTitle = isSingleLine ? ` title="${escapeHtml(languageLabel + ' · 复制代码')}"` : '';
 
     let codeInner;
     let foldButton = '';
@@ -138,7 +137,7 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
       codeInner = renderedLines.join('\n') + (hasTrailingNewline ? '\n' : '');
     }
 
-    const classes = ['example', isOutput ? 'result' : '', isSingleLine ? 'single-line' : '']
+    const classes = ['example', isOutput ? 'result' : '']
       .filter(Boolean)
       .join(' ');
     const codeClassAttr = lang ? ` class="language-${escapeHtml(lang)}"` : '';
@@ -147,7 +146,7 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
       `<div class="${classes}" data-code-enhanced="1">` +
       `<div class="codehead" data-pagefind-ignore>` +
       `<small>${escapeHtml(labelText)}</small>` +
-      `<button type="button" data-code="copy" class="copy-button"${copyTitle}>${copyLabel}</button>` +
+      `<button type="button" data-code="copy" class="copy-button">${copyLabel}</button>` +
       `</div>` +
       `<pre><code${codeClassAttr}>${codeInner}</code></pre>` +
       foldButton +

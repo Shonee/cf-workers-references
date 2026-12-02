@@ -5,7 +5,7 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
 ---
 
 <!doctype html>
-<html lang={lang} data-base={base} data-view="quick" data-density="compact">
+<html lang={lang} data-base={base} data-view="quick" data-density="compact" data-rail-quick="collapsed" data-rail-read="open">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,7 +24,8 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
         prefs.view = localStorage.getItem('ref:view') === 'read' ? 'read' : 'quick';
         const density = localStorage.getItem('ref:density:' + prefs.view);
         prefs.density = density || (prefs.view === 'quick' ? 'compact' : 'normal');
-        if (localStorage.getItem('ref:rail') === 'collapsed') prefs.rail = 'collapsed';
+        prefs.railQuick = localStorage.getItem('ref:rail:quick') === 'open' ? 'open' : 'collapsed';
+        prefs.railRead = localStorage.getItem('ref:rail:read') === 'collapsed' ? 'collapsed' : 'open';
       } catch {}
     </script>
   </head>

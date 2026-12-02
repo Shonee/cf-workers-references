@@ -46,10 +46,6 @@ function decorateCode(page) {
     header.append(label, copy);
     const text = code.textContent.replace(/\n$/, '');
     const lines = text.split('\n');
-    if (lines.length === 1 && lang !== 'output') {
-      panel.classList.add('single-line');
-      copy.title = language + ' · 复制代码';
-    }
     if (lines.length > 10) {
       label.textContent = pre.closest('.card').querySelector('h3').textContent + ' · ' + language;
       const tail = document.createElement('span');
@@ -107,6 +103,7 @@ if (page) {
   const panelTrigger = page.querySelector('.panel-trigger');
   const panelClose = panel.querySelector('.panel-close');
   const sheet = page.querySelector('.chapters');
+  const spotlight = page.querySelector('[data-card-spotlight]');
   let activeKind = '';
   let frame = 0;
   function queueBalance() {
@@ -124,11 +121,16 @@ if (page) {
   }).observe(sheet);
   document.fonts.ready.then(queueBalance);
   const mobile = matchMedia('(max-width:700px)');
+  function currentRailKey() {
+    return root.dataset.view === 'read' ? 'railRead' : 'railQuick';
+  }
+  function isRailOpen() {
+    if (panel.hasAttribute('popover')) return panel.matches(':popover-open');
+    return root.dataset[currentRailKey()] !== 'collapsed';
+  }
   function syncPanelControls() {
     const isPopover = panel.hasAttribute('popover');
-    const open = isPopover
-      ? panel.matches(':popover-open')
-      : root.dataset.rail !== 'collapsed';
+    const open = isRailOpen();
     if (panelTrigger) panelTrigger.setAttribute('aria-expanded', String(open));
     if (panelClose) {
       panelClose.textContent = isPopover ? '关闭 ×' : '收起 ×';
@@ -136,7 +138,7 @@ if (page) {
     }
   }
   function sizeToc() {
-    const useDrawer = root.dataset.view === 'quick' || mobile.matches;
+    const useDrawer = mobile.matches;
     if (useDrawer && typeof panel.showPopover === 'function') {
       panel.setAttribute('popover', 'auto');
     } else {
@@ -152,8 +154,12 @@ if (page) {
     panelTrigger.onclick = () => {
       if (panel.hasAttribute('popover')) {
         panel.togglePopover();
+      } else if (root.dataset.view === 'quick') {
+        preference('railQuick', 'open', 'rail:quick');
+        syncPanelControls();
+        queueBalance();
       } else {
-        preference('rail', 'open');
+        preference('railRead', 'open', 'rail:read');
         syncPanelControls();
       }
     };
@@ -162,8 +168,12 @@ if (page) {
     panelClose.onclick = () => {
       if (panel.hasAttribute('popover')) {
         panel.hidePopover();
+      } else if (root.dataset.view === 'quick') {
+        preference('railQuick', 'collapsed', 'rail:quick');
+        syncPanelControls();
+        queueBalance();
       } else {
-        preference('rail', 'collapsed');
+        preference('railRead', 'collapsed', 'rail:read');
         syncPanelControls();
       }
     };
@@ -173,6 +183,143 @@ if (page) {
     if (panel.hasAttribute('popover')) panel.hidePopover();
     else if (mobile.matches) toc.open = false;
   });
+
+  let spotlightCardId = '';
+  let highlightReturnTimer;
+  function syncSpotlightPin() {
+    if (!spotlight || !spotlightCardId) return;
+    const pinBtn = spotlight.querySelector('[data-spotlight-pin]');
+    if (!pinBtn) return;
+    const pinned = read('pins', []).includes(id + '#' + spotlightCardId);
+    pinBtn.setAttribute('aria-pressed', String(pinned));
+    pinBtn.textContent = pinned ? '已固定到首页' : '固定到首页';
+  }
+  function getSpotlightCards() {
+    return [...page.querySelectorAll('.card:not([hidden])')];
+  }
+  function openSpotlight(cardId, { updateHash = false } = {}) {
+    if (!spotlight || !cardId) return false;
+    const heading = document.getElementById(cardId);
+    const card = heading?.closest('.card');
+    if (!card) return false;
+    spotlightCardId = cardId;
+    const groupTitle = card.closest('.group')?.dataset.groupTitle || '';
+    spotlight.querySelector('[data-spotlight-path]').textContent =
+      page.dataset.pageTitle + (groupTitle ? ' / ' + groupTitle : '');
+    const kindEl = spotlight.querySelector('[data-spotlight-kind]');
+    kindEl.textContent = card.dataset.kindLabel || '';
+    kindEl.dataset.kind = card.dataset.kind || '';
+    spotlight.querySelector('[data-spotlight-title]').textContent = heading.textContent;
+
+    const clonedProse = card.querySelector('.prose').cloneNode(true);
+    for (const fold of clonedProse.querySelectorAll('.fold-code')) {
+      const origId = fold.getAttribute('aria-controls');
+      const tail = origId && clonedProse.querySelector(`[id="${origId}"]`);
+      if (tail) {
+        const nextId = 'spotlight:' + origId;
+        tail.id = nextId;
+        fold.setAttribute('aria-controls', nextId);
+      }
+    }
+    for (const copyBtn of clonedProse.querySelectorAll('[data-code="copy"]')) {
+      delete copyBtn.dataset.copied;
+      if (copyBtn.dataset.originalLabel) {
+        copyBtn.textContent = copyBtn.dataset.originalLabel;
+        delete copyBtn.dataset.originalLabel;
+      }
+    }
+    spotlight.querySelector('[data-spotlight-prose]').replaceChildren(...clonedProse.childNodes);
+
+    const linksBox = spotlight.querySelector('[data-spotlight-links]');
+    linksBox.replaceChildren(
+      ...[...card.querySelectorAll('.section-menu a')].map((a) => a.cloneNode(true)),
+    );
+
+    const cards = getSpotlightCards();
+    const idx = cards.indexOf(card);
+    const prevBtn = spotlight.querySelector('[data-spotlight-prev]');
+    const nextBtn = spotlight.querySelector('[data-spotlight-next]');
+    if (prevBtn) prevBtn.disabled = idx <= 0;
+    if (nextBtn) nextBtn.disabled = idx < 0 || idx >= cards.length - 1;
+    syncSpotlightPin();
+
+    if (updateHash) {
+      const url = new URL(location.href);
+      url.hash = cardId;
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+    }
+    if (!spotlight.open) spotlight.showModal();
+    return true;
+  }
+
+  if (spotlight) {
+    for (const closeBtn of spotlight.querySelectorAll('[data-spotlight-close]')) {
+      closeBtn.onclick = () => spotlight.close();
+    }
+    spotlight.addEventListener('click', (event) => {
+      if (event.target === spotlight) {
+        const box = spotlight.getBoundingClientRect();
+        if (
+          event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom
+        ) {
+          spotlight.close();
+        }
+      }
+    });
+    spotlight.addEventListener('close', () => {
+      const heading = spotlightCardId && document.getElementById(spotlightCardId);
+      const card = heading?.closest('.card');
+      if (card) {
+        card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        card.classList.add('is-spotlight-return');
+        clearTimeout(highlightReturnTimer);
+        highlightReturnTimer = setTimeout(() => card.classList.remove('is-spotlight-return'), 1800);
+      }
+    });
+    spotlight.querySelector('[data-spotlight-share]')?.addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('q');
+        url.hash = spotlightCardId;
+        await navigator.clipboard.writeText(url.href);
+        markCopied(btn, true);
+        notice('已复制卡片链接');
+      } catch {
+        notice('浏览器未允许复制，可手动选择文本。');
+      }
+    });
+    spotlight.querySelector('[data-spotlight-pin]')?.addEventListener('click', () => {
+      if (!spotlightCardId) return;
+      toggle('pins', id + '#' + spotlightCardId);
+      refresh();
+      syncSpotlightPin();
+      const pinned = read('pins', []).includes(id + '#' + spotlightCardId);
+      notice(pinned ? '已固定到首页' : '已取消固定');
+    });
+    spotlight.querySelector('[data-spotlight-prev]')?.addEventListener('click', () => {
+      const cards = getSpotlightCards();
+      const current = document.getElementById(spotlightCardId)?.closest('.card');
+      const idx = cards.indexOf(current);
+      if (idx > 0) {
+        const prevId = cards[idx - 1].querySelector('h3')?.id;
+        if (prevId) openSpotlight(prevId, { updateHash: true });
+      }
+    });
+    spotlight.querySelector('[data-spotlight-next]')?.addEventListener('click', () => {
+      const cards = getSpotlightCards();
+      const current = document.getElementById(spotlightCardId)?.closest('.card');
+      const idx = cards.indexOf(current);
+      if (idx >= 0 && idx < cards.length - 1) {
+        const nextId = cards[idx + 1].querySelector('h3')?.id;
+        if (nextId) openSpotlight(nextId, { updateHash: true });
+      }
+    });
+  }
+
   function refresh() {
     for (const button of page.querySelectorAll('[data-view-choice]'))
       button.setAttribute('aria-pressed', String(root.dataset.view === button.dataset.viewChoice));
@@ -189,7 +336,9 @@ if (page) {
       const pinned = pins.includes(id + '#' + btn.dataset.pin);
       btn.setAttribute('aria-pressed', String(pinned));
       btn.title = pinned ? '取消固定' : '固定到首页';
+      btn.closest('.card')?.classList.toggle('is-pinned', pinned);
     }
+    syncSpotlightPin();
   }
   function applyKindFilter() {
     const outlines = toc.querySelectorAll('.toc-group');
@@ -275,7 +424,11 @@ if (page) {
     try {
       const targetId = decodeURIComponent(location.hash.slice(1));
       const targetEl = targetId && document.getElementById(targetId);
-      if (targetEl) targetEl.scrollIntoView({ block: 'start' });
+      if (targetEl?.closest('.card')) {
+        openSpotlight(targetId);
+      } else if (targetEl) {
+        targetEl.scrollIntoView({ block: 'start' });
+      }
     } catch {}
   }
   let scheduled = false;
@@ -340,6 +493,10 @@ if (page) {
     if (btn.classList.contains('fold-code')) {
       toggleFold(btn);
       queueBalance();
+      return;
+    }
+    if (btn.dataset.focusCard) {
+      openSpotlight(btn.dataset.focusCard, { updateHash: true });
       return;
     }
     try {

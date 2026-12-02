@@ -140,6 +140,19 @@ try {
   assert.equal(await page.locator('[data-query]').inputValue(), 'json.tool');
   await page.keyboard.press('Escape');
   await page.goto(origin + '/r/git/#status');
+  await page.locator('[data-card-spotlight][open]').waitFor();
+  assert.equal(await page.locator('[data-spotlight-title]').textContent(), '查看修改状态');
+  await page.locator('[data-card-spotlight] [data-code="copy"]').click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    'git status --short --branch',
+  );
+  await page.locator('[data-spotlight-next]').click();
+  assert.notEqual(await page.locator('[data-spotlight-title]').textContent(), '查看修改状态');
+  await page.locator('[data-spotlight-prev]').click();
+  assert.equal(await page.locator('[data-spotlight-title]').textContent(), '查看修改状态');
+  await page.locator('[data-card-spotlight] .spotlight-all').click();
+  assert.equal(await page.locator('[data-card-spotlight][open]').count(), 0);
   await page.keyboard.press('Control+k');
   await page.locator('[data-search-scope]').waitFor();
   await page.locator('[data-search-scope] [data-scope="page"]').click();
@@ -152,13 +165,15 @@ try {
   await page.keyboard.press('ArrowDown');
   assert.ok(await page.locator('[data-matches] a:focus').count());
   await page.keyboard.press('Escape');
-  assert.ok((await page.locator('.chapter-jumps a').count()) >= 3);
+  assert.equal(await page.locator('.chapter-jumps').count(), 0);
   assert.ok((await page.locator('.card .shiki-tok').count()) > 0);
   await page.locator('.kind-filters [data-kind-filter="troubleshooting"]').click();
   assert.ok((await page.locator('.card:visible').count()) > 0);
   assert.equal(await page.locator('.card[data-kind="command"]:visible').count(), 0);
   await page.locator('.kind-filters [data-kind-filter=""]').click();
   const status = page.locator('.card').filter({ has: page.locator('h3#status') });
+  assert.equal(await status.locator('.codehead small').textContent(), 'Bash');
+  assert.equal(await status.locator('.codehead small').isVisible(), true);
   await status.getByText('复制代码', { exact: true }).click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
@@ -195,14 +210,21 @@ try {
   assert.ok(readGeometry.chaptersRight <= readGeometry.marginLeft + 1, JSON.stringify(readGeometry));
   await page.locator('.margin .panel-close').click();
   assert.equal(await page.locator('.margin').isVisible(), false);
-  assert.equal(await page.locator('.side-panel-tab').isVisible(), true);
-  await page.locator('.side-panel-tab').click();
+  assert.equal(await page.locator('.rail-expand-tab').isVisible(), true);
+  const collapsedRead = await page.evaluate(() => ({
+    chaptersW: document.querySelector('.chapters').getBoundingClientRect().width,
+    tabLeft: document.querySelector('.rail-expand-tab').getBoundingClientRect().left,
+  }));
+  assert.equal(Math.round(collapsedRead.chaptersW), Math.round(readGeometry.chaptersW));
+  assert.ok(Math.abs(collapsedRead.tabLeft - readGeometry.marginLeft) < 40, JSON.stringify({ collapsedRead, readGeometry }));
+  await page.locator('.rail-expand-tab').click();
   assert.equal(await page.locator('.margin').isVisible(), true);
   await page.locator('[data-favorite-toggle]').click();
   await page.locator('#density').click();
   assert.deepEqual(await layout(), ['read', 'compact']);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
+  if (await page.locator('[data-card-spotlight][open]').count()) await page.keyboard.press('Escape');
   assert.deepEqual(await layout(), ['read', 'compact']);
   await page.getByRole('button', {name: '速查', exact: true}).click();
   assert.deepEqual(await layout(), ['quick', 'compact']);
@@ -219,6 +241,7 @@ try {
   assert.ok(cardColumns >= 3, 'wide quick view should use at least three columns');
   await page.evaluate(() => localStorage.setItem('ref:width', 'standard'));
   await page.reload();
+  if (await page.locator('[data-card-spotlight][open]').count()) await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('button', {name: '全宽'}).count(), 0);
   assert.ok(fullWidth > 0.94 * page.viewportSize().width);
   assert.equal(await page.locator('.page').evaluate(el => el.clientWidth), fullWidth);
@@ -231,10 +254,9 @@ try {
   ), 'quick sections should stay with their cards');
   await page.locator('.panel-trigger').click();
   assert.ok(await panel.isVisible());
-  await page.keyboard.press('Escape');
-  assert.equal(await panel.isVisible(), false);
-  await page.locator('.panel-trigger').click();
-  await panel.locator('a[href="#status"]').click();
+  assert.equal(await panel.evaluate(el => el.hasAttribute('popover')), false);
+  await status.getByText('复制代码', { exact: true }).click();
+  await page.locator('.margin .panel-close').click();
   assert.equal(await panel.isVisible(), false);
   await page.locator('.panel-trigger').click();
   await page.locator('#offline').click();
@@ -243,6 +265,7 @@ try {
   assert.equal(await page.locator('#offline-remove').isVisible(), true);
   await context.setOffline(true);
   await page.reload();
+  if (await page.locator('[data-card-spotlight][open]').count()) await page.keyboard.press('Escape');
   assert.ok(await page.locator('#status').isVisible());
   await page.goto(origin);
   assert.equal(await page.locator('#offline-banner').isVisible(), true);
@@ -257,11 +280,11 @@ try {
   await page.locator('#saved').click();
   await page.locator('.topic[data-doc="git"]').click();
   await page.locator('[data-page="git"]').waitFor();
-  await page.locator('.panel-trigger').click();
   await page.locator('#offline-remove').click();
   await page.getByRole('status').filter({ hasText: '已移除本主题的离线副本' }).waitFor({ timeout: 10000 });
   assert.equal(await page.locator('#offline').textContent(), '离线保存');
   assert.equal(await page.locator('#offline-remove').isVisible(), false);
+  await page.locator('.margin .panel-close').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/', '/r/awk/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
@@ -280,7 +303,7 @@ try {
   await fixture.route('**/r/jq/', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
-      /(<h3 id="field">[\s\S]*?<div class="prose">[\s\S]*?)<div class="example[\s\S]*?<\/pre>(?:<button[^>]*class="fold-code"[^>]*>[\s\S]*?<\/button>)?<\/div>/,
+      /(<h3 id="field"[^>]*>[\s\S]*?<div class="prose">[\s\S]*?)<div class="example[\s\S]*?<\/pre>(?:<button[^>]*class="fold-code"[^>]*>[\s\S]*?<\/button>)?<\/div>/,
       (_, heading) => heading + [lines.slice(0, 10), lines].map((block, i) =>
         '<pre><code class="language-' + (i ? 'output' : 'sh') + '">' +
         block.join('\n') + '\n</code></pre>'

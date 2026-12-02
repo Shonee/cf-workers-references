@@ -211,6 +211,8 @@ function search() {
 }
 
 function openSearch() {
+  const spotlight = document.querySelector('[data-card-spotlight][open]');
+  if (spotlight) spotlight.close();
   syncScopeUI();
   if (!dialog.open) {
     field.value = new URL(location.href).searchParams.get('q') || '';
