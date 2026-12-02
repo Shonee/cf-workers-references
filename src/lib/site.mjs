@@ -47,5 +47,14 @@ export const categories = {
   data: '数据处理',
   web: 'Web 开发',
   platform: '平台与部署',
+  ai: 'AI 编程与 Agent',
+  backend: '后端与架构',
   hardware: '硬件与外设',
 };
+export const friendLinks = [
+  { label: 'Quick Reference (jaywcjlove)', url: 'https://jaywcjlove.github.io/reference/' },
+  { label: 'Quick Reference (Shonee)', url: 'https://shonee.github.io/reference/' },
+  { label: 'CheatSheets.zip', url: 'https://cheatsheets.zip/' },
+  { label: 'Devhints', url: 'https://devhints.io/' },
+  { label: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
+];

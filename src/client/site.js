@@ -72,26 +72,19 @@ const page = $('[data-page]');
 // Compare a few native column layouts with the actual fonts, wrapping and code-fold state.
 // Only the outer column count changes. Chapter membership, DOM order and anchors stay intact.
 function balanceChapters(sheet) {
-  const visibleGroups = [...sheet.children].filter((g) => !g.hidden);
-  const gap = parseFloat(getComputedStyle(sheet).columnGap) || 0;
-  const minimum = sheet.querySelector('.card.wide:not([hidden])') ? 610 : 300;
-  const limit = Math.min(visibleGroups.length, 4, Math.floor((sheet.clientWidth + gap) / (minimum + gap)));
-  if (limit < 2) {
-    delete sheet.dataset.balanced;
-    sheet.style.setProperty('--chapter-columns', 1);
-    return;
+  const grids = [...sheet.querySelectorAll('.grid')];
+  if (!grids.length) return;
+  const width = sheet.clientWidth;
+  const sample = grids.find((g) => g.querySelector('.card:not([hidden])')) || grids[0];
+  const gap = parseFloat(getComputedStyle(sample).columnGap) || 18;
+  const maxCols = Math.max(1, Math.min(3, Math.floor((width + gap) / (340 + gap))));
+  for (const grid of grids) {
+    const visible = [...grid.children].filter((c) => !c.hidden).length;
+    const cols = Math.max(1, Math.min(maxCols, visible));
+    grid.style.setProperty('--grid-columns', String(cols));
   }
-  sheet.dataset.balanced = '';
-  let shortest = Infinity, best = 1;
-  for (let count = 1; count <= limit; count++) {
-    sheet.style.setProperty('--chapter-columns', count);
-    const height = sheet.offsetHeight;
-    if (height < shortest) {
-      shortest = height;
-      best = count;
-    }
-  }
-  sheet.style.setProperty('--chapter-columns', best);
+  if (maxCols >= 2) sheet.dataset.balanced = '';
+  else delete sheet.dataset.balanced;
 }
 if (page) {
   setupOffline(page);

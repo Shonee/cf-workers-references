@@ -68,6 +68,8 @@ try {
   await page.goto(origin);
   assert.equal(await page.locator('.mast .index-btn').count(), 0);
   assert.equal(await page.locator('.mast .panel-trigger').count(), 0);
+  assert.ok((await page.locator('.friend-links a[href*="jaywcjlove.github.io/reference"]').count()) === 1);
+  assert.ok((await page.locator('.friend-links a[href*="cheatsheets.zip"]').count()) === 1);
   const columns = () => page.locator('.topics-grid').evaluate(
     (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
   );
@@ -287,7 +289,7 @@ try {
   await page.locator('.margin .panel-close').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/r/awk/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
+    for (const path of ['/', '/r/awk/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/', '/r/java-bean/', '/r/codex/', '/r/linux-cli/']) {
       await page.goto(origin + path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);

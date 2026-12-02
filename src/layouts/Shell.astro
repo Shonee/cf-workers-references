@@ -1,6 +1,6 @@
 ---
 import '../styles/site.css';
-import { href, repo, siteName, build, base } from '../lib/site.mjs';
+import { href, repo, siteName, build, base, friendLinks } from '../lib/site.mjs';
 const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术速查卡片。' } = Astro.props;
 ---
 
@@ -57,14 +57,24 @@ const { title, lang = 'zh-CN', summary = '按主题和任务查找中文技术�
       <slot />
     </main>
     <footer class="footer">
-      <div>
-        {siteName}{' '}
-        <a href={href('build.json')}>
-          构建 {build.revision.slice(0, 8)}
-          {build.dirty ? ' · 本地修改' : ''}
-        </a>
+      <div class="footer-meta">
+        <span>
+          {siteName}{' '}
+          <a href={href('build.json')}>
+            构建 {build.revision.slice(0, 8)}
+            {build.dirty ? ' · 本地修改' : ''}
+          </a>
+        </span>
+        <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
-      <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <nav class="friend-links" aria-label="友情链接">
+        <span>同类参考：</span>
+        {friendLinks.map((item) => (
+          <a href={item.url} target="_blank" rel="noopener noreferrer">
+            {item.label} ↗
+          </a>
+        ))}
+      </nav>
     </footer>
     <dialog data-picker aria-label="搜索手册">
       <form role="search" class="dialog-head">
