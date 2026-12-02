@@ -36,7 +36,7 @@ const feedback = (card = '') =>
 const heading = data.display_title || data.title;
 ---
 
-<Shell documentTools lang={data.lang} title={data.title} summary={data.summary}>
+<Shell lang={data.lang} title={data.title} summary={data.summary}>
   <article data-page={data.id} data-page-title={data.title} data-pagefind-body>
     <header class="hero">
       <div>
@@ -54,10 +54,11 @@ const heading = data.display_title || data.title;
         </h1>
         <p class="summary">{data.summary}</p>
         <div class="hero-meta" data-pagefind-ignore>
-          <span class={'meta-chip ' + (data.last_verified_at ? 'verified' : 'unverified')}>
+          <span class={'meta-status ' + (data.last_verified_at ? 'verified' : 'unverified')}>
             {data.last_verified_at ? `已核验 · ${data.last_verified_at}` : '待核验'}
           </span>
-          <span class="meta-chip">{allCards.length} 张卡片</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-count">{allCards.length} 张卡片</span>
           <button
             type="button"
             class="hero-fav"
@@ -74,26 +75,36 @@ const heading = data.display_title || data.title;
         <button data-view-choice="read" aria-pressed="false">阅读</button>
       </div>
     </header>
+    {(groups.length >= 2 || availableKinds.length >= 2) && (
+      <div class="doc-bar" data-pagefind-ignore>
+        {groups.length >= 2 && (
+          <nav class="chapter-jumps" aria-label="跳至章节">
+            {groups.map((g, i) => <a href={'#group-' + (i + 1)}>{g.title}</a>)}
+          </nav>
+        )}
+        {availableKinds.length >= 2 && (
+          <div class="kind-filters" role="group" aria-label="按卡片类型筛选">
+            <button type="button" data-kind-filter="" aria-pressed="true">全部</button>
+            {availableKinds.map((kind) => (
+              <button type="button" data-kind-filter={kind} aria-pressed="false">
+                {names[kind] || kind}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+    <button
+      type="button"
+      class="panel-trigger side-panel-tab"
+      aria-controls="doc:panel"
+      aria-expanded="false"
+      data-pagefind-ignore
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>
+      <span>目录与工具</span>
+    </button>
     <div class="spread">
-      {(groups.length >= 2 || availableKinds.length >= 2) && (
-        <div class="doc-bar" data-pagefind-ignore>
-          {groups.length >= 2 && (
-            <nav class="chapter-jumps" aria-label="跳至章节">
-              {groups.map((g, i) => <a href={'#group-' + (i + 1)}>{g.title}</a>)}
-            </nav>
-          )}
-          {availableKinds.length >= 2 && (
-            <div class="kind-filters" role="group" aria-label="按卡片类型筛选">
-              <button type="button" data-kind-filter="" aria-pressed="true">全部</button>
-              {availableKinds.map((kind) => (
-                <button type="button" data-kind-filter={kind} aria-pressed="false">
-                  {names[kind] || kind}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
       <div class="chapters">
         {groups.map((g, i) => (
           <section class="group">
@@ -133,7 +144,7 @@ const heading = data.display_title || data.title;
         ))}
       </div>
       <aside class="margin" id="doc:panel" aria-label="目录与工具">
-        <button class="panel-close" popovertarget="doc:panel" popovertargetaction="hide" aria-label="关闭目录与工具">关闭 ×</button>
+        <button type="button" class="panel-close" aria-label="收起目录与工具">收起 ×</button>
         <details id="toc" open data-pagefind-ignore>
           <summary>本篇目录</summary>
           <nav aria-label="本篇目录">

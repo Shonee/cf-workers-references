@@ -66,6 +66,8 @@ try {
     errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(origin);
+  assert.equal(await page.locator('.mast .index-btn').count(), 0);
+  assert.equal(await page.locator('.mast .panel-trigger').count(), 0);
   const columns = () => page.locator('.topics-grid').evaluate(
     (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
   );
@@ -177,6 +179,25 @@ try {
   assert.deepEqual(await layout(), ['quick', 'compact']);
   await page.getByRole('button', {name: '阅读', exact: true}).click();
   assert.deepEqual(await layout(), ['read', 'normal']);
+  const readGeometry = await page.evaluate(() => {
+    const spread = document.querySelector('.spread').getBoundingClientRect();
+    const chapters = document.querySelector('.chapters').getBoundingClientRect();
+    const margin = document.querySelector('.margin').getBoundingClientRect();
+    return {
+      spreadW: spread.width,
+      chaptersW: chapters.width,
+      chaptersRight: chapters.right,
+      marginLeft: margin.left,
+      marginW: margin.width,
+    };
+  });
+  assert.ok(readGeometry.chaptersW > readGeometry.spreadW * 0.6, JSON.stringify(readGeometry));
+  assert.ok(readGeometry.chaptersRight <= readGeometry.marginLeft + 1, JSON.stringify(readGeometry));
+  await page.locator('.margin .panel-close').click();
+  assert.equal(await page.locator('.margin').isVisible(), false);
+  assert.equal(await page.locator('.side-panel-tab').isVisible(), true);
+  await page.locator('.side-panel-tab').click();
+  assert.equal(await page.locator('.margin').isVisible(), true);
   await page.locator('[data-favorite-toggle]').click();
   await page.locator('#density').click();
   assert.deepEqual(await layout(), ['read', 'compact']);
@@ -243,7 +264,7 @@ try {
   assert.equal(await page.locator('#offline-remove').isVisible(), false);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
+    for (const path of ['/', '/r/awk/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
       await page.goto(origin + path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);

@@ -149,12 +149,10 @@
 #personal {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 28px;
-  margin: 0 0 22px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--output);
+  gap: 16px 32px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 .personal-group {
   min-width: 0;

@@ -44,21 +44,6 @@ const tags = [...tagCounts.keys()].sort(
     <p id="offline-banner" class="offline-banner" hidden role="status">
       当前处于离线模式，仅显示已保存到本地的主题。
     </p>
-    <section id="personal" hidden aria-label="个人工作区">
-      <div class="personal-group" data-personal-pins hidden>
-        <div class="personal-head">
-          <h2>固定卡片</h2>
-        </div>
-        <ul></ul>
-      </div>
-      <div class="personal-group" data-personal-recent hidden>
-        <div class="personal-head">
-          <h2>最近访问</h2>
-          <button type="button" id="clear-recent">清空记录</button>
-        </div>
-        <ul></ul>
-      </div>
-    </section>
     <ul class="topics-grid">
       {docs.map(({ data }) => {
         const art = resolveTopicArt(data);
@@ -99,6 +84,21 @@ const tags = [...tagCounts.keys()].sort(
     <div id="catalog-empty" hidden>
       <p>没有符合条件的主题。</p>
       <button type="button" id="reset-filters">重置筛选</button>
+    </div>
+  </section>
+  <section id="personal" hidden aria-label="个人工作区">
+    <div class="personal-group" data-personal-pins hidden>
+      <div class="personal-head">
+        <h2>固定卡片</h2>
+      </div>
+      <ul></ul>
+    </div>
+    <div class="personal-group" data-personal-recent hidden>
+      <div class="personal-head">
+        <h2>最近访问</h2>
+        <button type="button" id="clear-recent">清空记录</button>
+      </div>
+      <ul></ul>
     </div>
   </section>
   <script src="../client/catalog.js"></script>

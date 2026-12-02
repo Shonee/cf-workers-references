@@ -104,6 +104,8 @@ if (page) {
   const toc = $('#toc'),
     links = [...toc.querySelectorAll('a')];
   const panel = page.querySelector('.margin');
+  const panelTrigger = page.querySelector('.panel-trigger');
+  const panelClose = panel.querySelector('.panel-close');
   const sheet = page.querySelector('.chapters');
   let activeKind = '';
   let frame = 0;
@@ -122,14 +124,50 @@ if (page) {
   }).observe(sheet);
   document.fonts.ready.then(queueBalance);
   const mobile = matchMedia('(max-width:700px)');
+  function syncPanelControls() {
+    const isPopover = panel.hasAttribute('popover');
+    const open = isPopover
+      ? panel.matches(':popover-open')
+      : root.dataset.rail !== 'collapsed';
+    if (panelTrigger) panelTrigger.setAttribute('aria-expanded', String(open));
+    if (panelClose) {
+      panelClose.textContent = isPopover ? '关闭 ×' : '收起 ×';
+      panelClose.setAttribute('aria-label', isPopover ? '关闭目录与工具' : '收起目录与工具');
+    }
+  }
   function sizeToc() {
-    const quick = root.dataset.view === 'quick';
-    if (quick && typeof panel.showPopover === 'function') panel.setAttribute('popover', 'auto');
-    else panel.removeAttribute('popover');
-    toc.open = quick || !mobile.matches;
+    const useDrawer = root.dataset.view === 'quick' || mobile.matches;
+    if (useDrawer && typeof panel.showPopover === 'function') {
+      panel.setAttribute('popover', 'auto');
+    } else {
+      panel.removeAttribute('popover');
+    }
+    toc.open = useDrawer || !mobile.matches;
+    syncPanelControls();
   }
   sizeToc();
   mobile.addEventListener('change', sizeToc);
+  panel.addEventListener('toggle', syncPanelControls);
+  if (panelTrigger) {
+    panelTrigger.onclick = () => {
+      if (panel.hasAttribute('popover')) {
+        panel.togglePopover();
+      } else {
+        preference('rail', 'open');
+        syncPanelControls();
+      }
+    };
+  }
+  if (panelClose) {
+    panelClose.onclick = () => {
+      if (panel.hasAttribute('popover')) {
+        panel.hidePopover();
+      } else {
+        preference('rail', 'collapsed');
+        syncPanelControls();
+      }
+    };
+  }
   toc.addEventListener('click', (event) => {
     if (!event.target.closest('a')) return;
     if (panel.hasAttribute('popover')) panel.hidePopover();
