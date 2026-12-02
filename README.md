@@ -2,7 +2,7 @@
 
 以 Git 仓库保存 Markdown、以 GitHub Issue 收集材料的中文技术速查手册。Astro 在构建期将 H2 分组和 H3 卡片渲染成静态 HTML，Pagefind 建立中文全文索引。读者可直接定位卡片、复制代码、切换阅读视图、打印或保存选定主题供离线使用。
 
-已收录 Git、Docker Compose、curl、jq、SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Workers 静态资源与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)。
+已收录 Git、Docker Compose、curl、jq、grep、awk、SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Workers 静态资源与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)。
 
 ## 本地运行
 
@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-在主题目录或任一详情页按 `/` 或 `Ctrl/⌘ + K` 打开搜索，可以尝试 `容器`、`docker compose logs`、`暂存区`、`regexp` 或 `Array.prototype.map`。文档默认使用紧凑的速查排版。速查随窗口自动铺满可用宽度。同一章节的卡片排在标题下，宽屏可并列浏览多个章节。顶栏「目录与工具」打开侧栏，可跳转小节或保存离线副本。页首也可切换为单栏阅读，默认舒适排版；两种视图分别记住手动选择的密度。小节标题旁的链环复制直达链接，书签把小节固定到首页，省略号菜单提供本节纠错和来源。代码自动换行，超过 10 行时预览前 3 行，复制和打印均包含完整内容。固定卡片与收藏主题保存在当前浏览器。打开主题的“阅读工具”，点击“离线保存”，等待成功提示，再断网访问该主题或主题索引。静态站需通过 HTTPS 或 localhost 访问才能使用剪贴板和 Service Worker。
+在主题目录或任一详情页按 `/` 或 `Ctrl/⌘ + K` 打开搜索，可以尝试 `容器`、`docker compose logs`、`暂存区`、`regexp`、`curl timeout` 或 `Array.prototype.map`。搜索支持多词组合与关键词高亮，并在详情页提供「全站 / 仅当前主题」切换。文档默认使用紧凑的速查排版，构建期完成语法高亮（适配系统明暗色与打印）。速查随窗口自动铺满可用宽度，并在顶部提供章节直达与卡片类型筛选。同一章节的卡片排在标题下，宽屏可并列浏览多个章节。顶栏「目录与工具」打开侧栏，可跳转小节、更新或移除离线副本。页首可直接查看核验日期、收藏主题或切换为单栏阅读，默认舒适排版；两种视图分别记住手动选择的密度。小节标题旁的链环复制直达链接，书签把小节固定到首页，省略号菜单提供本节纠错和来源。代码自动换行，超过 10 行时预览前 3 行，复制和打印均包含完整内容。固定卡片与收藏主题保存在当前浏览器。打开主题的“阅读工具”，点击“离线保存”，等待成功提示，再断网访问该主题或主题索引。静态站需通过 HTTPS 或 localhost 访问才能使用剪贴板和 Service Worker。
 
 ## 编写和审核内容
 

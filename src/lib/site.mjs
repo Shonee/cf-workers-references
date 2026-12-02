@@ -49,17 +49,3 @@ export const categories = {
   platform: '平台与部署',
   hardware: '硬件与外设',
 };
-export const symbols = {
-  'python-json-tool': '{ }',
-  git: '±',
-  compose: '⬡',
-  pandas: '▥',
-  sqlite: '▤',
-  javascript: 'JS',
-  regex: '.*',
-  curl: '⇄',
-  markdown: 'M↓',
-  vscode: '⌘',
-  wrangler: '☁',
-  jq: '{}',
-};

@@ -46,6 +46,8 @@ try {
   }
   assert.ok(ready, 'Wrangler 启动失败 ' + logs);
   assert.equal((await fetch(origin + '/missing-route/')).status, 404);
+  assert.equal((await fetch(origin + '/favicon.svg')).status, 200);
+  assert.equal((await fetch(origin + '/manifest.webmanifest')).status, 200);
   const cards = await (await fetch(origin + '/cards.json')).json();
   assert.ok(cards.length >= 40);
   assert.equal(
@@ -89,13 +91,20 @@ try {
     await page.locator('[data-category]:not([data-category="data"]) .topic:visible').count(),
     0,
   );
+  assert.match(page.url(), /category=data/);
+  assert.equal(await page.locator('#tag option[value="机械键盘"]').count(), 0);
+  await page.locator('#tag').selectOption('SQL');
+  assert.equal(await page.locator('.topic:visible').count(), 1);
   await page.locator('#category').selectOption('');
+  assert.equal(await page.locator('#tag option[value="机械键盘"]').count(), 1);
+  await page.locator('#tag').selectOption('');
   await page.locator('.search-btn').click();
   for (const [query, anchor] of [
     ['docker compose logs', '/r/compose/#logs'],
     ['容器', '/r/compose/#status'],
     ['Array.prototype.map', '/r/javascript/#map'],
     ['--force', '/r/git/#force-with-lease'],
+    ['git 工作区', '/r/git/#status'],
     ['regexp', '/r/regex/#test'],
     ['日志', '/r/compose/#logs'],
   ]) {
@@ -105,6 +114,7 @@ try {
       .first()
       .waitFor({ timeout: 12000 });
   }
+  assert.ok((await page.locator('[data-matches] mark').count()) > 0);
   // Exercise the WASM index separately so the literal fallback cannot hide a broken Pagefind build.
   const sections = await page.evaluate(async () => {
     const pf = await import('/pagefind/pagefind.js');
@@ -129,11 +139,23 @@ try {
   await page.keyboard.press('Escape');
   await page.goto(origin + '/r/git/#status');
   await page.keyboard.press('Control+k');
+  await page.locator('[data-search-scope]').waitFor();
+  await page.locator('[data-search-scope] [data-scope="page"]').click();
+  await page.fill('[data-query]', 'status');
+  await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
+  assert.equal(await page.locator('[data-matches] a:not([href^="/r/git/"])').count(), 0);
+  await page.locator('[data-search-scope] [data-scope="all"]').click();
   await page.fill('[data-query]', 'git status');
   await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
   await page.keyboard.press('ArrowDown');
   assert.ok(await page.locator('[data-matches] a:focus').count());
   await page.keyboard.press('Escape');
+  assert.ok((await page.locator('.chapter-jumps a').count()) >= 3);
+  assert.ok((await page.locator('.card .shiki-tok').count()) > 0);
+  await page.locator('.kind-filters [data-kind-filter="troubleshooting"]').click();
+  assert.ok((await page.locator('.card:visible').count()) > 0);
+  assert.equal(await page.locator('.card[data-kind="command"]:visible').count(), 0);
+  await page.locator('.kind-filters [data-kind-filter=""]').click();
   const status = page.locator('.card').filter({ has: page.locator('h3#status') });
   await status.getByText('复制代码', { exact: true }).click();
   assert.equal(
@@ -155,8 +177,7 @@ try {
   assert.deepEqual(await layout(), ['quick', 'compact']);
   await page.getByRole('button', {name: '阅读', exact: true}).click();
   assert.deepEqual(await layout(), ['read', 'normal']);
-  await page.locator('.document-options summary').click();
-  await page.locator('#favorite').click();
+  await page.locator('[data-favorite-toggle]').click();
   await page.locator('#density').click();
   assert.deepEqual(await layout(), ['read', 'compact']);
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -195,13 +216,15 @@ try {
   await panel.locator('a[href="#status"]').click();
   assert.equal(await panel.isVisible(), false);
   await page.locator('.panel-trigger').click();
-  await page.locator('.document-options summary').click();
   await page.locator('#offline').click();
   await page.getByRole('status').filter({ hasText: '已保存本主题' }).waitFor({ timeout: 20000 });
+  assert.equal(await page.locator('#offline').textContent(), '更新离线副本');
+  assert.equal(await page.locator('#offline-remove').isVisible(), true);
   await context.setOffline(true);
   await page.reload();
   assert.ok(await page.locator('#status').isVisible());
   await page.goto(origin);
+  assert.equal(await page.locator('#offline-banner').isVisible(), true);
   await page.locator('.search-btn').click();
   await page.fill('[data-query]', 'git status');
   await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
@@ -211,6 +234,13 @@ try {
   assert.equal(await page.locator('.topic:visible').count(), 1);
   assert.ok(await page.locator('#personal a[href="/r/git/#status"]').count());
   await page.locator('#saved').click();
+  await page.locator('.topic[data-doc="git"]').click();
+  await page.locator('[data-page="git"]').waitFor();
+  await page.locator('.panel-trigger').click();
+  await page.locator('#offline-remove').click();
+  await page.getByRole('status').filter({ hasText: '已移除本主题的离线副本' }).waitFor({ timeout: 10000 });
+  assert.equal(await page.locator('#offline').textContent(), '离线保存');
+  assert.equal(await page.locator('#offline-remove').isVisible(), false);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/']) {
@@ -229,7 +259,7 @@ try {
   await fixture.route('**/r/jq/', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
-      /(<h3 id="field">[\s\S]*?)<pre><code[^>]*>[\s\S]*?<\/code><\/pre>/,
+      /(<h3 id="field">[\s\S]*?<div class="prose">[\s\S]*?)<div class="example[\s\S]*?<\/pre>(?:<button[^>]*class="fold-code"[^>]*>[\s\S]*?<\/button>)?<\/div>/,
       (_, heading) => heading + [lines.slice(0, 10), lines].map((block, i) =>
         '<pre><code class="language-' + (i ? 'output' : 'sh') + '">' +
         block.join('\n') + '\n</code></pre>'

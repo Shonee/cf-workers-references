@@ -8,7 +8,7 @@ const resources = files
     (p) =>
       p.startsWith('_astro/') ||
       p.startsWith('pagefind/') ||
-      ['index.html', 'cards.json', 'build.json'].includes(p),
+      ['index.html', 'cards.json', 'build.json', 'favicon.svg', 'manifest.webmanifest'].includes(p),
   )
   .sort();
 const digest = createHash('sha256');

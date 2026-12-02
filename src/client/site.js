@@ -9,9 +9,19 @@ function preference(key, value, storageKey = key) {
     localStorage.setItem('ref:' + storageKey, value);
   } catch {}
 }
+function toggleFold(fold) {
+  const tail = document.getElementById(fold.getAttribute('aria-controls'));
+  if (!tail) return;
+  const expanded = tail.hidden;
+  tail.hidden = !expanded;
+  fold.setAttribute('aria-expanded', String(expanded));
+  const total = fold.dataset.lines || '';
+  fold.textContent = expanded ? '收起至前 3 行' : '展开全部 ' + total + ' 行';
+}
 function decorateCode(page) {
-  let sequence = 0;
+  let sequence = page.querySelectorAll('.code-tail').length;
   for (const pre of page.querySelectorAll('.prose pre')) {
+    if (pre.closest('[data-code-enhanced]') || pre.classList.contains('diagram')) continue;
     const code = pre.querySelector('code');
     if (!code) continue;
     const lang = code.className.replace(/^language-/, '');
@@ -22,12 +32,14 @@ function decorateCode(page) {
     const language = { sh: 'Shell', bash: 'Bash', js: 'JavaScript', output: '标准输出' }[lang] || lang || '代码';
     const panel = document.createElement('div');
     panel.className = lang === 'output' ? 'example result' : 'example';
+    panel.dataset.codeEnhanced = '1';
     const header = document.createElement('div');
     header.className = 'codehead';
     header.setAttribute('data-pagefind-ignore', '');
     const label = document.createElement('small');
     label.textContent = language;
     const copy = document.createElement('button');
+    copy.type = 'button';
     copy.dataset.code = 'copy';
     copy.textContent = lang === 'output' ? '复制输出' : '复制代码';
     copy.className = 'copy-button';
@@ -43,18 +55,17 @@ function decorateCode(page) {
       const tail = document.createElement('span');
       tail.className = 'code-tail';
       tail.id = 'code:tail:' + ++sequence;
+      tail.hidden = true;
       tail.textContent = '\n' + lines.slice(3).join('\n') + '\n';
       code.replaceChildren(lines.slice(0, 3).join('\n'), tail);
       const fold = document.createElement('button');
+      fold.type = 'button';
       fold.className = 'fold-code';
+      fold.setAttribute('data-pagefind-ignore', '');
       fold.setAttribute('aria-controls', tail.id);
-      const update = (expanded) => {
-        tail.hidden = !expanded;
-        fold.setAttribute('aria-expanded', String(expanded));
-        fold.textContent = expanded ? '收起至前 3 行' : '展开全部 ' + lines.length + ' 行';
-      };
-      update(false);
-      fold.onclick = () => update(tail.hidden);
+      fold.setAttribute('aria-expanded', 'false');
+      fold.dataset.lines = String(lines.length);
+      fold.textContent = '展开全部 ' + lines.length + ' 行';
       panel.append(fold);
     }
     pre.before(panel);
@@ -65,9 +76,10 @@ const page = $('[data-page]');
 // Compare a few native column layouts with the actual fonts, wrapping and code-fold state.
 // Only the outer column count changes. Chapter membership, DOM order and anchors stay intact.
 function balanceChapters(sheet) {
+  const visibleGroups = [...sheet.children].filter((g) => !g.hidden);
   const gap = parseFloat(getComputedStyle(sheet).columnGap) || 0;
-  const minimum = sheet.querySelector('.card.wide') ? 610 : 300;
-  const limit = Math.min(sheet.childElementCount, 4, Math.floor((sheet.clientWidth + gap) / (minimum + gap)));
+  const minimum = sheet.querySelector('.card.wide:not([hidden])') ? 610 : 300;
+  const limit = Math.min(visibleGroups.length, 4, Math.floor((sheet.clientWidth + gap) / (minimum + gap)));
   if (limit < 2) {
     delete sheet.dataset.balanced;
     sheet.style.setProperty('--chapter-columns', 1);
@@ -93,9 +105,10 @@ if (page) {
     links = [...toc.querySelectorAll('a')];
   const panel = page.querySelector('.margin');
   const sheet = page.querySelector('.chapters');
+  let activeKind = '';
   let frame = 0;
   function queueBalance() {
-    if (id === 'curl' || root.dataset.view !== 'quick' || frame) return;
+    if (root.dataset.view !== 'quick' || frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (root.dataset.view === 'quick') balanceChapters(sheet);
@@ -108,9 +121,6 @@ if (page) {
     queueBalance();
   }).observe(sheet);
   document.fonts.ready.then(queueBalance);
-  page.addEventListener('click', (event) => {
-    if (event.target.closest('.fold-code')) queueBalance();
-  });
   const mobile = matchMedia('(max-width:700px)');
   function sizeToc() {
     const quick = root.dataset.view === 'quick';
@@ -129,12 +139,39 @@ if (page) {
     for (const button of page.querySelectorAll('[data-view-choice]'))
       button.setAttribute('aria-pressed', String(root.dataset.view === button.dataset.viewChoice));
     $('#density').textContent = root.dataset.density === 'compact' ? '舒适排版' : '紧凑排版';
-    $('#favorite').textContent = read('favorites', []).includes(id) ? '取消收藏' : '收藏主题';
+    const isFav = read('favorites', []).includes(id);
+    $('#favorite').textContent = isFav ? '取消收藏' : '收藏主题';
+    const heroFav = page.querySelector('[data-favorite-toggle]');
+    if (heroFav) {
+      heroFav.setAttribute('aria-pressed', String(isFav));
+      heroFav.querySelector('span').textContent = isFav ? '已收藏' : '收藏主题';
+    }
     const pins = read('pins', []);
     for (const btn of page.querySelectorAll('[data-pin]')) {
       const pinned = pins.includes(id + '#' + btn.dataset.pin);
       btn.setAttribute('aria-pressed', String(pinned));
       btn.title = pinned ? '取消固定' : '固定到首页';
+    }
+  }
+  function applyKindFilter() {
+    const outlines = toc.querySelectorAll('.toc-group');
+    let groupIdx = 0;
+    for (const group of page.querySelectorAll('.group')) {
+      const outline = outlines[groupIdx++];
+      let visibleCards = 0;
+      for (const card of group.querySelectorAll('.card')) {
+        const match = !activeKind || card.dataset.kind === activeKind;
+        card.hidden = !match;
+        if (match) visibleCards++;
+        const cardId = card.querySelector('h3')?.id;
+        const tocLink = outline?.querySelector(`a[href="#${cardId}"]`);
+        if (tocLink) tocLink.hidden = !match;
+      }
+      group.hidden = visibleCards === 0;
+      if (outline) outline.hidden = visibleCards === 0;
+    }
+    for (const btn of page.querySelectorAll('[data-kind-filter]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.kindFilter === activeKind));
     }
   }
   function arrangeCards() {
@@ -176,18 +213,37 @@ if (page) {
     refresh();
     queueBalance();
   };
-  $('#favorite').onclick = () => {
+  function toggleFavorite() {
     toggle('favorites', id);
     refresh();
-  };
+  }
+  $('#favorite').onclick = toggleFavorite;
+  const heroFav = page.querySelector('[data-favorite-toggle]');
+  if (heroFav) heroFav.onclick = toggleFavorite;
+  for (const btn of page.querySelectorAll('[data-kind-filter]')) {
+    btn.onclick = () => {
+      activeKind = btn.dataset.kindFilter;
+      applyKindFilter();
+      queueBalance();
+      schedule();
+    };
+  }
   $('#print').onclick = () => window.print();
   arrangeCards();
   decorateCode(page);
   refresh();
+  if (root.dataset.view === 'quick') balanceChapters(sheet);
+  if (location.hash) {
+    try {
+      const targetId = decodeURIComponent(location.hash.slice(1));
+      const targetEl = targetId && document.getElementById(targetId);
+      if (targetEl) targetEl.scrollIntoView({ block: 'start' });
+    } catch {}
+  }
   let scheduled = false;
   function activeHeading() {
     scheduled = false;
-    const headings = [...page.querySelectorAll('.card h3[id]')];
+    const headings = [...page.querySelectorAll('.card:not([hidden]) h3[id]')];
     // Two quick cards can share a row. Keep the chosen anchor active on short pages too.
     const target = headings.find((heading) => '#' + heading.id === location.hash);
     const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= 120);
@@ -222,9 +278,32 @@ if (page) {
     }
   });
   schedule();
+  const copyTimers = new WeakMap();
+  function markCopied(btn, restoreText) {
+    const prevTimer = copyTimers.get(btn);
+    if (prevTimer) clearTimeout(prevTimer);
+    if (restoreText && !btn.dataset.originalLabel) {
+      btn.dataset.originalLabel = btn.textContent;
+    }
+    btn.dataset.copied = 'true';
+    if (restoreText) btn.textContent = '已复制';
+    const t = setTimeout(() => {
+      delete btn.dataset.copied;
+      if (restoreText && btn.dataset.originalLabel) {
+        btn.textContent = btn.dataset.originalLabel;
+      }
+      copyTimers.delete(btn);
+    }, 1500);
+    copyTimers.set(btn, t);
+  }
   page.addEventListener('click', async (event) => {
     const btn = event.target.closest('button');
     if (!btn) return;
+    if (btn.classList.contains('fold-code')) {
+      toggleFold(btn);
+      queueBalance();
+      return;
+    }
     try {
       if (btn.dataset.pin) {
         toggle('pins', id + '#' + btn.dataset.pin);
@@ -236,11 +315,13 @@ if (page) {
         url.searchParams.delete('q');
         url.hash = btn.dataset.share;
         await navigator.clipboard.writeText(url.href);
+        markCopied(btn, false);
         notice('已复制卡片链接');
       }
       if (btn.dataset.code === 'copy') {
         const pre = btn.closest('.example').querySelector('pre');
         await navigator.clipboard.writeText(pre.textContent.replace(/\n$/, ''));
+        markCopied(btn, true);
         notice('已复制完整内容');
       }
     } catch {

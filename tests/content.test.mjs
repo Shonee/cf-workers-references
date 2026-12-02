@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseReference, cardsOf, isPublished } from '../src/lib/reference.mjs';
+import { resolveTopicArt } from '../src/lib/topic-art.mjs';
+import { enhanceCardHtml } from '../src/lib/highlight.mjs';
 import { importLegacy } from '../scripts/import.mjs';
 const raw = readFileSync('content/references/git.md', 'utf8');
 test('Markdown validates structure, source IDs, raw HTML, code fences and publication gates', () => {
@@ -44,4 +46,35 @@ test('legacy adapters preserve unsupported blocks for manual review and use stab
       assert.match(result.raw, /relative.md/);
     }
   }
+});
+test('topicArt resolves defaults from category and optional frontmatter fields', () => {
+  const art = resolveTopicArt({
+    id: 'unknown-tool',
+    title: '新工具',
+    summary: '工具简介',
+    category: 'data',
+    accent: '#123456',
+    badge: 'BETA',
+  });
+  assert.equal(art.color, '#123456');
+  assert.equal(art.badge, 'BETA');
+  assert.equal(art.glyph, '{}');
+  assert.equal(art.note, '工具简介');
+});
+test('enhanceCardHtml highlights code with Shiki, preserves plain text, and folds >10 line blocks', async () => {
+  const longLines = Array.from({ length: 12 }, (_, i) => `echo "line ${i + 1}"`).join('\n');
+  const html = `<p><a href="https://example.com">docs</a></p><pre><code class="language-sh">${longLines}\n</code></pre>`;
+  const enhanced = await enhanceCardHtml(html, '长命令', { seq: 0 });
+  assert.match(enhanced, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(enhanced, /class="shiki-tok"/);
+  assert.match(enhanced, /class="fold-code"/);
+  assert.match(enhanced, /展开全部 12 行/);
+  const codeHtml = enhanced.match(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/)[1];
+  const stripped = codeHtml
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&');
+  assert.equal(stripped.replace(/\n$/, ''), longLines);
 });

@@ -10,6 +10,13 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={summary} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} · ${siteName}`} />
+    <meta property="og:description" content={summary} />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <link rel="manifest" href={href('manifest.webmanifest')} />
     <title>{title} · {siteName}</title>
     <script is:inline>
       try {
@@ -67,7 +74,7 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
           {build.dirty ? ' · 本地修改' : ''}
         </a>
       </div>
-      <a href={repo}>GitHub ↗</a>
+      <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </footer>
     <dialog data-picker aria-label="搜索手册">
       <form role="search" class="dialog-head">
@@ -82,6 +89,10 @@ const { title, documentTools = false, lang = 'zh-CN', summary = '按主题和任
           关闭
         </button>
       </form>
+      <div class="dialog-scope" data-search-scope hidden role="group" aria-label="搜索范围">
+        <button type="button" data-scope="all" aria-pressed="true">全站</button>
+        <button type="button" data-scope="page" aria-pressed="false">仅当前主题</button>
+      </div>
       <div class="dialog-list">
         <p data-search-status role="status"></p>
         <ul data-matches></ul>

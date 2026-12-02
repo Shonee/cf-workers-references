@@ -1,4 +1,13 @@
 // Optional display metadata. The Markdown library remains the source of the catalogue.
+export const categoryArt = {
+  workflow: { color: '#245d51', glyph: '⌘' },
+  data: { color: '#345b83', glyph: '{}' },
+  web: { color: '#7a385b', glyph: '</>' },
+  platform: { color: '#254f68', glyph: '☁' },
+  hardware: { color: '#5d4a79', glyph: '⌨' },
+  imported: { color: '#414e66', glyph: '§' },
+};
+
 export const topicArt = {
   arthas: { glyph: 'A', color: '#254f68', name: 'Arthas', badge: 'JVM', note: '调用耗时、线程与 Dubbo 服务发现' },
   awk: { glyph: '$1', color: '#71512c', name: 'awk', note: '按字段过滤、分组与汇总' },
@@ -17,3 +26,17 @@ export const topicArt = {
   vscode: { icon: 'vscode', color: '#214b7d', name: 'VS Code', note: 'macOS 与 Windows 快捷键' },
   wrangler: { icon: 'cloudflareworkers', color: '#82482e', name: 'Workers', badge: 'Cloudflare', note: '本地预览与静态资源部署' },
 };
+
+export function resolveTopicArt(data) {
+  const cat = categoryArt[data.category] || { color: '#315d65', glyph: '#' };
+  const custom = topicArt[data.id] || {};
+  const merged = {
+    color: data.accent || custom.color || cat.color,
+    icon: data.icon || custom.icon || '',
+    glyph: custom.glyph || cat.glyph || (data.title || '#').slice(0, 2),
+    name: custom.name || data.display_title || data.title,
+    badge: data.badge || custom.badge || '',
+    note: custom.note || data.summary,
+  };
+  return merged;
+}

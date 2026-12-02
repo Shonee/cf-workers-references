@@ -1,0 +1,18 @@
+{
+  "name": "开发者速查手册",
+  "short_name": "速查手册",
+  "description": "按主题和任务查找中文技术速查卡片，支持离线保存与全文检索。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#08745e",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,12 +1,27 @@
 ---
 import Shell from '../../layouts/Shell.astro';
-import { href, repo, branch, categories, build } from '../../lib/site.mjs';
+import { href, repo, branch, categories, names, build } from '../../lib/site.mjs';
 import { published } from '../../lib/library.mjs';
+import { enhanceCardHtml } from '../../lib/highlight.mjs';
 export function getStaticPaths() {
   return published().map((doc) => ({ params: { id: doc.data.id }, props: { doc } }));
 }
 const { doc } = Astro.props;
-const { data, groups } = doc;
+const { data } = doc;
+const codeState = { seq: 0 };
+const groups = await Promise.all(
+  doc.groups.map(async (g) => ({
+    ...g,
+    cards: await Promise.all(
+      g.cards.map(async (c) => ({
+        ...c,
+        html: await enhanceCardHtml(c.html, c.title, codeState),
+      })),
+    ),
+  })),
+);
+const allCards = groups.flatMap((g) => g.cards);
+const availableKinds = [...new Set(allCards.map((c) => c.kind))];
 const edit = repo + '/edit/' + branch + '/content/references/' + data.id + '.md';
 const feedback = (card = '') =>
   repo +
@@ -38,6 +53,21 @@ const heading = data.display_title || data.title;
           {heading}
         </h1>
         <p class="summary">{data.summary}</p>
+        <div class="hero-meta" data-pagefind-ignore>
+          <span class={'meta-chip ' + (data.last_verified_at ? 'verified' : 'unverified')}>
+            {data.last_verified_at ? `已核验 · ${data.last_verified_at}` : '待核验'}
+          </span>
+          <span class="meta-chip">{allCards.length} 张卡片</span>
+          <button
+            type="button"
+            class="hero-fav"
+            data-favorite-toggle
+            aria-pressed="false"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
+            <span>收藏主题</span>
+          </button>
+        </div>
       </div>
       <div class="view-switch" role="group" aria-label="文档排版" data-pagefind-ignore>
         <button data-view-choice="quick" aria-pressed="true">速查</button>
@@ -45,23 +75,36 @@ const heading = data.display_title || data.title;
       </div>
     </header>
     <div class="spread">
-      {data.id === 'curl' && (
-        <nav class="chapter-jumps" aria-label="跳至章节" data-pagefind-ignore>
-          {groups.map((g, i) => <a href={'#group-' + (i + 1)}>{g.title}</a>)}
-        </nav>
+      {(groups.length >= 2 || availableKinds.length >= 2) && (
+        <div class="doc-bar" data-pagefind-ignore>
+          {groups.length >= 2 && (
+            <nav class="chapter-jumps" aria-label="跳至章节">
+              {groups.map((g, i) => <a href={'#group-' + (i + 1)}>{g.title}</a>)}
+            </nav>
+          )}
+          {availableKinds.length >= 2 && (
+            <div class="kind-filters" role="group" aria-label="按卡片类型筛选">
+              <button type="button" data-kind-filter="" aria-pressed="true">全部</button>
+              {availableKinds.map((kind) => (
+                <button type="button" data-kind-filter={kind} aria-pressed="false">
+                  {names[kind] || kind}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
       <div class="chapters">
         {groups.map((g, i) => (
           <section class="group">
             <h2 id={'group-' + (i + 1)} class="group-title">{g.title}</h2>
             <div class="grid" style={`--card-columns: ${Math.min(g.cards.length, 4)}`}>
-              {/* Keep older curl links to the former transmission chapter at its first example. */}
               {g.cards.map((c, order) => (
-                <section class={'card ' + c.width} data-order={order} data-priority={c.priority}
-                  id={data.id === 'curl' && groups.length < 4 && c.id === 'form' ? 'group-4' : undefined}>
+                <section class={'card ' + c.width} data-kind={c.kind} data-order={order} data-priority={c.priority}>
                   <div class="card-heading">
                     <h3 id={c.id}>{c.title}</h3>
                     <div class="heading-actions" data-pagefind-ignore>
+                      <span class="card-kind" data-kind={c.kind}>{names[c.kind] || c.kind}</span>
                       <button data-share={c.id} title="复制本节链接" aria-label={'复制本节链接 · ' + c.title}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-5 2-2 2a3.5 3.5 0 0 0 5 5l3-3m0-4 2-2a3.5 3.5 0 0 0-5-5l-3 3" /></svg>
                       </button>
@@ -73,10 +116,10 @@ const heading = data.display_title || data.title;
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2m5 0h2m5 0h2" /></svg>
                         </summary>
                         <div class="section-menu">
-                          <a href={feedback(c.id)}>报告本节错误 ↗</a>
+                          <a href={feedback(c.id)} target="_blank" rel="noopener noreferrer">报告本节错误 ↗</a>
                           {c.source_ids.map((id) => {
                             const s = data.sources.find((s) => s.id === id);
-                            return <a href={s.url}>来源 · {s.label || s.id} ↗</a>;
+                            return <a href={s.url} target="_blank" rel="noopener noreferrer">来源 · {s.label || s.id} ↗</a>;
                           })}
                         </div>
                       </details>
@@ -111,17 +154,18 @@ const heading = data.display_title || data.title;
             <dt>文档来源</dt>
             <dd class="bibliography">
               {data.sources.map((s) => (
-                <a href={s.url}>{s.label || s.id} ↗</a>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label || s.id} ↗</a>
               ))}
             </dd>
           </dl>
         </div>
-        <details class="document-options" data-pagefind-ignore>
+        <details class="document-options" open data-pagefind-ignore>
           <summary>阅读工具</summary>
           <div class="toolbar">
             <button id="density">紧凑排版</button>
             <button id="favorite">收藏主题</button>
             <button id="offline">离线保存</button>
+            <button id="offline-remove" hidden>移除离线副本</button>
             <button id="print">打印 / PDF</button>
             <a href={href('markdown/' + data.id + '.md')} download>
               下载 Markdown
@@ -131,7 +175,8 @@ const heading = data.display_title || data.title;
         <div class="credits">
           已审核 · 修改于 {data.updated_at}
           <br />
-          <a href={edit}>编辑原文</a> <a href={feedback()}>反馈问题</a>
+          <a href={edit} target="_blank" rel="noopener noreferrer">编辑原文</a>{' '}
+          <a href={feedback()} target="_blank" rel="noopener noreferrer">反馈问题</a>
         </div>
         <p class="sr-only">{[...new Set([...data.tags, ...data.aliases])].join(' ')}</p>
       </aside>
