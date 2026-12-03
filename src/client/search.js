@@ -236,7 +236,11 @@ if (scopeBar) {
     };
   }
 }
-dialog.querySelector('[data-close-search]').onclick = () => dialog.close();
+function closeSearch() {
+  setQuery('');
+  dialog.close();
+}
+dialog.querySelector('[data-close-search]').onclick = closeSearch;
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) {
     const box = dialog.getBoundingClientRect();
@@ -246,7 +250,7 @@ dialog.addEventListener('click', (event) => {
       event.clientY < box.top ||
       event.clientY > box.bottom
     )
-      dialog.close();
+      closeSearch();
   }
   if (event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey)
     dialog.close('navigate');
@@ -266,7 +270,7 @@ document.addEventListener('keydown', (event) => {
   if (event.isComposing) return;
   if (dialog.open && event.key === 'Escape') {
     event.preventDefault();
-    dialog.close();
+    closeSearch();
     return;
   }
   const editing = event.target.closest('input,select,textarea,[contenteditable=true]');

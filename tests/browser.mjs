@@ -304,6 +304,7 @@ try {
   await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
   await context.setOffline(false);
   await page.keyboard.press('Escape');
+  await page.locator('dialog[data-picker][open]').waitFor({ state: 'hidden' });
   await page.reload();
   assert.equal(await page.locator('#offline-banner').isVisible(), false);
   await page.locator('.topic[data-doc="git"]').click();
