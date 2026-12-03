@@ -3,14 +3,14 @@ schema_version: 1
 id: "arthas"
 title: "Arthas"
 summary: "从运行中的 JVM 观察慢调用、线程与异常，逐层核对 Dubbo 服务暴露、注册和发现。"
-category: "platform"
+category: "cli"
 version: "Arthas 4.x · Dubbo 2.7 / 3.x"
 lang: "zh-CN"
 tags: ["Java","JVM","Dubbo","诊断"]
 aliases: ["阿尔萨斯","watch","trace","vmtool","注册中心","线程池"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"start","url":"https://arthas.aliyun.com/doc/quick-start.html","label":"Arthas 快速入门"},{"id":"commands","url":"https://arthas.aliyun.com/doc/commands.html","label":"命令索引"},{"id":"vmtool","url":"https://arthas.aliyun.com/doc/vmtool.html","label":"实例与类加载器"},{"id":"case","url":"https://dubbo.apache.org/en/blog/2019/02/02/when-dubbo-meets-arthas-problem-diagnosis-in-practice/","label":"Dubbo 官方诊断案例"},{"id":"provider","url":"https://github.com/apache/dubbo/blob/dubbo-2.7.23/dubbo-config/dubbo-config-api/src/main/java/org/apache/dubbo/config/ServiceConfig.java","label":"2.7.23 服务暴露"},{"id":"registry","url":"https://github.com/apache/dubbo/blob/dubbo-2.7.23/dubbo-registry/dubbo-registry-api/src/main/java/org/apache/dubbo/registry/support/FailbackRegistry.java","label":"2.7.23 注册与重试"},{"id":"directory","url":"https://github.com/apache/dubbo/blob/dubbo-2.7.23/dubbo-registry/dubbo-registry-api/src/main/java/org/apache/dubbo/registry/integration/RegistryDirectory.java","label":"2.7.23 消费端目录"},{"id":"discovery","url":"https://dubbo.apache.org/en/overview/mannual/java-sdk/tasks/service-discovery/registry/","label":"Dubbo 3 服务发现"},{"id":"watch","url":"https://arthas.aliyun.com/doc/watch.html","label":"watch 手册"},{"id":"monitor","url":"https://arthas.aliyun.com/doc/monitor.html","label":"monitor 手册"},{"id":"trace","url":"https://arthas.aliyun.com/doc/trace.html","label":"trace 手册"},{"id":"thread","url":"https://arthas.aliyun.com/doc/thread.html","label":"thread 手册"},{"id":"tt","url":"https://arthas.aliyun.com/doc/tt.html","label":"tt 手册"}]
 ---

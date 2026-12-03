@@ -75,6 +75,7 @@ try {
   assert.equal(await page.locator('#saved').count(), 0);
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
+  assert.ok((await page.locator('[data-category="cli"] .topic').count()) >= 20);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -316,7 +317,26 @@ try {
   await page.locator('.margin .panel-close').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/r/awk/', '/r/curl/', '/r/compose/', '/r/grep/', '/r/jq/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/', '/r/java-bean/', '/r/codex/', '/r/linux-cli/', '/r/istoreos/']) {
+    for (const path of [
+      '/',
+      '/r/awk/',
+      '/r/curl/',
+      '/r/compose/',
+      '/r/docker-cli/',
+      '/r/obsidian-cli/',
+      '/r/lark-cli/',
+      '/r/claude-code/',
+      '/r/kubectl-cli/',
+      '/r/grep/',
+      '/r/jq/',
+      '/r/wrangler/',
+      '/r/javascript/',
+      '/r/sqlite/',
+      '/r/java-bean/',
+      '/r/codex/',
+      '/r/linux-cli/',
+      '/r/istoreos/',
+    ]) {
       await page.goto(origin + path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);
@@ -353,7 +373,7 @@ try {
       Math.abs(istorePacking.row4[0].bottom - istorePacking.row4[1].bottom) <= 2,
     'chapter 4 normal + wide should sit side-by-side equal height: ' + JSON.stringify(istorePacking.row4),
   );
-  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/']) {
+  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/', '/r/docker-cli/']) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
       const s = svg.getBoundingClientRect();

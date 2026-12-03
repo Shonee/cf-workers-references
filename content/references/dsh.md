@@ -3,14 +3,14 @@ schema_version: 1
 id: "dsh"
 title: "DeepSeek Harness (dsh)"
 summary: "DeepSeek 开源 Agent 运行时与 CLI：Cordis 插件架构、Profile 覆写、无头模式与插件管理。"
-category: "ai"
+category: "cli"
 version: "deepseek-harness (MIT)"
 lang: "zh-CN"
 tags: ["AI", "DeepSeek", "Agent", "CLI", "Cordis"]
 aliases: ["dsh", "deepseek harness", "deepseek-harness", "cordis.patch.yml"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-02"
+updated_at: "2026-12-03"
 last_verified_at: null
 sources:
   - { id: "repo", url: "https://github.com/deepseek-ai/deepseek-harness", label: "deepseek-harness GitHub 仓库" }

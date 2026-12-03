@@ -3,7 +3,7 @@ schema_version: 1
 id: "compose"
 title: "Docker Compose"
 summary: "从安装 Compose 和启动第一个服务，到检查容器状态、跟踪日志和处理端口冲突。"
-category: "platform"
+category: "cli"
 version: "Docker Compose CLI（v2 / v5）"
 lang: "zh-CN"
 tags: ["容器","container"]

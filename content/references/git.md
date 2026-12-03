@@ -3,7 +3,7 @@ schema_version: 1
 id: "git"
 title: "Git"
 summary: "从安装和第一次提交开始，检查暂存区、追踪文件历史并处理分支问题。"
-category: "workflow"
+category: "cli"
 version: "Git 2.23+"
 lang: "zh-CN"
 tags: ["版本控制","分支"]

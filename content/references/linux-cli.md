@@ -3,14 +3,14 @@ schema_version: 1
 id: "linux-cli"
 title: "Linux / macOS 高频效率命令"
 summary: "系统剪贴板 pbcopy、管道分流 tee、安全批处理 find/xargs、文本统计、端口进程与磁盘排查。"
-category: "workflow"
+category: "cli"
 version: "POSIX / GNU / macOS"
 lang: "zh-CN"
 tags: ["Linux", "macOS", "Shell", "剪贴板", "排错"]
 aliases: ["pbcopy", "pbpaste", "xclip", "xargs", "lsof", "tee", "watch", "rsync", "sed"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-02"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-02"
 sources:
   - { id: "ss64-osx", url: "https://ss64.com/mac/pbcopy.html", label: "macOS pbcopy 手册" }

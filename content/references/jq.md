@@ -3,7 +3,7 @@ schema_version: 1
 id: "jq"
 title: "JQ"
 summary: "安装 jq 并从标准输入读取 JSON，提取字段、筛选数组，处理缺失值和输入类型错误。"
-category: "data"
+category: "cli"
 version: "jq 1.6+"
 lang: "zh-CN"
 tags: ["JSON","命令行"]

@@ -3,7 +3,7 @@ schema_version: 1
 id: "curl"
 title: "Curl"
 summary: "安装与验证、HTTP 请求与下载、超时与退出码。"
-category: "workflow"
+category: "cli"
 version: "curl 7.32+"
 lang: "zh-CN"
 tags: ["HTTP","请求"]

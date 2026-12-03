@@ -3,7 +3,7 @@ schema_version: 1
 id: "wrangler"
 title: "Workers 静态资源"
 summary: "准备 Wrangler 与本地静态文件，运行第一个站点，验证部署产物和缺失页面的 HTTP 响应。"
-category: "platform"
+category: "cli"
 version: "Wrangler 4.x"
 lang: "zh-CN"
 tags: ["Cloudflare","部署"]
@@ -24,18 +24,28 @@ sources: [{"id":"manual","url":"https://developers.cloudflare.com/workers/static
 
 `HTML / CSS / JS → dist/ → Wrangler 本地预览或部署`。框架项目先构建；练习可以直接创建 HTML。
 
-### 在项目内安装 Wrangler 4
+- `wrangler`：Cloudflare 官方 CLI，用于管理与部署 Workers、Static Assets、R2、KV 与 D1。
+- `create-cloudflare`（C3）：`npm create cloudflare@latest`，用于交互式初始化新项目。
+- `cloudflared`：独立隧道守护程序，用于将本地端口或内网服务安全暴露到 Cloudflare Zero Trust / Tunnel。
+
+### 在项目内或全局安装 Wrangler 4
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-先准备受支持的 Node.js 和 npm（本仓库使用 Node.js 24）。在空练习目录中运行以下命令；已有 package.json 时跳过第一条。
+先准备受支持的 Node.js 和 npm（本仓库使用 Node.js 24）。团队项目推荐局部安装；也可全局安装或通过 Homebrew 安装：
 
 ```sh
+# 1) 项目局部安装（推荐团队锁定版本）
 npm init -y
 npm install --save-dev wrangler@4
 npx wrangler --version
+
+# 2) 全局 npm 或 macOS Homebrew 安装
+npm install -g wrangler
+brew install cloudflare-wrangler
+wrangler login
 ```
 
-确认输出主版本为 4。后续命令都从这个目录运行，以使用项目安装的版本。
+确认输出主版本为 4。新建空项目可执行 `npx wrangler init`（或 `npm create cloudflare@latest`），已登录账号后再运行本地开发或发布。
 
 ### 创建可以直接预览的静态文件
 <!--ref:card {"id":"first-site","kind":"steps","priority":85,"width":"normal","source_ids":["manual"]} -->

@@ -3,7 +3,7 @@ schema_version: 1
 id: "awk"
 title: "AWK"
 summary: "把每行拆成字段，筛选慢请求，按服务统计次数与耗时。"
-category: "data"
+category: "cli"
 version: "POSIX awk / GNU awk"
 lang: "zh-CN"
 tags: ["Shell","日志","聚合"]
