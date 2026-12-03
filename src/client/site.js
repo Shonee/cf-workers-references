@@ -69,22 +69,140 @@ function decorateCode(page) {
   }
 }
 const page = $('[data-page]');
-// Compare a few native column layouts with the actual fonts, wrapping and code-fold state.
-// Only the outer column count changes. Chapter membership, DOM order and anchors stay intact.
+// Dynamically assign 12-column spans and tight 2D packing in quick view so mixed-height
+// and mixed-width cards fill rows cleanly without large blank gaps.
+function resetQuickLayout(sheet) {
+  delete sheet.dataset.balanced;
+  for (const grid of sheet.querySelectorAll('.grid')) {
+    delete grid.dataset.packMode;
+    for (const card of grid.children) {
+      card.style.gridColumn = '';
+      card.style.gridRowEnd = '';
+    }
+  }
+}
+function hasWideTable(card) {
+  return [...card.querySelectorAll('table')].some(
+    (table) => (table.rows[0]?.cells.length || 0) >= 3,
+  );
+}
+function applySpans(cards, spans) {
+  cards.forEach((card, idx) => {
+    card.style.gridColumn = 'span ' + spans[idx];
+    card.style.gridRowEnd = '';
+  });
+}
+function packMasonry(grid, cards, gap) {
+  grid.dataset.packMode = 'masonry';
+  const heights = cards.map((card) => Math.ceil(card.getBoundingClientRect().height));
+  cards.forEach((card, idx) => {
+    const rows = Math.max(1, Math.ceil((heights[idx] + gap) / 2));
+    card.style.gridRowEnd = 'span ' + rows;
+  });
+}
 function balanceChapters(sheet) {
   const grids = [...sheet.querySelectorAll('.grid')];
   if (!grids.length) return;
   const width = sheet.clientWidth;
+  if (width < 680) {
+    resetQuickLayout(sheet);
+    return;
+  }
+  const baseCols = width >= 1020 ? 3 : 2;
   const sample = grids.find((g) => g.querySelector('.card:not([hidden])')) || grids[0];
   const gap = parseFloat(getComputedStyle(sample).columnGap) || 18;
-  const maxCols = Math.max(1, Math.min(3, Math.floor((width + gap) / (340 + gap))));
+
   for (const grid of grids) {
-    const visible = [...grid.children].filter((c) => !c.hidden).length;
-    const cols = Math.max(1, Math.min(maxCols, visible));
-    grid.style.setProperty('--grid-columns', String(cols));
+    const cards = [...grid.children].filter((c) => !c.hidden);
+    if (!cards.length) {
+      delete grid.dataset.packMode;
+      continue;
+    }
+    const isFull = (c) => c.classList.contains('full');
+    const isWide = (c) => c.classList.contains('wide');
+
+    if (cards.length === 1) {
+      applySpans(cards, [12]);
+      grid.dataset.packMode = 'row';
+      continue;
+    }
+
+    if (cards.length === 2) {
+      if (cards.some(isFull)) {
+        applySpans(cards, [12, 12]);
+        grid.dataset.packMode = 'row';
+        continue;
+      }
+      const wIdx = cards.findIndex(isWide);
+      if (wIdx !== -1) {
+        if (baseCols === 3) {
+          applySpans(cards, wIdx === 0 ? [8, 4] : [4, 8]);
+        } else if (width >= 740) {
+          applySpans(cards, wIdx === 0 ? [7, 5] : [5, 7]);
+        } else {
+          applySpans(cards, [12, 12]);
+        }
+        grid.dataset.packMode = 'row';
+        continue;
+      }
+      grid.dataset.packMode = 'measure';
+      applySpans(cards, [6, 6]);
+      const heights = cards.map((c) => c.getBoundingClientRect().height);
+      const maxH = Math.max(...heights);
+      const minH = Math.min(...heights);
+      if (minH > 0 && maxH / minH >= 1.5 && width >= 960) {
+        const tallIdx = heights[0] >= heights[1] ? 0 : 1;
+        applySpans(cards, tallIdx === 0 ? [7, 5] : [5, 7]);
+      }
+      grid.dataset.packMode = 'row';
+      continue;
+    }
+
+    if (cards.length === 3 && baseCols === 3 && !cards.some((c) => isWide(c) || isFull(c))) {
+      grid.dataset.packMode = 'measure';
+      applySpans(cards, [4, 4, 4]);
+      const heights = cards.map((c) => c.getBoundingClientRect().height);
+      const maxH = Math.max(...heights);
+      const minH = Math.min(...heights);
+      if (minH > 0 && maxH / minH >= 1.35 && width >= 1120) {
+        const ranked = [0, 1, 2].sort((a, b) => heights[b] - heights[a]);
+        if (!hasWideTable(cards[ranked[2]])) {
+          const spans = [4, 4, 4];
+          spans[ranked[0]] = 5;
+          spans[ranked[1]] = 4;
+          spans[ranked[2]] = 3;
+          applySpans(cards, spans);
+        }
+      }
+      grid.dataset.packMode = 'row';
+      continue;
+    }
+
+    if (cards.length === 4 && baseCols === 3 && !cards.some((c) => isWide(c) || isFull(c))) {
+      grid.dataset.packMode = 'measure';
+      applySpans(cards, [4, 4, 4, 4]);
+      const heights = cards.map((c) => c.getBoundingClientRect().height);
+      const sorted = [...heights].sort((a, b) => a - b);
+      if (sorted[0] + sorted[1] + gap <= sorted[3] * 1.25) {
+        packMasonry(grid, cards, gap);
+      } else {
+        applySpans(cards, [6, 6, 6, 6]);
+        grid.dataset.packMode = 'row';
+      }
+      continue;
+    }
+
+    grid.dataset.packMode = 'measure';
+    const spans = cards.map((c) => {
+      if (isFull(c)) return 12;
+      if (isWide(c)) return baseCols === 3 ? 8 : 12;
+      return baseCols === 3 ? 4 : 6;
+    });
+    applySpans(cards, spans);
+    packMasonry(grid, cards, gap);
   }
-  if (maxCols >= 2) sheet.dataset.balanced = '';
-  else delete sheet.dataset.balanced;
+
+  sheet.dataset.balanced = '';
 }
 if (page) {
   setupOffline(page);
@@ -97,10 +215,23 @@ if (page) {
   const panelClose = panel.querySelector('.panel-close');
   const sheet = page.querySelector('.chapters');
   const spotlight = page.querySelector('[data-card-spotlight]');
-  let activeKind = '';
+  const selectedKinds = new Set();
+  const allFilterButtons = [...page.querySelectorAll('[data-kind-filter]')];
+  const specificKinds = allFilterButtons.map((btn) => btn.dataset.kindFilter).filter(Boolean);
+  const metaCountEl = page.querySelector('[data-card-count]');
+  const kindSummaryEl = page.querySelector('[data-kind-summary]');
+  const totalCardCount = Number(metaCountEl?.dataset.cardCount || page.querySelectorAll('.card').length);
   let frame = 0;
   function queueBalance() {
-    if (root.dataset.view !== 'quick' || frame) return;
+    if (root.dataset.view !== 'quick') {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      resetQuickLayout(sheet);
+      return;
+    }
+    if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (root.dataset.view === 'quick') balanceChapters(sheet);
@@ -336,13 +467,17 @@ if (page) {
   function applyKindFilter() {
     const outlines = toc.querySelectorAll('.toc-group');
     let groupIdx = 0;
+    let totalVisible = 0;
     for (const group of page.querySelectorAll('.group')) {
       const outline = outlines[groupIdx++];
       let visibleCards = 0;
       for (const card of group.querySelectorAll('.card')) {
-        const match = !activeKind || card.dataset.kind === activeKind;
+        const match = selectedKinds.size === 0 || selectedKinds.has(card.dataset.kind);
         card.hidden = !match;
-        if (match) visibleCards++;
+        if (match) {
+          visibleCards++;
+          totalVisible++;
+        }
         const cardId = card.querySelector('h3')?.id;
         const tocLink = outline?.querySelector(`a[href="#${cardId}"]`);
         if (tocLink) tocLink.hidden = !match;
@@ -350,8 +485,26 @@ if (page) {
       group.hidden = visibleCards === 0;
       if (outline) outline.hidden = visibleCards === 0;
     }
-    for (const btn of page.querySelectorAll('[data-kind-filter]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.kindFilter === activeKind));
+    for (const btn of allFilterButtons) {
+      const k = btn.dataset.kindFilter;
+      const pressed = k ? selectedKinds.has(k) : selectedKinds.size === 0;
+      btn.setAttribute('aria-pressed', String(pressed));
+    }
+    if (kindSummaryEl) {
+      kindSummaryEl.textContent =
+        selectedKinds.size === 0
+          ? `全部 · ${totalCardCount}`
+          : `已选 ${selectedKinds.size} 类 · ${totalVisible}/${totalCardCount}`;
+    }
+    if (metaCountEl) {
+      metaCountEl.textContent =
+        selectedKinds.size === 0
+          ? `${totalCardCount} 张卡片`
+          : `已筛选 ${totalVisible} / ${totalCardCount} 张卡片`;
+    }
+    if (panelTrigger) {
+      if (selectedKinds.size > 0) panelTrigger.dataset.filterCount = String(selectedKinds.size);
+      else delete panelTrigger.dataset.filterCount;
     }
   }
   function arrangeCards() {
@@ -400,9 +553,18 @@ if (page) {
   $('#favorite').onclick = toggleFavorite;
   const heroFav = page.querySelector('[data-favorite-toggle]');
   if (heroFav) heroFav.onclick = toggleFavorite;
-  for (const btn of page.querySelectorAll('[data-kind-filter]')) {
+  for (const btn of allFilterButtons) {
     btn.onclick = () => {
-      activeKind = btn.dataset.kindFilter;
+      const kind = btn.dataset.kindFilter;
+      if (!kind) {
+        selectedKinds.clear();
+      } else {
+        if (selectedKinds.has(kind)) selectedKinds.delete(kind);
+        else selectedKinds.add(kind);
+        if (specificKinds.length > 0 && selectedKinds.size >= specificKinds.length) {
+          selectedKinds.clear();
+        }
+      }
       applyKindFilter();
       queueBalance();
       schedule();

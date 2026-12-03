@@ -22,6 +22,10 @@ const groups = await Promise.all(
 );
 const allCards = groups.flatMap((g) => g.cards);
 const availableKinds = [...new Set(allCards.map((c) => c.kind))];
+const kindCounts = allCards.reduce((acc, card) => {
+  acc[card.kind] = (acc[card.kind] || 0) + 1;
+  return acc;
+}, {});
 const edit = repo + '/edit/' + branch + '/content/references/' + data.id + '.md';
 const feedback = (card = '') =>
   repo +
@@ -54,11 +58,9 @@ const heading = data.display_title || data.title;
         </h1>
         <p class="summary">{data.summary}</p>
         <div class="hero-meta" data-pagefind-ignore>
-          <span class={'meta-status ' + (data.last_verified_at ? 'verified' : 'unverified')}>
-            {data.last_verified_at ? `已核验 · ${data.last_verified_at}` : '待核验'}
-          </span>
+          <span class="meta-updated">更新于 {data.updated_at}</span>
           <span class="meta-sep" aria-hidden="true">·</span>
-          <span class="meta-count">{allCards.length} 张卡片</span>
+          <span class="meta-count" data-card-count={allCards.length}>{allCards.length} 张卡片</span>
           <button
             type="button"
             class="hero-fav"
@@ -75,18 +77,6 @@ const heading = data.display_title || data.title;
         <button data-view-choice="read" aria-pressed="false">阅读</button>
       </div>
     </header>
-    {availableKinds.length >= 2 && (
-      <div class="doc-bar" data-pagefind-ignore>
-        <div class="kind-filters" role="group" aria-label="按卡片类型筛选">
-          <button type="button" data-kind-filter="" aria-pressed="true">全部</button>
-          {availableKinds.map((kind) => (
-            <button type="button" data-kind-filter={kind} aria-pressed="false">
-              {names[kind] || kind}
-            </button>
-          ))}
-        </div>
-      </div>
-    )}
     <div class="spread">
       <div class="chapters">
         {groups.map((g, i) => (
@@ -153,7 +143,27 @@ const heading = data.display_title || data.title;
           <span>目录与工具</span>
         </button>
         <aside class="margin" id="doc:panel" aria-label="目录与工具">
-          <button type="button" class="panel-close" aria-label="收起目录与工具">收起 ×</button>
+          <div class="panel-head">
+            <span class="panel-title">目录与工具</span>
+            <button type="button" class="panel-close" aria-label="收起目录与工具">收起 ×</button>
+          </div>
+          {availableKinds.length >= 2 && (
+            <section class="toc-filter" aria-label="按卡片类型多选筛选" data-pagefind-ignore>
+              <div class="toc-filter-head">
+                <strong>卡片筛选</strong>
+                <span class="toc-filter-meta" data-kind-summary>全部 · {allCards.length}</span>
+              </div>
+              <div class="kind-filters" role="group" aria-label="按卡片类型多选筛选">
+                <button type="button" data-kind-filter="" aria-pressed="true">全部</button>
+                {availableKinds.map((kind) => (
+                  <button type="button" data-kind-filter={kind} aria-pressed="false">
+                    <span>{names[kind] || kind}</span>
+                    <small>{kindCounts[kind]}</small>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
           <details id="toc" open data-pagefind-ignore>
             <summary>本篇目录</summary>
             <nav aria-label="本篇目录">
@@ -169,8 +179,6 @@ const heading = data.display_title || data.title;
             <dl>
               <dt>适用版本</dt>
               <dd data-pagefind-meta="version">{data.version}</dd>
-              <dt>最近核验</dt>
-              <dd>{data.last_verified_at || '待核验'}</dd>
               <dt>文档来源</dt>
               <dd class="bibliography">
                 {data.sources.map((s) => (
@@ -193,7 +201,7 @@ const heading = data.display_title || data.title;
             </div>
           </details>
           <div class="credits">
-            已审核 · 修改于 {data.updated_at}
+            更新于 {data.updated_at}
             <br />
             <a href={edit} target="_blank" rel="noopener noreferrer">编辑原文</a>{' '}
             <a href={feedback()} target="_blank" rel="noopener noreferrer">反馈问题</a>

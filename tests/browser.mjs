@@ -168,11 +168,29 @@ try {
   assert.ok(await page.locator('[data-matches] a:focus').count());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.chapter-jumps').count(), 0);
+  assert.equal(await page.locator('.doc-bar').count(), 0);
+  assert.equal(await page.locator('.meta-status').count(), 0);
   assert.ok((await page.locator('.card .shiki-tok').count()) > 0);
+  await page.locator('.panel-trigger').click();
+  const sidebarOrder = await page.evaluate(() => {
+    const filter = document.querySelector('.toc-filter').getBoundingClientRect();
+    const toc = document.querySelector('#toc').getBoundingClientRect();
+    return { filterBottom: filter.bottom, tocTop: toc.top };
+  });
+  assert.ok(sidebarOrder.filterBottom <= sidebarOrder.tocTop + 4, JSON.stringify(sidebarOrder));
   await page.locator('.kind-filters [data-kind-filter="troubleshooting"]').click();
   assert.ok((await page.locator('.card:visible').count()) > 0);
   assert.equal(await page.locator('.card[data-kind="command"]:visible').count(), 0);
+  await page.locator('.kind-filters [data-kind-filter="command"]').click();
+  assert.ok((await page.locator('.card[data-kind="troubleshooting"]:visible').count()) > 0);
+  assert.ok((await page.locator('.card[data-kind="command"]:visible').count()) > 0);
+  assert.equal(await page.locator('.card[data-kind="steps"]:visible').count(), 0);
+  await page.locator('.kind-filters [data-kind-filter="troubleshooting"]').click();
+  assert.equal(await page.locator('.card[data-kind="troubleshooting"]:visible').count(), 0);
+  assert.ok((await page.locator('.card[data-kind="command"]:visible').count()) > 0);
   await page.locator('.kind-filters [data-kind-filter=""]').click();
+  assert.ok((await page.locator('.card[data-kind="steps"]:visible').count()) > 0);
+  await page.locator('.margin .panel-close').click();
   const status = page.locator('.card').filter({ has: page.locator('h3#status') });
   assert.equal(await status.locator('.codehead small').textContent(), 'Bash');
   assert.equal(await status.locator('.codehead small').isVisible(), true);
@@ -295,6 +313,37 @@ try {
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);
     }
   }
+  await page.goto(origin + '/r/istoreos/');
+  await page.waitForSelector('.chapters[data-balanced]');
+  const istorePacking = await page.evaluate(() => {
+    const rect = (id) => document.getElementById(id).closest('.card').getBoundingClientRect();
+    const row1 = ['intro-login', 'quickstart', 'install-x86'].map(rect);
+    const ch3 = {
+      opkg: rect('opkg'),
+      resize: rect('disk-resize'),
+      docker: rect('docker-migrate'),
+    };
+    const row4 = [rect('ops'), rect('troubleshoot')];
+    return { row1, ch3, row4 };
+  });
+  assert.ok(
+    Math.abs(istorePacking.row1[0].top - istorePacking.row1[2].top) <= 2 &&
+      Math.max(...istorePacking.row1.map((r) => r.bottom)) -
+        Math.min(...istorePacking.row1.map((r) => r.bottom)) <=
+        2,
+    'chapter 1 cards should align bottom in one row: ' + JSON.stringify(istorePacking.row1),
+  );
+  assert.ok(
+    Math.abs(istorePacking.ch3.opkg.top - istorePacking.ch3.resize.top) <= 2 &&
+      Math.abs(istorePacking.ch3.docker.left - istorePacking.ch3.opkg.left) <= 2 &&
+      istorePacking.ch3.docker.top > istorePacking.ch3.opkg.bottom,
+    'chapter 3 should densely pack normal cards beside wide card: ' + JSON.stringify(istorePacking.ch3),
+  );
+  assert.ok(
+    Math.abs(istorePacking.row4[0].top - istorePacking.row4[1].top) <= 2 &&
+      Math.abs(istorePacking.row4[0].bottom - istorePacking.row4[1].bottom) <= 2,
+    'chapter 4 normal + wide should sit side-by-side equal height: ' + JSON.stringify(istorePacking.row4),
+  );
   // Exercise the boundary with the production page and scripts without publishing test content.
   const lines = Array.from({length: 11}, (_, i) => 'line ' + (i + 1));
   lines[1] = 'x'.repeat(360);
