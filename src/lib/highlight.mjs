@@ -1,4 +1,5 @@
 import { createHighlighter, bundledLanguages } from 'shiki';
+import { renderMermaidSVG } from 'beautiful-mermaid';
 
 const THEMES = { light: 'github-light', dark: 'github-dark-dimmed' };
 const PRELOADED_LANGS = ['bash', 'sh', 'js', 'json', 'markdown', 'python', 'sql', 'yaml'];
@@ -107,6 +108,32 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
     const rawCode = decodeEntities(match[2]);
     if (lang === 'diagram') {
       out += `<pre class="diagram"><code class="language-diagram">${escapeHtml(rawCode)}</code></pre>`;
+      continue;
+    }
+    if (lang === 'mermaid') {
+      let svg;
+      try {
+        svg = renderMermaidSVG(rawCode.trim(), {
+          bg: 'var(--mermaid-bg)',
+          fg: 'var(--mermaid-fg)',
+          accent: 'var(--mermaid-accent)',
+          surface: 'var(--mermaid-surface)',
+          border: 'var(--mermaid-border)',
+          muted: 'var(--mermaid-muted)',
+          line: 'var(--mermaid-line)',
+          font: 'system-ui',
+          padding: 12,
+          nodeSpacing: 16,
+          layerSpacing: 24,
+          transparent: true,
+        });
+      } catch (error) {
+        throw new Error(
+          `Mermaid 图表渲染失败${cardTitle ? '（' + cardTitle + '）' : ''}: ${error?.message || error}`,
+        );
+      }
+      svg = svg.replace(/@import\s+url\([^)]+\);\s*/g, '');
+      out += `<figure class="mermaid-diagram" data-mermaid="1"><div class="mermaid-canvas">${svg}</div></figure>`;
       continue;
     }
 

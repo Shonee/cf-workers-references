@@ -22,8 +22,10 @@ sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"
 ### 理解工作区、暂存区和提交
 <!--ref:card {"id":"overview","kind":"note","priority":95,"width":"normal","source_ids":["manual"]} -->
 
-```diagram
-工作区 ──git add──→ 暂存区 ──git commit──→ 本地历史
+```mermaid
+flowchart LR
+  A[工作区] -->|git add| B[暂存区]
+  B -->|git commit| C[本地历史]
 ```
 
 本地提交无需 GitHub 账号。

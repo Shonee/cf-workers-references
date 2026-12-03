@@ -99,6 +99,12 @@ uci commit network
 ### 配置 x86 旁路由清单
 <!--ref:card {"id":"side-router","kind":"steps","priority":90,"width":"normal","source_ids":["linkease-doc","koolcenter"]} -->
 
+```mermaid
+flowchart LR
+  LAN[局域网设备] -->|网关/DNS| OS[iStoreOS 旁路由]
+  OS --> GW[主路由与公网]
+```
+
 也可在后台「网络向导 -> 配置为旁路由」完成，核心核对项如下：
 
 1. 将 LAN IP 设为主路由同网段未占用静态地址（如 `192.168.1.2`）。

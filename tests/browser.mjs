@@ -68,9 +68,15 @@ try {
   await page.goto(origin);
   assert.equal(await page.locator('.mast .index-btn').count(), 0);
   assert.equal(await page.locator('.mast .panel-trigger').count(), 0);
+  assert.equal(await page.locator('.catalog-head').count(), 0);
+  assert.equal(await page.locator('#category').count(), 0);
+  assert.equal(await page.locator('#tag').count(), 0);
+  assert.equal(await page.locator('#saved').count(), 0);
+  assert.equal(await page.locator('#personal').count(), 0);
+  assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.ok((await page.locator('.friend-links a[href*="jaywcjlove.github.io/reference"]').count()) === 1);
   assert.ok((await page.locator('.friend-links a[href*="cheatsheets.zip"]').count()) === 1);
-  const columns = () => page.locator('.topics-grid').evaluate(
+  const columns = () => page.locator('.topics-grid').first().evaluate(
     (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
   );
   await page.evaluate(() => localStorage.setItem('ref:theme', 'dark'));
@@ -87,21 +93,6 @@ try {
   await page.locator('[data-page="compose"]').waitFor();
   await page.goBack();
   await page.setViewportSize({ width: 1440, height: 900 });
-  const expectedTopics = await page.locator('[data-category="data"] .topic').count();
-  assert.ok(expectedTopics > 0);
-  await page.locator('#category').selectOption('data');
-  assert.equal(await page.locator('[data-category="data"] .topic:visible').count(), expectedTopics);
-  assert.equal(
-    await page.locator('[data-category]:not([data-category="data"]) .topic:visible').count(),
-    0,
-  );
-  assert.match(page.url(), /category=data/);
-  assert.equal(await page.locator('#tag option[value="机械键盘"]').count(), 0);
-  await page.locator('#tag').selectOption('SQL');
-  assert.equal(await page.locator('.topic:visible').count(), 1);
-  await page.locator('#category').selectOption('');
-  assert.equal(await page.locator('#tag option[value="机械键盘"]').count(), 1);
-  await page.locator('#tag').selectOption('');
   await page.locator('.search-btn').click();
   for (const [query, anchor] of [
     ['docker compose logs', '/r/compose/#logs'],
@@ -111,6 +102,7 @@ try {
     ['git 工作区', '/r/git/#status'],
     ['regexp', '/r/regex/#test'],
     ['日志', '/r/compose/#logs'],
+    ['软路由', '/r/istoreos/#intro-login'],
   ]) {
     await page.fill('[data-query]', query);
     await page
@@ -289,15 +281,15 @@ try {
   assert.ok(await page.locator('#status').isVisible());
   await page.goto(origin);
   assert.equal(await page.locator('#offline-banner').isVisible(), true);
+  assert.equal(await page.locator('.topic:visible').count(), 1);
+  assert.equal(await page.locator('.category-section:visible').count(), 1);
   await page.locator('.search-btn').click();
   await page.fill('[data-query]', 'git status');
   await page.locator('[data-matches] a[href="/r/git/#status"]').first().waitFor();
   await context.setOffline(false);
   await page.keyboard.press('Escape');
-  await page.locator('#saved').click();
-  assert.equal(await page.locator('.topic:visible').count(), 1);
-  assert.ok(await page.locator('#personal a[href="/r/git/#status"]').count());
-  await page.locator('#saved').click();
+  await page.reload();
+  assert.equal(await page.locator('#offline-banner').isVisible(), false);
   await page.locator('.topic[data-doc="git"]').click();
   await page.locator('[data-page="git"]').waitFor();
   await page.locator('#offline-remove').click();
@@ -344,6 +336,18 @@ try {
       Math.abs(istorePacking.row4[0].bottom - istorePacking.row4[1].bottom) <= 2,
     'chapter 4 normal + wide should sit side-by-side equal height: ' + JSON.stringify(istorePacking.row4),
   );
+  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/']) {
+    await page.goto(origin + diagramPath);
+    const box = await page.locator('.mermaid-diagram svg').first().evaluate((svg) => {
+      const s = svg.getBoundingClientRect();
+      const c = svg.closest('.card').getBoundingClientRect();
+      return { w: s.width, h: s.height, cardW: c.width };
+    });
+    assert.ok(
+      box.w > 40 && box.w <= box.cardW && box.h > 20 && box.h <= 260,
+      diagramPath + ' mermaid box: ' + JSON.stringify(box),
+    );
+  }
   // Exercise the boundary with the production page and scripts without publishing test content.
   const lines = Array.from({length: 11}, (_, i) => 'line ' + (i + 1));
   lines[1] = 'x'.repeat(360);

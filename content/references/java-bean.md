@@ -27,14 +27,11 @@ sources:
 ### 数据在各层之间的流转链路
 <!--ref:card {"id":"flow","kind":"note","priority":95,"width":"normal","source_ids":["p3c","guidelines"]} -->
 
-```diagram
-前端 / 客户端
-    ▲  VO / Resp
-接口层 (Web/RPC) ◀── Assembler
-    ▲  DTO / AO / Cmd / Query
-应用层 (Service / Entity / BO)
-    ▲  Converter
-持久层 (DAO) ◀──▶ DO / PO
+```mermaid
+sequenceDiagram
+  接口层->>应用层: DTO / Query
+  应用层->>持久层: Converter / DO
+  应用层-->>接口层: Assembler / VO
 ```
 
 各层通过明确的对象转换隔离变化，禁止将数据库表结构（`DO`）直接暴露给外部接口或前端视图。

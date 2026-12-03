@@ -85,3 +85,14 @@ test('enhanceCardHtml highlights code with Shiki, decodes entities, unifies sing
   assert.equal(decode(blocks[0][1]).replace(/\n$/, ''), 'result && result[1] < 10');
   assert.equal(decode(blocks[1][1]).replace(/\n$/, ''), longLines);
 });
+test('enhanceCardHtml renders compact Mermaid SVG diagrams without external font imports', async () => {
+  const html = `<pre><code class="language-mermaid">flowchart LR\n  A[工作区] --> B[暂存区]\n</code></pre>`;
+  const enhanced = await enhanceCardHtml(html, '流程图', { seq: 0 });
+  assert.match(enhanced, /<figure class="mermaid-diagram" data-mermaid="1">/);
+  assert.match(enhanced, /<svg\b[\s\S]*<\/svg>/);
+  assert.doesNotMatch(enhanced, /fonts\.googleapis\.com/);
+  await assert.rejects(
+    () => enhanceCardHtml(`<pre><code class="language-mermaid">not a valid mermaid</code></pre>`, '错图', { seq: 0 }),
+    /Mermaid 图表渲染失败/,
+  );
+});

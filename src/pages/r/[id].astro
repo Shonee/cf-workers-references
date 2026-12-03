@@ -47,7 +47,7 @@ const heading = data.display_title || data.title;
         <nav class="path" aria-label="当前位置">
           <a href={href('')}>主题目录</a>
           <span>/</span>
-          <a href={href('?category=' + encodeURIComponent(data.category))}>
+          <a href={href('#cat-' + encodeURIComponent(data.category))}>
             {categories[data.category] || data.category}
           </a>
           <span>/</span>

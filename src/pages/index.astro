@@ -2,104 +2,84 @@
 import Shell from '../layouts/Shell.astro';
 import { published } from '../lib/library.mjs';
 import { categories, href } from '../lib/site.mjs';
-import { resolveTopicArt } from '../lib/topic-art.mjs';
+import { categoryArt, resolveTopicArt } from '../lib/topic-art.mjs';
 import artwork from '@iconify-json/devicon-plain/icons.json';
 import '../styles/catalog.css';
 
 const docs = published();
-const groups = [...new Set(docs.map((doc) => doc.data.category))];
-const tagCounts = new Map();
+const byCategory = new Map();
+for (const key of Object.keys(categories)) byCategory.set(key, []);
 for (const doc of docs) {
-  for (const tag of doc.data.tags) {
-    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-  }
+  const key = doc.data.category;
+  if (!byCategory.has(key)) byCategory.set(key, []);
+  byCategory.get(key).push(doc);
 }
-const tags = [...tagCounts.keys()].sort(
-  (a, b) => tagCounts.get(b) - tagCounts.get(a) || a.localeCompare(b, 'zh-CN'),
-);
+const sections = [...byCategory.entries()].filter(([, items]) => items.length > 0);
 ---
 
 <Shell title="主题目录">
   <section id="catalog" aria-labelledby="catalog-title">
-    <header class="catalog-head">
-      <div class="catalog-title">
-        <h1 id="catalog-title">主题目录</h1>
-        <span id="topic-count" aria-live="polite">{docs.length} 个主题</span>
-      </div>
-      <div class="catalog-tools" role="group" aria-label="筛选主题">
-        <select id="category" aria-label="分类">
-          <option value="">全部分类</option>
-          {groups.map((key) => <option value={key}>{categories[key] || key}</option>)}
-        </select>
-        <select id="tag" aria-label="标签">
-          <option value="">全部标签</option>
-          {tags.map((tag) => <option value={tag}>{tag}</option>)}
-        </select>
-        <button id="saved" aria-pressed="false">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
-          我的收藏
-        </button>
-      </div>
-    </header>
+    <h1 id="catalog-title" class="sr-only">开发者速查手册 · 主题目录</h1>
     <p id="offline-banner" class="offline-banner" hidden role="status">
       当前处于离线模式，仅显示已保存到本地的主题。
     </p>
-    <ul class="topics-grid">
-      {docs.map(({ data }) => {
-        const art = resolveTopicArt(data);
-        const icon = art.icon ? artwork.icons[art.icon] : null;
-        return (
-          <li data-category={data.category}>
-            <a
-              class="topic"
-              href={href('r/' + data.id + '/')}
-              data-doc={data.id}
-              data-tags={JSON.stringify(data.tags)}
-              aria-label={data.title + ' · ' + art.note}
-            >
-              <div class="topic-face" style={art.color && { '--tile': art.color }}>
-                {art.badge && <span class="topic-badge">{art.badge}</span>}
-                <span class="topic-offline-dot" aria-hidden="true" title="已离线保存">离线</span>
-                {icon ? (
-                  <svg
-                    aria-hidden="true"
-                    class="topic-icon"
-                    viewBox={`0 0 ${icon.width || artwork.width} ${icon.height || artwork.height}`}
-                    set:html={icon.body}
-                  />
-                ) : (
-                  <span aria-hidden="true" class="topic-glyph">{art.glyph}</span>
-                )}
-                <span class="topic-name">{art.name}</span>
-              </div>
-              <p class="topic-note">
-                <span aria-hidden="true">→</span>
-                {art.note}
-              </p>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-    <div id="catalog-empty" hidden>
-      <p>没有符合条件的主题。</p>
-      <button type="button" id="reset-filters">重置筛选</button>
-    </div>
-  </section>
-  <section id="personal" hidden aria-label="个人工作区">
-    <div class="personal-group" data-personal-pins hidden>
-      <div class="personal-head">
-        <h2>固定卡片</h2>
-      </div>
-      <ul></ul>
-    </div>
-    <div class="personal-group" data-personal-recent hidden>
-      <div class="personal-head">
-        <h2>最近访问</h2>
-        <button type="button" id="clear-recent">清空记录</button>
-      </div>
-      <ul></ul>
-    </div>
+    {sections.map(([key, items]) => {
+      const cat = categoryArt[key] || { color: '#315d65', glyph: '#' };
+      return (
+        <section
+          class="category-section"
+          id={'cat-' + key}
+          data-category={key}
+          style={{ '--cat-color': cat.color }}
+        >
+          <h2 class="category-title">
+            <span>{categories[key] || key}</span>
+            <span class="category-count">{items.length}</span>
+          </h2>
+          <ul class="topics-grid">
+            {items.map(({ data }) => {
+              const art = resolveTopicArt(data);
+              const icon = art.icon ? artwork.icons[art.icon] : null;
+              return (
+                <li>
+                  <a
+                    class="topic"
+                    href={href('r/' + data.id + '/')}
+                    data-doc={data.id}
+                    data-tags={JSON.stringify(data.tags)}
+                    aria-label={data.title + ' · ' + art.note}
+                  >
+                    <span
+                      class="topic-mark"
+                      style={art.color && { '--tile': art.color }}
+                      aria-hidden="true"
+                    >
+                      {icon ? (
+                        <svg
+                          class="topic-icon"
+                          viewBox={`0 0 ${icon.width || artwork.width} ${icon.height || artwork.height}`}
+                          set:html={icon.body}
+                        />
+                      ) : (
+                        <span class="topic-glyph">{art.glyph}</span>
+                      )}
+                    </span>
+                    <span class="topic-body">
+                      <span class="topic-head">
+                        <span class="topic-name">{art.name}</span>
+                        {art.badge && <span class="topic-badge">{art.badge}</span>}
+                      </span>
+                      <span class="topic-note">{art.note}</span>
+                    </span>
+                    <span class="topic-offline-dot" aria-hidden="true" title="已离线保存">离线</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })}
   </section>
   <script src="../client/catalog.js"></script>
 </Shell>
