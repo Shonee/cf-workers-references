@@ -3,7 +3,7 @@ schema_version: 1
 id: "grep"
 title: "Grep"
 summary: "从日志里找出匹配行，按字面量或正则筛选，并在脚本中区分无匹配和读取错误。"
-category: "cli"
+category: "commands"
 version: "GNU grep / macOS grep"
 lang: "zh-CN"
 tags: ["Shell","日志","正则"]

@@ -75,7 +75,10 @@ try {
   assert.equal(await page.locator('#saved').count(), 0);
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
-  assert.ok((await page.locator('[data-category="cli"] .topic').count()) >= 20);
+  assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
+  assert.equal(await page.locator('[data-category="commands"] .topic').count(), 7);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 6);
+  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 2);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -90,6 +93,8 @@ try {
     ['curl', 'Curl'],
     ['grep', 'Grep'],
     ['jq', 'JQ'],
+    ['linux-cli', 'Linux 常用命令'],
+    ['java-bean', 'Java 命名规范'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }

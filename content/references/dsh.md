@@ -3,7 +3,7 @@ schema_version: 1
 id: "dsh"
 title: "DeepSeek Harness (dsh)"
 summary: "DeepSeek 开源 Agent 运行时与 CLI：Cordis 插件架构、Profile 覆写、无头模式与插件管理。"
-category: "cli"
+category: "ai"
 version: "deepseek-harness (MIT)"
 lang: "zh-CN"
 tags: ["AI", "DeepSeek", "Agent", "CLI", "Cordis"]

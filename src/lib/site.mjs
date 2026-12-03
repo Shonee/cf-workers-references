@@ -43,7 +43,8 @@ export const names = {
   note: '注意',
 };
 export const categories = {
-  cli: 'CLI 命令行工具',
+  cli: '产品与平台 CLI',
+  commands: '常用终端命令',
   workflow: '开发工作流',
   data: '数据处理',
   web: 'Web 开发',

@@ -3,7 +3,7 @@ schema_version: 1
 id: "gemini-cli"
 title: "Gemini CLI"
 summary: "Google 开源终端 AI Agent（google-gemini/gemini-cli）：安装登录、GEMINI.md 上下文、MCP 工具配置与斜杠命令速查。"
-category: "cli"
+category: "ai"
 version: "gemini-cli (Apache-2.0)"
 lang: "zh-CN"
 tags: ["AI", "Google", "Gemini", "CLI", "Agent", "MCP"]

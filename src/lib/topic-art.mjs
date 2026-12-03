@@ -1,6 +1,7 @@
 // Optional display metadata. The Markdown library remains the source of the catalogue.
 export const categoryArt = {
   cli: { color: '#1f5b58', glyph: '>_' },
+  commands: { color: '#2d5866', glyph: '$_' },
   workflow: { color: '#245d51', glyph: '⌘' },
   data: { color: '#345b83', glyph: '{}' },
   web: { color: '#7a385b', glyph: '</>' },
@@ -29,12 +30,12 @@ export const topicArt = {
   grep: { glyph: '-E', color: '#315e50', name: 'Grep', note: '日志匹配、上下文与退出码' },
   'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
   istoreos: { glyph: 'iS', color: '#1f6374', name: 'iStoreOS', badge: 'OpenWrt', note: 'quickstart、旁路由、opkg 与磁盘扩容' },
-  'java-bean': { icon: 'java', color: '#7a4526', name: 'Java Bean 规范', badge: 'DDD', note: 'POJO/DO/DTO/VO 与转换器分层' },
+  'java-bean': { icon: 'java', color: '#7a4526', name: 'Java 命名规范', badge: 'P3C / DDD', note: '标识符、方法动词、POJO/DO/DTO/VO 与分层边界' },
   javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
   jq: { glyph: '{}', color: '#494277', name: 'JQ', badge: 'JSON', note: '提取字段与过滤数组' },
   'kubectl-cli': { icon: 'kubernetes', color: '#29578c', name: 'kubectl', badge: 'K8s', note: '集群上下文、Pod 排查、日志与发布' },
   'lark-cli': { glyph: '飞书', color: '#1d6b66', name: 'Lark CLI', badge: '飞书', note: '飞书安装、auth login 与文档/日历域' },
-  'linux-cli': { icon: 'linux', color: '#2d5866', name: 'Linux / macOS CLI', badge: '效率', note: 'pbcopy、find、进程与磁盘排查' },
+  'linux-cli': { icon: 'linux', color: '#2d5866', name: 'Linux 常用命令', badge: 'Shell', note: 'find/xargs、tee、端口进程与磁盘排查' },
   markdown: { glyph: 'M↓', color: '#414e66', name: 'Markdown', badge: 'GitHub', note: '任务列表、表格与代码块' },
   'notion-cli': { icon: 'notion', color: '#3b4252', name: 'Notion CLI', badge: 'API', note: 'Integration Token、页面检索与社区 CLI' },
   'obsidian-cli': { glyph: 'Ob', color: '#53437a', name: 'Obsidian CLI', badge: '知识库', note: 'PATH 注册、TUI、日记追加与搜索' },

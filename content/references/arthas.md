@@ -3,7 +3,7 @@ schema_version: 1
 id: "arthas"
 title: "Arthas"
 summary: "从运行中的 JVM 观察慢调用、线程与异常，逐层核对 Dubbo 服务暴露、注册和发现。"
-category: "cli"
+category: "backend"
 version: "Arthas 4.x · Dubbo 2.7 / 3.x"
 lang: "zh-CN"
 tags: ["Java","JVM","Dubbo","诊断"]

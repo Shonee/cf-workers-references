@@ -3,7 +3,7 @@ schema_version: 1
 id: "tmux-cli"
 title: "tmux CLI"
 summary: "终端复用器 tmux 速查：会话保活与重连、窗口新建切换、水平/垂直分屏与常用前缀快捷键对照表。"
-category: "cli"
+category: "commands"
 version: "tmux 3.x"
 lang: "zh-CN"
 tags: ["tmux", "Terminal", "Shell", "SSH", "CLI"]

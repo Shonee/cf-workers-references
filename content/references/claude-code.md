@@ -3,7 +3,7 @@ schema_version: 1
 id: "claude-code"
 title: "Claude Code"
 summary: "Anthropic 终端 AI 编程代理：安装更新、-p 无头输出、会话恢复、CLAUDE.md 规范、Hooks 与 MCP 配置速查。"
-category: "cli"
+category: "ai"
 version: "Claude Code CLI"
 lang: "zh-CN"
 tags: ["AI", "Claude", "CLI", "Agent", "MCP"]

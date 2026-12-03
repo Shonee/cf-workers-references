@@ -1,13 +1,13 @@
 ---
 schema_version: 1
 id: "linux-cli"
-title: "Linux / macOS 高频效率命令"
-summary: "系统剪贴板 pbcopy、管道分流 tee、安全批处理 find/xargs、文本统计、端口进程与磁盘排查。"
-category: "cli"
+title: "Linux 常用命令"
+summary: "Linux 与 macOS 日常高频组合与实用命令：剪贴板 pbcopy、输出分流 tee、find/xargs、排序去重、端口进程与磁盘排查。"
+category: "commands"
 version: "POSIX / GNU / macOS"
 lang: "zh-CN"
 tags: ["Linux", "macOS", "Shell", "剪贴板", "排错"]
-aliases: ["pbcopy", "pbpaste", "xclip", "xargs", "lsof", "tee", "watch", "rsync", "sed"]
+aliases: ["Linux 常用命令", "Linux / macOS CLI", "pbcopy", "pbpaste", "xclip", "xargs", "lsof", "tee", "watch", "rsync", "sed", "find"]
 status: "reviewed"
 visibility: "public"
 updated_at: "2026-12-03"
@@ -18,7 +18,7 @@ sources:
   - { id: "gnu-findutils", url: "https://www.gnu.org/software/findutils/manual/html_mono/find.html", label: "GNU findutils 手册" }
 ---
 
-# Linux / macOS 高频效率命令
+# Linux 常用命令
 
 ## 剪贴板与输出分流
 
@@ -134,3 +134,18 @@ rsync -avz --delete ./dist/ user@host:/var/www/site/
 | macOS 运行 `sed -i 's/a/b/' file` 报错 | BSD `sed` 把表达式当成了备份后缀；改为 `sed -i '' 's/a/b/' file` |
 | `pbcopy` 复制的内容末尾多出空行 | 使用 `printf '%s' "$val" \| pbcopy` 替代 `echo` |
 | `xargs` 遇空格文件名报错 | 改用 `find ... -print0 \| xargs -0` 或 `find ... -exec cmd {} +` |
+
+### 高频命令与组合用法速查表
+<!--ref:card {"id":"commands","kind":"parameters","priority":100,"width":"full","source_ids":["gnu-coreutils","gnu-findutils","ss64-osx"]} -->
+
+| 命令 / 组合 | 用途 | 常用示例 |
+| --- | --- | --- |
+| `find ... -print0 \| xargs -0` | 安全遍历含空格路径并批量传参 | `find ./src -name '*.js' -print0 \| xargs -0 wc -l` |
+| `tee` / `tee -a` | 标准输出同时打印到屏幕并写入日志 | `npm run build 2>&1 \| tee build.log` |
+| `watch` | 固定间隔刷新命令输出（检查构建/进度） | `watch -n 2 'ls -lh dist/'` |
+| `sort \| uniq -c` | 统计文本或日志字段出现频次并降序排列 | `cut -d' ' -f1 access.log \| sort \| uniq -c \| sort -nr` |
+| `sed` / `tr` | 文本替换与大小写/换行符转换 | `tr '[:upper:]' '[:lower:]' < input.txt` |
+| `lsof` / `ss` | 定位占用特定端口的监听进程 | `lsof -nP -iTCP:8787 -sTCP:LISTEN` |
+| `df -h` / `du -sh` | 查看磁盘挂载点余量与当前目录大小排序 | `du -sh ./* 2>/dev/null \| sort -hr` |
+| `tar` / `rsync` | 打包压缩归档与跨目录/跨主机增量同步 | `rsync -avz --delete ./dist/ user@host:/var/www/site/` |
+| `pbcopy` / `xclip` / `wl-copy` | 终端管道与系统剪贴板双向读写 | `cat ~/.ssh/id_ed25519.pub \| pbcopy` |

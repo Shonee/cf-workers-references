@@ -3,7 +3,7 @@ schema_version: 1
 id: "copilot-cli"
 title: "GitHub Copilot CLI"
 summary: "从 gh 扩展演进为独立终端 AI 编程代理：Homebrew/npm 安装、/login 认证、代码修改、PR 委托与快捷操作。"
-category: "cli"
+category: "ai"
 version: "GitHub Copilot CLI（独立版）"
 lang: "zh-CN"
 tags: ["AI", "GitHub", "Copilot", "CLI", "Agent"]

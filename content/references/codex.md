@@ -3,7 +3,7 @@ schema_version: 1
 id: "codex"
 title: "OpenAI Codex CLI"
 summary: "终端编程 Agent 的安装认证、交互与无头执行、会话恢复、config.toml 及 AGENTS.md 规范。"
-category: "cli"
+category: "ai"
 version: "Codex CLI"
 lang: "zh-CN"
 tags: ["AI", "Codex", "CLI", "MCP"]
