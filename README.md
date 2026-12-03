@@ -2,7 +2,7 @@
 
 以 Git 仓库保存 Markdown、以 GitHub Issue 收集材料的中文技术速查手册。Astro 在构建期将 H2 分组和 H3 卡片渲染成静态 HTML，Pagefind 建立中文全文索引。读者可直接定位卡片、复制代码、切换阅读视图、打印或保存选定主题供离线使用。
 
-已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Antigravity、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)）与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 34 篇速查文档。
+已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Antigravity、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)、FDE（前线部署工程师））与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 35 篇速查文档。
 
 ## 本地运行
 
@@ -26,7 +26,7 @@ npm run preview
 
 从 `content/references/git.md` 复制一份示例。文件名应为 `<id>.md`。文档元数据与卡片协议由 `src/lib/reference.mjs` 校验，Astro 与生成器共用同一个解析器。
 
-新主题从读者的第一步写起。介绍适用场景，给出安装或练习环境、第一项操作及可观察的结果，再补充进阶任务和具体问题的解决办法。标题优先采用规范品牌拼写或首字母大写/全大写缩写（如 `AWK`、`Curl`、`Grep`、`JQ`），并在 `aliases` 中保留小写命令名。凡 CLI / 命令行工具主题，必须包含一张常用命令或高频参数速查表卡片。平台差异用表格，操作用命令，流转或交互关系可用 `mermaid` 围栏（保持 3–6 个节点、优先 `flowchart LR` 或简短 `sequenceDiagram`，避免宽高过大）或 `diagram` 纯文本围栏绘制。排错应能从症状走到诊断、修复和复验。语言特性可以直接用浏览器练习；局部投稿可只补一张任务卡，尚待核对的资料写入审核缺口。
+新主题从读者的第一步写起。介绍适用场景，给出安装或练习环境、第一项操作及可观察的结果，再补充进阶任务和具体问题的解决办法。标题优先采用规范品牌拼写或首字母大写/全大写缩写（如 `AWK`、`Curl`、`Grep`、`JQ`），并在 `aliases` 中保留小写命令名。凡 CLI / 命令行工具主题，必须包含一张常用命令或高频参数速查表卡片。平台差异用表格，操作用命令，流转或交互关系可用 `mermaid` 围栏（保持 3–6 个节点、优先 `flowchart LR` 或简短 `sequenceDiagram`，避免宽高过大）或 `diagram` 纯文本围栏绘制。涉及安装、运行与操作报错的主题可补充排错卡片；纯概念介绍或方法论类文档无须强行添加排错内容。语言特性可以直接用浏览器练习；局部投稿可只补一张任务卡，尚待核对的资料写入审核缺口。
 
 - Frontmatter 包含稳定 ID、标题、简介、语言、分类、标签、别名、适用版本、可见性、状态、日期和 HTTPS 来源。常用分类为 `cli`、`commands`、`workflow`、`data`、`web`、`platform`、`ai`、`backend`、`hardware`。
 - H1 与文档标题一致。H2 引入分组，H3 引入任务卡。紧跟 H3 写一条卡片标记，例如 `<!--ref:card {"id":"status","kind":"command","priority":95,"width":"normal","source_ids":["manual"]} -->`。

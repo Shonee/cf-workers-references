@@ -23,6 +23,7 @@ export const topicArt = {
   curl: { glyph: '⇄', color: '#245d51', name: 'Curl', badge: 'HTTP', note: '响应头、请求错误与超时' },
   'docker-cli': { icon: 'docker', color: '#1d6394', name: 'Docker CLI', badge: '容器', note: '镜像构建、容器运行、日志与清理' },
   dsh: { glyph: 'DS', color: '#37477a', name: 'DeepSeek Harness', badge: 'dsh', note: 'Profile、插件架构与无头模式' },
+  fde: { glyph: 'FD', color: '#3c527a', name: 'FDE', badge: '前线部署', note: '前线部署工程师职责、交付链路与能力图谱' },
   'gcloud-cli': { icon: 'googlecloud', color: '#2b5f8f', name: 'Google Cloud CLI', badge: 'GCP', note: 'gcloud init、登录认证与 IAP SSH' },
   'gemini-cli': { icon: 'google', color: '#2f5e8e', name: 'Gemini CLI', badge: 'Google', note: '终端交互代理、GEMINI.md 与 MCP' },
   'gh-cli': { glyph: 'gh', color: '#2c3e50', name: 'GitHub CLI', badge: 'GitHub', note: '仓库、PR、Issue、Actions 与 API' },

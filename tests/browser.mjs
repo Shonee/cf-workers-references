@@ -77,7 +77,7 @@ try {
   assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="commands"] .topic').count(), 7);
-  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 6);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 7);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 2);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
@@ -95,6 +95,7 @@ try {
     ['jq', 'JQ'],
     ['linux-cli', 'Linux 常用命令'],
     ['java-bean', 'Java 命名规范'],
+    ['fde', 'FDE'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -340,6 +341,7 @@ try {
       '/r/java-bean/',
       '/r/codex/',
       '/r/linux-cli/',
+      '/r/fde/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -378,7 +380,7 @@ try {
       Math.abs(istorePacking.row4[0].bottom - istorePacking.row4[1].bottom) <= 2,
     'chapter 4 normal + wide should sit side-by-side equal height: ' + JSON.stringify(istorePacking.row4),
   );
-  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/', '/r/docker-cli/']) {
+  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/', '/r/docker-cli/', '/r/fde/']) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
       const s = svg.getBoundingClientRect();
