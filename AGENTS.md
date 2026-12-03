@@ -1,0 +1,32 @@
+# cf-workers-references 项目规范
+
+本仓库是以 Git 维护 Markdown、通过 Astro + Pagefind 构建静态站并部署到 Cloudflare Workers Static Assets 的中文开发者速查手册。任何本地改动、分支推送与线上发布都必须遵守以下规则。
+
+## 1. 本地验证与线上部署边界
+
+### 仅本地验证
+
+- 仅做开发调试或发版前检查时，使用本地命令完成验证与预览：
+  - `npm run validate`（文档结构、Frontmatter 与卡片协议校验）
+  - `npm test`（单元测试与隔离/工作流测试）
+  - `ASTRO_TELEMETRY_DISABLED=1 npm run build`（完整构建 + Pagefind 中文索引 + 离线清单）
+  - `HOME=/tmp/cf-ref-home npm run test:browser`（本地 Wrangler + Playwright 全功能与 320–1440px 四视口验收）
+  - `npx wrangler dev --local` / `npx wrangler deploy --dry-run`（本地预览与部署预演）
+
+### 推送分支与线上部署
+
+- **禁止默认在本机直接运行 `wrangler deploy` 或 `npm run deploy` 覆盖生产环境**（仅在用户明确要求紧急本地发布或回滚时例外）。
+- 所有分支验证与线上发布，统一通过提交并推送到 GitHub 后由 `.github/workflows/site.yml`（`Validate and publish`）自动执行：
+  - Pull Request / 非默认分支推送：触发 `verify` 进行完整自动化验证；
+  - 默认分支（`master`）推送：先通过 `verify`，再由 `deploy` 下载同一份构建产物执行 `npx wrangler deploy`。
+- **推送后必须确认验证与部署完整成功**，不得只做 `git push` 即结束任务：
+  1. 跟踪对应提交触发的 GitHub Actions（如 `gh run list` / `gh run watch`），确认 `verify` 与 `deploy` 两个 job 均为 `success`（且 `deploy` 未被跳过）；
+  2. 确认部署产物与线上访问正常：核对 `https://cf-workers-references.1048394082.workers.dev/build.json` 返回的 `revision` 与刚推送的 commit SHA 一致，并验证变更页面可正常返回 `HTTP 200`；
+  3. **故障分析要求**：如果 `verify` 失败、`deploy` 失败或被意外跳过（`0s`），必须拉取对应 job 日志（如 `gh run view --job=<job-id> --log-failed` 或检查 `DEPLOY_WORKERS` / `CLOUDFLARE_DEPLOY_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 配置），明确分析故障原因并给出定位结论与修复建议。
+
+## 2. 文档编写与变更规范
+
+- **新增或修改速查文档**：位于 `content/references/<id>.md`，必须严格遵守 `src/lib/reference.mjs` 校验规则（`schema_version: 1`、`id` 与文件名一致、H2 分组 + H3 卡片配 `<!--ref:card {...} -->`、所有外链为 `https://`、本地 HTTP 示例地址使用行内代码、无裸 HTML/图片）。
+- **诚实标记核验日期**：仅在真实环境实测通过时填写 `last_verified_at`；未在本机或目标环境实测的条目保留 `last_verified_at: null`。
+- **关联文件同步**：新增公开主题时同步更新 `src/lib/topic-art.mjs`（视觉元数据）、`README.md`（已收录清单）与 `tests/browser.mjs`（四视口零横向溢出检查路径）。
+- **凭据安全**：严禁将 `CLOUDFLARE_DEPLOY_TOKEN`、其他 API Token 或私密信息写入代码、Markdown、日志或 Git 提交。

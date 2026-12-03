@@ -83,7 +83,7 @@ npx wrangler deploy --dry-run
 npx wrangler dev --local
 ```
 
-手动发布命令为 `npm run deploy`。如果选择 Cloudflare Git 构建集成，将 `DEPLOY_WORKERS` 保持关闭，避免重复部署。
+手动发布命令为 `npm run deploy`（仅限紧急本地排障或明确要求时使用）。日常协作发布约定见 [项目规范 AGENTS.md](AGENTS.md)：本地命令仅用于验证与预览；推送代码分支与线上部署统一经由 GitHub Actions `Validate and publish` 完成验证并自动发布，每次推送后需确认 `verify`、`deploy` 与线上 `/build.json` 版本一致，若失败须拉取 CI 日志分析故障原因。如果选择 Cloudflare Git 构建集成，将 `DEPLOY_WORKERS` 保持关闭，避免重复部署。
 
 ### 启用 GitHub Actions 自动部署（Cloudflare API Token 与 GitHub 配置）
 
