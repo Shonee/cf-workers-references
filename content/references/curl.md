@@ -1,21 +1,21 @@
 ---
 schema_version: 1
 id: "curl"
-title: "curl"
+title: "Curl"
 summary: "安装与验证、HTTP 请求与下载、超时与退出码。"
 category: "workflow"
 version: "curl 7.32+"
 lang: "zh-CN"
 tags: ["HTTP","请求"]
-aliases: ["HTTP","请求","网络"]
+aliases: ["curl","HTTP","请求","网络"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://curl.se/docs/manpage.html","label":"技术手册"},{"id":"install","url":"https://curl.se/download.html","label":"curl 平台下载"},{"id":"windows","url":"https://learn.microsoft.com/en-us/windows/curl/","label":"Windows 中的 curl"}]
 ---
 
-# curl
+# Curl
 
 ## 安装与入门
 
@@ -135,3 +135,18 @@ curl --connect-timeout 3 --max-time 10 https://example.com
 ```sh
 curl --fail --silent --show-error https://example.com
 ```
+
+### 高频参数速查表
+<!--ref:card {"id":"options","kind":"parameters","priority":90,"width":"wide","source_ids":["manual"]} -->
+
+| 参数 | 作用 | 示例 |
+| --- | --- | --- |
+| `-X METHOD` | 指定 HTTP 方法 | `curl -X DELETE https://api.example.com/item/1` |
+| `-H 'K: V'` | 添加请求头 | `curl -H 'Authorization: Bearer TOKEN' <url>` |
+| `-d` / `-F` | 发送表单/JSON 或文件上传 | `curl -d '{"ok":true}' -H 'Content-Type: application/json' <url>` |
+| `-I` / `-i` | 仅取响应头 / 连同响应头输出 | `curl -I https://example.com` |
+| `-L` | 自动跟随 3xx 重定向 | `curl -L https://example.com` |
+| `-o` / `-O` | 保存到指定文件或按远端文件名保存 | `curl -L -o out.tgz <url>` |
+| `-fsS` | 失败返回非零码、静默进度、保留报错 | `curl -fsS https://example.com` |
+| `--max-time` | 限制总超时秒数（常配 `--connect-timeout`） | `curl --connect-timeout 3 --max-time 10 <url>` |
+| `-v` | 打印 TLS 握手、请求头与响应细节 | `curl -v https://example.com` |

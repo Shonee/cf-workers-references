@@ -1,21 +1,21 @@
 ---
 schema_version: 1
 id: "grep"
-title: "grep"
+title: "Grep"
 summary: "从日志里找出匹配行，按字面量或正则筛选，并在脚本中区分无匹配和读取错误。"
 category: "workflow"
 version: "GNU grep / macOS grep"
 lang: "zh-CN"
 tags: ["Shell","日志","正则"]
-aliases: ["搜索日志","固定字符串","退出码"]
+aliases: ["grep","搜索日志","固定字符串","退出码"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://www.gnu.org/software/grep/manual/grep.html","label":"GNU grep 手册"},{"id":"reference","url":"https://github.com/Shonee/reference/blob/main/docs/grep.md","label":"Reference 选题参考"}]
 ---
 
-# grep
+# Grep
 
 ## 准备样本
 
@@ -78,3 +78,18 @@ printf '%s\n' 'client --retry 2' | grep -F -e '--retry'
 ```
 
 `-e` 后面是模式，带减号的选项名也能作为搜索内容。
+
+### 常用匹配选项速查
+<!--ref:card {"id":"options","kind":"parameters","priority":88,"width":"wide","source_ids":["manual"]} -->
+
+| 选项 | 含义 | 示例 |
+| --- | --- | --- |
+| `-i` | 忽略大小写匹配 | `grep -i 'timeout' app.log` |
+| `-n` | 输出匹配行及其行号 | `grep -n 'ERROR' app.log` |
+| `-r` / `-R` | 递归搜索目录下全部文件 | `grep -rn 'fetchData' ./src` |
+| `-v` | 反向筛选（排除匹配行） | `grep -v '^#' nginx.conf` |
+| `-E` | 启用扩展正则表达式 | `grep -E 'WARN|ERROR' app.log` |
+| `-F` | 按纯字面量匹配（更快、不转义） | `grep -F 'v1.2.3' release.log` |
+| `-c` / `-l` | 只统计行数 / 只列出命中文件名 | `grep -rl 'TODO' ./src` |
+| `-A` / `-B` / `-C` | 输出后 N 行 / 前 N 行 / 上下文 N 行 | `grep -C 3 'panic' server.log` |
+| `--include` | 仅搜索指定后缀文件 | `grep -rn --include='*.ts' 'API' .` |

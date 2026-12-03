@@ -1,21 +1,21 @@
 ---
 schema_version: 1
 id: "jq"
-title: "jq"
+title: "JQ"
 summary: "安装 jq 并从标准输入读取 JSON，提取字段、筛选数组，处理缺失值和输入类型错误。"
 category: "data"
 version: "jq 1.6+"
 lang: "zh-CN"
 tags: ["JSON","命令行"]
-aliases: ["JSON","命令行","过滤器"]
+aliases: ["jq","JSON","命令行","过滤器"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://jqlang.org/manual/","label":"技术手册"},{"id":"install","url":"https://jqlang.org/download/","label":"jq 下载与安装"},{"id":"v16","url":"https://jqlang.org/manual/v1.6/","label":"jq 1.6 手册"}]
 ---
 
-# jq
+# JQ
 
 ## 安装与第一次过滤
 
@@ -110,3 +110,18 @@ printf '%s\n' '[{"city":"上海"}]' | jq -r '.[] | .city'
 ```
 
 输出一行 `上海`。
+
+### 常用过滤器与命令行选项
+<!--ref:card {"id":"options","kind":"parameters","priority":86,"width":"wide","source_ids":["manual","v16"]} -->
+
+| 语法 / 选项 | 作用 | 示例 |
+| --- | --- | --- |
+| `.` / `.key` | 格式化整段 JSON / 取字段 | `jq '.user.name' data.json` |
+| `.[]` | 展开数组元素或对象值 | `jq '.items[]' data.json` |
+| `select(cond)` | 按条件筛选元素 | `jq '.[] \| select(.ok == true)'` |
+| `map(expr)` / `length` | 批量变换数组 / 计算长度 | `jq 'map(.id) \| length'` |
+| `keys` | 列出对象键名或数组下标 | `jq 'keys' config.json` |
+| `-r` | 输出原始字符串（去掉双引号） | `jq -r '.token' auth.json` |
+| `-c` | 压缩单行输出（Compact JSON） | `jq -c '.[]' list.json` |
+| `-s` | 将多条 JSON 流合并为数组处理 | `jq -s 'add' part*.json` |
+| `--arg k v` | 安全注入 Shell 字符串变量 | `jq --arg env prod '. + {env:$env}'` |

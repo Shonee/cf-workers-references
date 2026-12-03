@@ -27,6 +27,8 @@
 ## 2. 文档编写与变更规范
 
 - **新增或修改速查文档**：位于 `content/references/<id>.md`，必须严格遵守 `src/lib/reference.mjs` 校验规则（`schema_version: 1`、`id` 与文件名一致、H2 分组 + H3 卡片配 `<!--ref:card {...} -->`、所有外链为 `https://`、本地 HTTP 示例地址使用行内代码、无裸 HTML/图片）。
+- **标题命名规范**：文档 `title`、H1 与首页展示名优先采用官方品牌拼写或首字母大写/全大写缩写（如 `AWK`、`Curl`、`Grep`、`JQ`、`Git`、`Docker Compose`），正文与代码块保留真实小写命令，并在 `aliases` 中保留小写词条以确保搜索命中。
+- **命令类文档必填规范**：凡 CLI / 命令行工具类文档（如 `curl`、`docker compose`、`git`、`grep`、`awk`、`jq`、`sqlite`、`wrangler` 等），正文必须包含一张高频命令或核心参数速查表卡片（`kind: "parameters"` 或 `"command"`），清晰列出最常用子命令/选项及其用途。
 - **Mermaid 图表克制原则**：卡片内支持 ` ```mermaid ` 围栏（构建期编译为自适应明暗色 SVG），但必须保持简洁：优先 3–6 个节点的横向流程图（`flowchart LR`）或简短时序图（`sequenceDiagram`），短节点文案，避免过多分支或过深层级导致图片过宽/过高。
 - **诚实标记核验日期**：仅在真实环境实测通过时填写 `last_verified_at`；未在本机或目标环境实测的条目保留 `last_verified_at: null`。
 - **关联文件同步**：新增公开主题时同步更新 `src/lib/topic-art.mjs`（视觉元数据）、`README.md`（已收录清单）与 `tests/browser.mjs`（四视口零横向溢出检查路径）。

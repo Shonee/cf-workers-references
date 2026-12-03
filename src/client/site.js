@@ -3,6 +3,17 @@ import { read, write, toggle, notice } from './storage.js';
 
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
+function updateUptime() {
+  const el = document.querySelector('[data-site-launch]');
+  if (!el) return;
+  const launchMs = Date.parse(el.dataset.siteLaunch || '');
+  if (!Number.isFinite(launchMs)) return;
+  const diff = Math.max(0, Date.now() - launchMs);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  el.textContent = `已稳定运行 ${days} 天 ${hours} 小时`;
+}
+updateUptime();
 function preference(key, value, storageKey = key) {
   root.dataset[key] = value;
   try {
@@ -622,8 +633,33 @@ if (page) {
       menu.open = false;
       menu.querySelector('summary').focus();
     }
+    const canvas = event.target.closest('.mermaid-canvas[data-mermaid-zoom]');
+    if (canvas && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      canvas.click();
+    }
   });
   schedule();
+  const mermaidLightbox = page.querySelector('[data-mermaid-lightbox]');
+  let activeMermaidSource = '';
+  if (mermaidLightbox) {
+    mermaidLightbox
+      .querySelector('[data-mermaid-lightbox-close]')
+      ?.addEventListener('click', () => mermaidLightbox.close());
+    mermaidLightbox.addEventListener('click', (event) => {
+      if (event.target === mermaidLightbox) {
+        const box = mermaidLightbox.getBoundingClientRect();
+        if (
+          event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom
+        ) {
+          mermaidLightbox.close();
+        }
+      }
+    });
+  }
   const copyTimers = new WeakMap();
   function markCopied(btn, restoreText) {
     const prevTimer = copyTimers.get(btn);
@@ -643,6 +679,24 @@ if (page) {
     copyTimers.set(btn, t);
   }
   page.addEventListener('click', async (event) => {
+    const zoomTrigger = event.target.closest('[data-mermaid-zoom]');
+    if (zoomTrigger && !event.target.closest('[data-mermaid-copy]')) {
+      const figure = zoomTrigger.closest('.mermaid-diagram');
+      const svg = figure?.querySelector('svg');
+      if (figure && svg && mermaidLightbox) {
+        activeMermaidSource = figure.dataset.mermaidSource || '';
+        const title =
+          figure.closest('.card')?.querySelector('h3')?.textContent ||
+          figure.closest('[data-card-spotlight]')?.querySelector('[data-spotlight-title]')?.textContent ||
+          '图表大图';
+        mermaidLightbox.querySelector('[data-mermaid-lightbox-title]').textContent = title;
+        mermaidLightbox
+          .querySelector('[data-mermaid-lightbox-stage]')
+          .replaceChildren(svg.cloneNode(true));
+        if (!mermaidLightbox.open) mermaidLightbox.showModal();
+      }
+      return;
+    }
     const btn = event.target.closest('button');
     if (!btn) return;
     if (btn.classList.contains('fold-code')) {
@@ -655,6 +709,16 @@ if (page) {
       return;
     }
     try {
+      if (btn.dataset.mermaidCopy !== undefined || btn.dataset.mermaidLightboxCopy !== undefined) {
+        const source =
+          btn.dataset.mermaidLightboxCopy !== undefined
+            ? activeMermaidSource
+            : btn.closest('.mermaid-diagram')?.dataset.mermaidSource || '';
+        await navigator.clipboard.writeText(source);
+        markCopied(btn, false);
+        notice('已复制 Mermaid 源码');
+        return;
+      }
       if (btn.dataset.pin) {
         toggle('pins', id + '#' + btn.dataset.pin);
         refresh();

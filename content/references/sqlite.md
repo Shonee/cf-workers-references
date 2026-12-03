@@ -10,7 +10,7 @@ tags: ["SQL","数据库"]
 aliases: ["SQL","数据库","聚合"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://www.sqlite.org/lang.html","label":"技术手册"},{"id":"shell","url":"https://sqlite.org/cli.html","label":"sqlite3 命令行手册"},{"id":"install","url":"https://sqlite.org/download.html","label":"SQLite 工具下载"},{"id":"plan","url":"https://sqlite.org/eqp.html","label":"查询计划说明"}]
 ---
@@ -120,3 +120,17 @@ EXPLAIN QUERY PLAN SELECT * FROM sales WHERE city = '上海';
 .databases
 .tables
 ```
+
+### sqlite3 常用点命令速查
+<!--ref:card {"id":"dot-commands","kind":"command","priority":88,"width":"wide","source_ids":["shell"]} -->
+
+| 点命令 | 作用 | 示例 |
+| --- | --- | --- |
+| `.tables` | 列出当前库中的所有表和视图 | `.tables` |
+| `.schema [table]` | 查看建表与索引 SQL 语句 | `.schema sales` |
+| `.headers on` | 查询结果首行显示列名 | `.headers on` |
+| `.mode box` | 切换表格/JSON/CSV 输出格式 | `.mode json` 或 `.mode csv` |
+| `.import <file> <table>` | 将 CSV 等文件导入数据表 | `.mode csv` 后执行 `.import a.csv t` |
+| `.dump` | 导出全库建表与插入 SQL | `sqlite3 app.db .dump > bak.sql` |
+| `.output <file>` | 将后续输出重定向到文件 | `.output out.txt`（恢复用 `stdout`） |
+| `.quit` | 退出 `sqlite3` 交互终端 | `.quit`（快捷键 `Ctrl+D`） |

@@ -10,7 +10,7 @@ tags: ["容器","container"]
 aliases: ["容器","container","docker-compose"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://docs.docker.com/reference/cli/docker/compose/","label":"技术手册"},{"id":"install","url":"https://docs.docker.com/compose/install/","label":"Compose 安装方式"},{"id":"quick","url":"https://docs.docker.com/compose/gettingstarted/","label":"Compose 入门"},{"id":"ports","url":"https://docs.docker.com/reference/compose-file/services/#ports","label":"服务端口映射"}]
 ---
@@ -121,3 +121,17 @@ docker compose port web 80
 ```
 
 输出应为 `127.0.0.1:8081`，再用这个新端口访问。
+
+### Docker Compose 常用命令速查
+<!--ref:card {"id":"commands","kind":"command","priority":88,"width":"wide","source_ids":["manual"]} -->
+
+| 命令 | 作用 | 说明 |
+| --- | --- | --- |
+| `docker compose up -d` | 后台创建并启动服务 | 加 `--build` 强制重新构建镜像 |
+| `docker compose down` | 停止并移除容器与网络 | 加 `-v` 同时清理匿名/命名卷 |
+| `docker compose ps` | 查看服务容器状态 | 加 `-a` 包含已退出容器 |
+| `docker compose logs -f` | 持续跟踪服务日志 | 末尾加服务名只看单服务（如 `web`） |
+| `docker compose exec <svc> sh` | 进入运行中容器终端 | 可替换为 `bash` 或执行单条命令 |
+| `docker compose restart` | 重启已创建的容器 | 仅修改挂载配置时使用，改 YAML 需用 `up -d` |
+| `docker compose pull` | 拉取最新远端镜像 | 随后执行 `up -d` 平滑重建 |
+| `docker compose config` | 校验并展开合并后配置 | 排查 `.env` 变量插值问题 |

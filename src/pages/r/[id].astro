@@ -235,5 +235,31 @@ const heading = data.display_title || data.title;
         </div>
       </footer>
     </dialog>
+    <dialog
+      class="mermaid-lightbox"
+      data-mermaid-lightbox
+      aria-labelledby="mermaid-lightbox-title"
+      data-pagefind-ignore
+    >
+      <header class="mermaid-lightbox-head">
+        <span id="mermaid-lightbox-title" data-mermaid-lightbox-title>图表大图</span>
+        <div class="mermaid-lightbox-tools">
+          <button
+            type="button"
+            class="mermaid-tool-btn"
+            data-mermaid-lightbox-copy
+            title="复制 Mermaid 源码"
+            aria-label="复制 Mermaid 源码"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </button>
+          <button type="button" class="spotlight-close" data-mermaid-lightbox-close aria-label="关闭大图">×</button>
+        </div>
+      </header>
+      <div class="mermaid-lightbox-stage" data-mermaid-lightbox-stage></div>
+    </dialog>
   </article>
 </Shell>

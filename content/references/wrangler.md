@@ -125,3 +125,16 @@ curl -i http://localhost:8787/no-such-reference-page
 ```
 
 练习项目的第一条应返回 200 和 Reference demo，第二条应返回 404 和 Page missing。
+
+### Wrangler 常用命令速查
+<!--ref:card {"id":"commands","kind":"command","priority":88,"width":"wide","source_ids":["manual"]} -->
+
+| 命令 | 作用 | 说明 |
+| --- | --- | --- |
+| `npx wrangler dev --local` | 启动本地 Workers 开发预览 | 验证路由、静态资源与 404 页面 |
+| `npx wrangler deploy --dry-run` | 预演打包与触发器检查 | 只校验产物与体积，不发布到线上 |
+| `npx wrangler deploy` | 上传并发布到 Cloudflare Workers | 配合 CI/CD Token 自动化执行 |
+| `npx wrangler whoami` | 查看当前登录账号与 Account ID | 排查账户作用域与权限问题 |
+| `npx wrangler deployments list` | 查看历史发布与 Version ID | 核对当前线上运行版本与作者 |
+| `npx wrangler tail` | 实时拉取线上 Worker 运行日志 | 排查线上接口异常与控制台输出 |
+| `npx wrangler secret put <KEY>` | 安全写入线上加密环境变量 | 切勿将密钥明文写入 `wrangler.jsonc` |

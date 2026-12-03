@@ -211,6 +211,29 @@ button[aria-pressed='true'] {
   opacity: 0.55;
   cursor: wait;
 }
+.repo-link {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tint) 70%, var(--paper));
+  color: var(--muted);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.repo-link:hover,
+.repo-link:focus-visible {
+  border-color: var(--rule);
+  color: var(--ink);
+  background: var(--paper);
+}
+.mast .repo-link svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: none;
+}
 kbd,
 small,
 .codehead {
@@ -585,17 +608,73 @@ pre {
   overflow-x: auto;
 }
 .mermaid-diagram {
+  position: relative;
   margin: 10px 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
   border-radius: 8px;
   background: var(--code-surface);
-  overflow-x: auto;
+}
+.mermaid-actions {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+.mermaid-actions button,
+.mermaid-tool-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--muted);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.mermaid-actions button:hover,
+.mermaid-actions button:focus-visible,
+.mermaid-tool-btn:hover,
+.mermaid-tool-btn:focus-visible {
+  background: var(--tint);
+  color: var(--accent);
+}
+.mermaid-actions button[data-copied='true'],
+.mermaid-tool-btn[data-copied='true'] {
+  color: var(--accent);
+}
+.mermaid-actions svg,
+.mermaid-tool-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .mermaid-actions {
+    opacity: 0.72;
+    transition: opacity 0.14s ease;
+  }
+  .mermaid-diagram:is(:hover, :focus-within) .mermaid-actions {
+    opacity: 1;
+  }
 }
 .mermaid-canvas {
   display: flex;
   justify-content: center;
   min-width: 0;
+  overflow-x: auto;
+  cursor: zoom-in;
 }
 .mermaid-canvas svg {
   display: block;
@@ -606,6 +685,46 @@ pre {
 }
 .card-spotlight .mermaid-canvas svg {
   max-height: 55dvh;
+}
+.mermaid-lightbox {
+  width: min(1040px, calc(100% - 28px));
+  max-height: 88dvh;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+.mermaid-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+.mermaid-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
+  font: 600 14px/1.35 var(--sans);
+}
+.mermaid-lightbox-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mermaid-lightbox-stage {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--mermaid-bg);
+}
+.mermaid-lightbox-stage svg {
+  width: min(920px, 100%);
+  height: auto;
+  max-height: 72dvh;
 }
 .example.result {
   background: var(--output);
@@ -727,34 +846,87 @@ summary {
 .footer {
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 14px;
   margin-top: 48px;
-  padding: 18px 0 28px;
+  padding: 20px 0 30px;
   border-top: 1px solid var(--line);
   font-size: 13px;
   color: var(--muted);
 }
-.footer-meta {
+.footer-links-block {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  align-items: center;
+  gap: 8px 12px;
+}
+.footer-label {
+  font: 600 12.5px/1.3 var(--sans);
+  color: var(--ink);
+  white-space: nowrap;
 }
 .friend-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 7px;
+}
+.friend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tint) 65%, var(--paper));
+  color: var(--muted);
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+.friend-pill:hover,
+.friend-pill:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--paper);
+  color: var(--accent);
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--line) 85%, transparent);
   font-size: 12.5px;
 }
-.friend-links a {
-  text-decoration: none;
+.footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.footer-brand strong {
+  font-weight: 620;
+  color: var(--ink);
+}
+.footer-sep {
+  opacity: 0.45;
+}
+.footer-uptime {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 12px/1.3 var(--mono);
   color: var(--muted);
 }
-.friend-links a:hover {
-  color: var(--accent);
-  text-decoration: underline;
+.footer-uptime::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 dialog {
   padding: 0;
@@ -900,6 +1072,12 @@ dialog::backdrop {
     height: 44px;
     justify-content: center;
     border: 0;
+  }
+  .repo-link {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
   }
   .search-btn span,
   .search-btn kbd {
@@ -1437,6 +1615,7 @@ dialog::backdrop {
   .card-kind,
   .view-switch,
   .heading-actions,
+  .mermaid-actions,
   .fold-code,
   .document-options,
   .credits,

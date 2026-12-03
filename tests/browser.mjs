@@ -68,14 +68,26 @@ try {
   await page.goto(origin);
   assert.equal(await page.locator('.mast .index-btn').count(), 0);
   assert.equal(await page.locator('.mast .panel-trigger').count(), 0);
+  assert.match(await page.locator('.mast .repo-link').getAttribute('href'), /github\.com/);
   assert.equal(await page.locator('.catalog-head').count(), 0);
   assert.equal(await page.locator('#category').count(), 0);
   assert.equal(await page.locator('#tag').count(), 0);
   assert.equal(await page.locator('#saved').count(), 0);
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
-  assert.ok((await page.locator('.friend-links a[href*="jaywcjlove.github.io/reference"]').count()) === 1);
-  assert.ok((await page.locator('.friend-links a[href*="cheatsheets.zip"]').count()) === 1);
+  assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
+  assert.doesNotMatch(await page.locator('.footer').textContent(), /构建/);
+  assert.match(await page.locator('.footer-uptime').textContent(), /已稳定运行 \d+ 天 \d+ 小时/);
+  assert.ok((await page.locator('.friend-links .friend-pill[href*="jaywcjlove.github.io/reference"]').count()) === 1);
+  assert.ok((await page.locator('.friend-links .friend-pill[href*="cheatsheets.zip"]').count()) === 1);
+  for (const [docId, expectedName] of [
+    ['awk', 'AWK'],
+    ['curl', 'Curl'],
+    ['grep', 'Grep'],
+    ['jq', 'JQ'],
+  ]) {
+    assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
+  }
   const columns = () => page.locator('.topics-grid').first().evaluate(
     (grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length,
   );
@@ -299,7 +311,7 @@ try {
   await page.locator('.margin .panel-close').click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/r/awk/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/', '/r/java-bean/', '/r/codex/', '/r/linux-cli/', '/r/istoreos/']) {
+    for (const path of ['/', '/r/awk/', '/r/curl/', '/r/compose/', '/r/grep/', '/r/jq/', '/r/wrangler/', '/r/javascript/', '/r/sqlite/', '/r/java-bean/', '/r/codex/', '/r/linux-cli/', '/r/istoreos/']) {
       await page.goto(origin + path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(overflow, false, 'overflow ' + width + ' ' + path);
@@ -338,7 +350,7 @@ try {
   );
   for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/istoreos/']) {
     await page.goto(origin + diagramPath);
-    const box = await page.locator('.mermaid-diagram svg').first().evaluate((svg) => {
+    const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
       const s = svg.getBoundingClientRect();
       const c = svg.closest('.card').getBoundingClientRect();
       return { w: s.width, h: s.height, cardW: c.width };
@@ -347,6 +359,16 @@ try {
       box.w > 40 && box.w <= box.cardW && box.h > 20 && box.h <= 260,
       diagramPath + ' mermaid box: ' + JSON.stringify(box),
     );
+    if (diagramPath === '/r/git/') {
+      const fig = page.locator('.mermaid-diagram').first();
+      await fig.locator('[data-mermaid-copy]').click();
+      assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^flowchart LR/);
+      await fig.locator('button[data-mermaid-zoom]').click();
+      await page.locator('[data-mermaid-lightbox][open]').waitFor();
+      assert.ok((await page.locator('[data-mermaid-lightbox-stage] svg').count()) === 1);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('[data-mermaid-lightbox][open]').count(), 0);
+    }
   }
   // Exercise the boundary with the production page and scripts without publishing test content.
   const lines = Array.from({length: 11}, (_, i) => 'line ' + (i + 1));

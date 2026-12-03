@@ -10,7 +10,7 @@ tags: ["版本控制","分支"]
 aliases: ["版本控制","分支"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"},{"id":"push-manual","url":"https://git-scm.com/docs/git-push","label":"git push 手册"},{"id":"install","url":"https://git-scm.com/book/en/v2/Getting-Started-Installing-Git","label":"Git 安装指南"},{"id":"history","url":"https://git-scm.com/docs/git-log","label":"git log 手册"}]
 ---
@@ -131,3 +131,19 @@ git log --follow --oneline -- note.txt
 ```sh
 git rev-parse --show-toplevel
 ```
+
+### 日常高频命令速览
+<!--ref:card {"id":"commands","kind":"command","priority":88,"width":"wide","source_ids":["manual"]} -->
+
+| 命令 | 作用 | 示例 |
+| --- | --- | --- |
+| `git clone <url>` | 克隆远程仓库到本地 | `git clone --depth 1 <url>` |
+| `git status -sb` | 紧凑查看工作区与分支状态 | `git status --short --branch` |
+| `git add <path>` | 将修改加入暂存区 | `git add -p`（交互分段暂存） |
+| `git commit -m "..."` | 提交暂存区到本地历史 | `git commit --amend`（修正上次提交） |
+| `git pull --rebase` | 拉取远端并线性变基 | `git pull --rebase origin main` |
+| `git push` | 推送本地提交到远端 | `git push -u origin <branch>` |
+| `git switch -c <br>` | 创建并切换到新分支 | `git switch main`（切回主干） |
+| `git merge <br>` | 合并指定分支到当前分支 | `git merge --no-ff feat/a` |
+| `git stash` | 暂存当前未提交改动 | `git stash pop`（恢复并删除暂存） |
+| `git log -n 10 --oneline` | 紧凑查看最近提交历史 | `git log --graph --oneline -15` |

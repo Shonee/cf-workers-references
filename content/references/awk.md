@@ -1,21 +1,21 @@
 ---
 schema_version: 1
 id: "awk"
-title: "awk"
+title: "AWK"
 summary: "把每行拆成字段，筛选慢请求，按服务统计次数与耗时。"
 category: "data"
 version: "POSIX awk / GNU awk"
 lang: "zh-CN"
 tags: ["Shell","日志","聚合"]
-aliases: ["gawk","字段","耗时统计"]
+aliases: ["awk","gawk","字段","耗时统计"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://www.gnu.org/software/gawk/manual/gawk.html","label":"GNU awk 手册"},{"id":"reference","url":"https://github.com/Shonee/reference/blob/main/docs/awk.md","label":"Reference 选题参考"}]
 ---
 
-# awk
+# AWK
 
 ## 准备输入
 
@@ -68,3 +68,15 @@ printf '%s\n' 'cart,24' | awk -F ',' '{print NF, $2}'
 ```
 
 输出 `2 24`。适用于字段内没有逗号的简单文本；含引号、嵌入逗号或跨行字段的 CSV 应交给 CSV 解析器。
+
+### 内置变量与常用参数速查
+<!--ref:card {"id":"options","kind":"parameters","priority":88,"width":"wide","source_ids":["manual"]} -->
+
+| 参数 / 变量 | 含义 | 示例 |
+| --- | --- | --- |
+| `-F` | 指定输入字段分隔符 | `awk -F':' '{print $1}' /etc/passwd` |
+| `-v var=val` | 向脚本传入外部变量 | `awk -v n=10 '$2 > n'` |
+| `$0` / `$1..$n` | 整行文本 / 第 1..n 个字段 | `awk '{print $1, $NF}'` |
+| `NR` / `NF` | 当前行号 / 当前行字段数 | `awk 'NR>1 {print NR, NF}'` |
+| `OFS` | 输出字段分隔符（默认空格） | `awk -v OFS=',' '{print $1, $2}'` |
+| `BEGIN` / `END` | 读入前初始化 / 读完后汇总 | `awk 'END {print NR}' app.log` |

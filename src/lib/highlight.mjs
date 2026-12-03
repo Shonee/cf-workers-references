@@ -111,9 +111,10 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
       continue;
     }
     if (lang === 'mermaid') {
+      const source = rawCode.trim();
       let svg;
       try {
-        svg = renderMermaidSVG(rawCode.trim(), {
+        svg = renderMermaidSVG(source, {
           bg: 'var(--mermaid-bg)',
           fg: 'var(--mermaid-fg)',
           accent: 'var(--mermaid-accent)',
@@ -133,7 +134,20 @@ export async function enhanceCardHtml(html, cardTitle = '', state = { seq: 0 }) 
         );
       }
       svg = svg.replace(/@import\s+url\([^)]+\);\s*/g, '');
-      out += `<figure class="mermaid-diagram" data-mermaid="1"><div class="mermaid-canvas">${svg}</div></figure>`;
+      const actions =
+        `<div class="mermaid-actions" data-pagefind-ignore>` +
+        `<button type="button" data-mermaid-zoom title="查看大图" aria-label="查看大图">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8v6M8 11h6"/></svg>` +
+        `</button>` +
+        `<button type="button" data-mermaid-copy title="复制 Mermaid 源码" aria-label="复制 Mermaid 源码">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>` +
+        `</button>` +
+        `</div>`;
+      out +=
+        `<figure class="mermaid-diagram" data-mermaid="1" data-mermaid-source="${escapeHtml(source)}">` +
+        actions +
+        `<div class="mermaid-canvas" role="button" tabindex="0" data-mermaid-zoom aria-label="点击查看大图">${svg}</div>` +
+        `</figure>`;
       continue;
     }
 

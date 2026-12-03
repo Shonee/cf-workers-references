@@ -58,3 +58,8 @@ export const friendLinks = [
   { label: 'Devhints', url: 'https://devhints.io/' },
   { label: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
 ];
+export const siteInfo = {
+  tagline: '面向开发者的中文技术速查与离线手册',
+  stack: 'Astro · Pagefind · Cloudflare Workers',
+  launchDate: '2026-12-01T03:09:30+08:00',
+};
