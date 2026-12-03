@@ -2,7 +2,7 @@
 
 以 Git 仓库保存 Markdown、以 GitHub Issue 收集材料的中文技术速查手册。Astro 在构建期将 H2 分组和 H3 卡片渲染成静态 HTML，Pagefind 建立中文全文索引。读者可直接定位卡片、复制代码、切换阅读视图、打印或保存选定主题供离线使用。
 
-已收录 Git、Docker Compose、curl、jq、grep、awk、Linux / macOS CLI、SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java Bean 规范、OpenAI Codex CLI、Google Antigravity、DeepSeek Harness (dsh)、Workers 静态资源与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)。
+已收录 Git、Docker Compose、curl、jq、grep、awk、Linux / macOS CLI、SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java Bean 规范、OpenAI Codex CLI、Google Antigravity、DeepSeek Harness (dsh)、iStoreOS、Workers 静态资源与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)。
 
 ## 本地运行
 
@@ -84,6 +84,40 @@ npx wrangler dev --local
 ```
 
 手动发布命令为 `npm run deploy`。如果选择 Cloudflare Git 构建集成，将 `DEPLOY_WORKERS` 保持关闭，避免重复部署。
+
+### 启用 GitHub Actions 自动部署（Cloudflare API Token 与 GitHub 配置）
+
+工作流 [`.github/workflows/site.yml`](.github/workflows/site.yml) 已内置“先通过全量测试与浏览器验收、再自动执行 `npx wrangler deploy`”的流水线，默认因安全开关未开启而跳过 `deploy`。按以下步骤配置一次即可实现 `git push` 到默认分支后自动上线：
+
+1. **获取 Cloudflare Account ID**
+   - 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左侧进入 **Workers & Pages**，在右侧栏（或浏览器地址栏账户段）复制 32 位 **Account ID**；
+   - 或在已登录本地 CLI 时运行 `npx wrangler whoami` 查看。
+2. **创建 Cloudflare API Token**
+   - 在 Cloudflare Dashboard 点击右上角头像 → **My Profile（我的个人资料）** → **API Tokens（API 令牌）** → **Create Token（创建令牌）**；
+   - 在 **API token templates（模板）** 中找到 **Edit Cloudflare Workers**，点击 **Use template（使用模板）**；
+   - **Account Resources**：选择 `Include` → 当前账户；
+   - **Zone Resources**：如站点挂载在自定义域名路由下，选择 `All zones` 或对应域名区域；若仅使用 `*.workers.dev` 子域且无自定义域名路由，可按模板默认留空或限定仅读/无区域；
+   - 按需设置过期时间（TTL）后点击 **Continue to summary** → **Create Token**，**立即复制并保存令牌**（关闭页面后无法再次查看）。
+3. **在 GitHub 仓库中配置 Variables 与 Secrets**
+   - 打开仓库 **Settings → Secrets and variables → Actions**：
+     - 在 **Variables** 标签页确认或新增：
+       - `CLOUDFLARE_ACCOUNT_ID`：第 1 步获取的 32 位 Account ID；
+       - `DEPLOY_WORKERS`：`true`（**必须放在仓库级 Variables**，不能放 Secrets 或 Environment Variables，否则 `site.yml` 的 job `if:` 条件无法读取）。
+     - 在 **Secrets** 标签页新增：
+       - `CLOUDFLARE_DEPLOY_TOKEN`：第 2 步生成的 Cloudflare API Token（工作流执行时会自动映射为 Wrangler 所需的 `CLOUDFLARE_API_TOKEN`）。
+   - 若本机已登录 GitHub CLI，也可以用命令配置（Token 通过交互输入，不留在 Shell 历史中）：
+     ```sh
+     gh variable set CLOUDFLARE_ACCOUNT_ID --body "<你的32位Account_ID>"
+     gh variable set DEPLOY_WORKERS --body "true"
+     gh secret set CLOUDFLARE_DEPLOY_TOKEN
+     ```
+4. **触发验证与常见排查**
+   - 推送一次提交到 `master`，或在 GitHub 仓库 **Actions → Validate and publish → Run workflow** 手动触发；
+   - 查看运行日志：`verify` 通过后，`deploy` 不再跳过并显示 Deployed URL 即完成生效。
+   - **常见排查**：
+     - `deploy` 仍显示 `0s` 被跳过：检查 `DEPLOY_WORKERS` 是否误放在 Secrets 或 Environment 变量中，需确保在**仓库级 Actions Variables** 且值为小写 `true`；
+     - 报权限或 `Authentication error (10000)` / `9109`：确认使用的是 **API Token**（非 Global API Key）、未过期，且权限涵盖当前 `CLOUDFLARE_ACCOUNT_ID`；
+     - 出现两次重复部署：如已启用本工作流，请关闭 Cloudflare 控制台原生 Workers Git 自动构建集成。
 
 **Pages** 可直接使用相同构建命令及输出目录。已有 Pages 项目可运行 `npm run deploy:pages`；其他项目名使用 `npx wrangler pages deploy dist --project-name <name>`。自定义域名在对应 Workers 或 Pages 项目中绑定。普通根域名部署保留 `SITE_BASE=/`。子路径镜像可设置如 `SITE_BASE=/handbook`，并让静态宿主将整个 `dist/` 挂载于该前缀。
 

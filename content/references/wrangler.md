@@ -10,9 +10,9 @@ tags: ["Cloudflare","部署"]
 aliases: ["Cloudflare","部署","Workers"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-03"
 last_verified_at: "2026-12-01"
-sources: [{"id":"manual","url":"https://developers.cloudflare.com/workers/static-assets/","label":"技术手册"},{"id":"install","url":"https://developers.cloudflare.com/workers/wrangler/install-and-update/","label":"Wrangler 安装与版本"},{"id":"routing","url":"https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/","label":"静态资源 HTML 路由"}]
+sources: [{"id":"manual","url":"https://developers.cloudflare.com/workers/static-assets/","label":"技术手册"},{"id":"install","url":"https://developers.cloudflare.com/workers/wrangler/install-and-update/","label":"Wrangler 安装与版本"},{"id":"routing","url":"https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/","label":"静态资源 HTML 路由"},{"id":"api-token","url":"https://developers.cloudflare.com/fundamentals/api/get-started/create-token/","label":"Cloudflare API 令牌文档"}]
 ---
 
 # Workers 静态资源
@@ -96,6 +96,21 @@ curl -i http://localhost:8787/missing-page
 ```sh
 npx wrangler deploy --dry-run
 ```
+
+### GitHub Actions 自动部署与 API 令牌
+<!--ref:card {"id":"ci-deploy","kind":"steps","priority":75,"width":"wide","source_ids":["manual","api-token"]} -->
+
+CI/CD 场景不要使用 Global API Key，应创建最小权限的 API Token 配合 GitHub Actions 使用：
+
+1. 在 Cloudflare Dashboard **Workers & Pages** 右侧栏复制 32 位 `Account ID`（或运行 `npx wrangler whoami`）。
+2. 进入 **My Profile → API Tokens → Create Token**，选择 **Edit Cloudflare Workers** 模板，限定当前账户后生成并立即复制令牌。
+3. 在 GitHub 仓库 **Settings → Secrets and variables → Actions** 中保存 **Secrets** 与 **Variables**，并在工作流中注入环境变量运行 `npx wrangler deploy`：
+
+```sh
+CLOUDFLARE_ACCOUNT_ID="<Account_ID>" CLOUDFLARE_API_TOKEN="<API_Token>" npx wrangler deploy
+```
+
+- 本仓库（`site.yml`）使用仓库级 Variable `DEPLOY_WORKERS=true`、Variable `CLOUDFLARE_ACCOUNT_ID` 与 Secret `CLOUDFLARE_DEPLOY_TOKEN`。
 
 ## 路由诊断
 

@@ -21,6 +21,7 @@ export const topicArt = {
   git: { icon: 'git', color: '#873d34', name: 'Git', note: '工作区、差异与提交历史' },
   grep: { glyph: '-E', color: '#315e50', name: 'grep', note: '日志匹配、上下文与退出码' },
   'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
+  istoreos: { glyph: 'iS', color: '#1f6374', name: 'iStoreOS', badge: 'OpenWrt', note: 'quickstart、旁路由、opkg 与磁盘扩容' },
   'java-bean': { icon: 'java', color: '#7a4526', name: 'Java Bean 规范', badge: 'DDD', note: 'POJO/DO/DTO/VO 与转换器分层' },
   javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
   jq: { glyph: '{}', color: '#494277', name: 'jq', badge: 'JSON', note: '提取字段与过滤数组' },
