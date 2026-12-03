@@ -76,10 +76,14 @@ try {
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
-  assert.doesNotMatch(await page.locator('.footer').textContent(), /构建/);
-  assert.match(await page.locator('.footer-uptime').textContent(), /已稳定运行 \d+ 天 \d+ 小时/);
+  assert.equal(await page.locator('.footer-uptime').count(), 0);
+  assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
   assert.ok((await page.locator('.friend-links .friend-pill[href*="jaywcjlove.github.io/reference"]').count()) === 1);
   assert.ok((await page.locator('.friend-links .friend-pill[href*="cheatsheets.zip"]').count()) === 1);
+  assert.doesNotMatch(
+    await page.locator('.friend-links .friend-pill').first().textContent(),
+    /↗/,
+  );
   for (const [docId, expectedName] of [
     ['awk', 'AWK'],
     ['curl', 'Curl'],
@@ -365,7 +369,14 @@ try {
       assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^flowchart LR/);
       await fig.locator('button[data-mermaid-zoom]').click();
       await page.locator('[data-mermaid-lightbox][open]').waitFor();
-      assert.ok((await page.locator('[data-mermaid-lightbox-stage] svg').count()) === 1);
+      const lightboxInfo = await page.locator('[data-mermaid-lightbox-stage] svg').evaluate((svg) => ({
+        viewBox: svg.getAttribute('viewBox') || '',
+        width: svg.getBoundingClientRect().width,
+        text: svg.textContent || '',
+      }));
+      assert.notEqual(lightboxInfo.viewBox, '0 0 24 24');
+      assert.match(lightboxInfo.text, /工作区/);
+      assert.ok(lightboxInfo.width > box.w, JSON.stringify({ lightboxInfo, box }));
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('[data-mermaid-lightbox][open]').count(), 0);
     }

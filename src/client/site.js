@@ -3,17 +3,6 @@ import { read, write, toggle, notice } from './storage.js';
 
 const $ = (selector) => document.querySelector(selector);
 const root = document.documentElement;
-function updateUptime() {
-  const el = document.querySelector('[data-site-launch]');
-  if (!el) return;
-  const launchMs = Date.parse(el.dataset.siteLaunch || '');
-  if (!Number.isFinite(launchMs)) return;
-  const diff = Math.max(0, Date.now() - launchMs);
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  el.textContent = `已稳定运行 ${days} 天 ${hours} 小时`;
-}
-updateUptime();
 function preference(key, value, storageKey = key) {
   root.dataset[key] = value;
   try {
@@ -682,7 +671,7 @@ if (page) {
     const zoomTrigger = event.target.closest('[data-mermaid-zoom]');
     if (zoomTrigger && !event.target.closest('[data-mermaid-copy]')) {
       const figure = zoomTrigger.closest('.mermaid-diagram');
-      const svg = figure?.querySelector('svg');
+      const svg = figure?.querySelector('.mermaid-canvas svg');
       if (figure && svg && mermaidLightbox) {
         activeMermaidSource = figure.dataset.mermaidSource || '';
         const title =
