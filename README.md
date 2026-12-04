@@ -2,7 +2,7 @@
 
 以 Git 仓库保存 Markdown、以 GitHub Issue 收集材料的中文技术速查手册。Astro 在构建期将 H2 分组和 H3 卡片渲染成静态 HTML，Pagefind 建立中文全文索引。读者可直接定位卡片、复制代码、切换阅读视图、打印或保存选定主题供离线使用。
 
-已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Antigravity、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)、FDE（前线部署工程师））与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 35 篇速查文档。
+已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Google Antigravity、Antigravity CLI (agy)、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)、FDE（前线部署工程师））与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 36 篇速查文档。
 
 ## 本地运行
 

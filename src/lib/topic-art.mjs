@@ -13,7 +13,8 @@ export const categoryArt = {
 };
 
 export const topicArt = {
-  antigravity: { icon: 'google', color: '#26517c', name: 'Antigravity', badge: 'AGY', note: 'CLI、App 2.0 与定制系统' },
+  'agy-cli': { icon: 'google', color: '#1f5a7a', name: 'Antigravity CLI', badge: 'agy', note: '安装脚本、认证、-p 无头模式与子命令' },
+  antigravity: { icon: 'google', color: '#26517c', name: 'Antigravity', badge: 'App / IDE', note: '桌面端、模型与 Orchestrator、定制系统' },
   arthas: { glyph: 'A', color: '#254f68', name: 'Arthas', badge: 'JVM', note: '调用耗时、线程与 Dubbo 服务发现' },
   awk: { glyph: '$1', color: '#71512c', name: 'AWK', note: '按字段过滤、分组与汇总' },
   'claude-code': { glyph: 'CC', color: '#8a4c32', name: 'Claude Code', badge: 'Anthropic', note: '终端编程代理、-p 无头与 MCP' },
