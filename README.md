@@ -56,7 +56,7 @@ npm run import:reference -- /path/to/original.md imported-git https://example.or
 | --- | --- | --- |
 | Actions variable | `CLOUDFLARE_ACCOUNT_ID` | Workers AI 和生产发布使用的账户 |
 | Actions secret | `WORKERS_AI_TOKEN` | 当前账户的 Workers AI 专用 token，使用 Workers AI Read 和 Edit 权限 |
-| Actions variable | `WORKERS_AI_MODEL` | 可选，覆盖默认的 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，需支持 JSON Mode |
+| Actions variable | `WORKERS_AI_MODEL` | 可选，覆盖默认的 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，需支持结构化 JSON 输出 |
 | Actions variable | `REFERENCE_APP_ID` | 安装在本仓库的 GitHub App |
 | Actions secret | `REFERENCE_APP_PRIVATE_KEY` | 生成短期 installation token |
 | Actions variable | `DEPLOY_WORKERS` | 启用合并后自动部署时设为 `true` |

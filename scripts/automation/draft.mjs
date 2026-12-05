@@ -161,8 +161,12 @@ export function reconcile(current, baseline, next, date) {
 const unwrapJson = (value) => {
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();
-  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed);
-  return JSON.parse(fenced ? fenced[1] : trimmed);
+  const fenced = /```(?:json)?\s*\n([\s\S]*?)\n```/i.exec(trimmed);
+  if (fenced) return JSON.parse(fenced[1]);
+  const start = trimmed.indexOf('{'),
+    end = trimmed.lastIndexOf('}');
+  if (start !== -1 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
+  return JSON.parse(trimmed);
 };
 export async function generate(request, context, check) {
   let feedback = '';

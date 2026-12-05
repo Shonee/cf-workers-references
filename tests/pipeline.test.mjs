@@ -189,7 +189,8 @@ test('Workers AI request uses the schema and surfaces HTTP failures', async () =
   const result = await workersAI({}, cfg, async (url, init) => {
     assert.match(url, /ai\/run\/@cf\/test$/);
     const request = JSON.parse(init.body);
-    assert.equal(request.response_format.type, 'json_object');
+    assert.equal(request.stream, false);
+    assert.equal(request.response_format, undefined);
     assert.equal(request.temperature, 0.2);
     assert.match(request.messages[0].content, /"groups"/);
     assert.match(request.messages[2].content, /missing summary/);
