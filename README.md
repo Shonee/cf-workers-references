@@ -2,7 +2,7 @@
 
 以 Git 仓库保存 Markdown、以 GitHub Issue 收集材料的中文技术速查手册。Astro 在构建期将 H2 分组和 H3 卡片渲染成静态 HTML，Pagefind 建立中文全文索引。读者可直接定位卡片、复制代码、切换阅读视图、打印或保存选定主题供离线使用。
 
-已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Google Antigravity、Antigravity CLI (agy)、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)、FDE（前线部署工程师））与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 36 篇速查文档。
+已收录产品与平台 CLI（Obsidian CLI、Lark CLI、Notion CLI、GitHub CLI、Google Cloud CLI、Vercel CLI、Wrangler CLI、Docker CLI、Docker Compose、kubectl CLI）、常用终端命令（Git、Curl、Grep、AWK、JQ、tmux CLI、Linux 常用命令）、AI 编程与 Agent（Google Antigravity、Antigravity CLI (agy)、Claude Code、OpenAI Codex CLI、Gemini CLI、GitHub Copilot CLI、DeepSeek Harness (dsh)、FDE（前线部署工程师））与开发生态专题（SQLite、Pandas、Python JSON 工具、JavaScript 数组、正则表达式、GitHub Markdown、VS Code 快捷键、Arthas、Java 命名规范、Java 日志与 SLF4J、iStoreOS 与 [iLovBee B87 机械键盘](content/references/ilovbee-b87.md)），共 37 篇速查文档。
 
 ## 本地运行
 
@@ -62,14 +62,67 @@ npm run import:reference -- /path/to/original.md imported-git https://example.or
 | Actions variable | `DEPLOY_WORKERS` | 启用合并后自动部署时设为 `true` |
 | Actions secret | `CLOUDFLARE_DEPLOY_TOKEN` | 目标账户的独立部署 token，可从 Edit Cloudflare Workers 模板创建 |
 
-GitHub App 需要 Contents 和 Pull requests 的读写权限及 Issues 读取权限。将默认分支设置为必须审核与通过 `Validate and publish / verify` 后合并。投稿者可用 Issue 表单提供版本、命令、来源，以及已有目标文档 ID。
+### 一次性配置流程（Workers AI Token + GitHub App + 仓库凭据）
 
-1. 有仓库写权限的维护者添加 `ref:generate`，或单独评论 `/ref generate`、`/ref update`。手动运行 **Issue to reference** 可指定 Issue 编号和模式。
-2. 程序获取 Issue 与全部分页评论，核对总数。原始快照仅写入 runner 临时目录。模型输入去除机器人消息、触发命令及重复引文。`organize` 整理已有资料，`research` 额外读取 Issue 中列出的受支持官方域名文本。附件、无法读取的链接、截断和材料缺口写入审核报告。研究模式的域名和读取上限在 `scripts/automation/source.mjs`。
-3. Workers AI 输出结构化 JSON。程序校验来源 ID、卡片、内容块和 Markdown，最多尝试三次。极短且缺乏证据的请求直接生成待补清单。超出单次上下文预算的任务会明确失败，可拆成多个主题处理。
-4. 写入前重新检查来源与分支。一次 Git 提交写入文档、`.reference/state/` 映射、`.reference/baselines/` 基线，以及 `.reference/reviews/` 审核报告。同一轮复用同一个分支和草稿 PR，合并后的新一轮使用新分支。关闭的 PR 可由维护者选择重新打开。
-5. 更新只自动替换与机器基线一致的卡片。人工编辑与删除会保留，冲突建议写入审核报告；人工元数据、卡片顺序和来源条目保留。默认分支正文与审核分支同时变化时，先人工合并并核对，再重新运行。来源讨论的新变化会显示在 **source-status** 运行摘要中。
-6. 审核者阅读缺失项和冲突、核对来源与代码，填写核验日期，将通过审核的文档设为 `reviewed`，再合并。只包含缺失清单的 PR 可等待补充资料后重跑。模型失败或构建失败时，现有静态部署继续服务。
+1. **准备 Cloudflare Workers AI Token（建议单独创建，不建议直接复用部署 Token）**
+   - **能否复用之前创建的 `CLOUDFLARE_DEPLOY_TOKEN`？**：技术上，如果之前按 **Edit Cloudflare Workers** 模板创建的令牌额外勾选了 **Account → Workers AI → Read / Edit** 权限，同一个令牌值可以同时通过 Wrangler 部署和 Workers AI `/ai/run` 调用；但默认模板**不包含** Workers AI 权限。按最小权限与安全隔离原则，强烈建议单独创建一张仅含 `Workers AI` 权限的专用 `WORKERS_AI_TOKEN`（只关联当前 `CLOUDFLARE_ACCOUNT_ID`，不附带 Workers 脚本部署或账户修改权限），便于按任务独立吊销和轮换。
+   - **创建步骤**：登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 右上角头像 → **My Profile → API Tokens → Create Token → Create Custom Token**：
+     - Permissions：`Account` / `Workers AI` / `Read` 和 `Account` / `Workers AI` / `Edit`；
+     - Account Resources：`Include` → 当前账户；
+     - 生成后立即复制保存。
+
+2. **创建并安装仓库专用 GitHub App（用于触发 PR 验证）**
+   - 为什么要单独用 GitHub App：`Issue to reference` 需要在生成草稿 PR 后自动触发 `Validate and publish / verify` 检查，GitHub 默认 `GITHUB_TOKEN` 创建的 PR 不会触发后续 Actions 流水线。
+   - **创建步骤**：GitHub 右上角头像 → **Settings → Developer settings → GitHub Apps → New GitHub App**：
+     - **GitHub App name**：例如 `cf-workers-references-bot`（全局唯一即可），**Homepage URL** 填仓库地址；
+     - **Webhook**：取消勾选 **Active**（无需接收 Webhook）；
+     - **Repository permissions**：
+       - `Contents`：**Read and write**（提交生成分支）
+       - `Pull requests`：**Read and write**（创建/维护草稿 PR）
+       - `Issues`：**Read-only**（读取 Issue 正文与评论）
+     - **Where can this GitHub App be installed?**：选择 `Only on this account`。
+   - **获取 App ID 与私钥并安装**：创建完成后记录页面顶部的 **App ID**，滚动到底部点击 **Generate a private key** 下载 `.pem` 私钥文件（**切勿提交到仓库**）；随后在左侧 **Install App** 将该 App 安装到当前仓库（`Only select repositories → cf-workers-references`）。
+
+3. **写入 GitHub 仓库 Variables / Secrets 并确认标签**
+   - 打开仓库 **Settings → Secrets and variables → Actions** 分别写入 `REFERENCE_APP_ID`（Variables）、`WORKERS_AI_TOKEN` 与 `REFERENCE_APP_PRIVATE_KEY`（Secrets），以及之前部署阶段已配好的 `CLOUDFLARE_ACCOUNT_ID`；或用 `gh` CLI 一次性配置（确保标签 `ref:generate` 存在）：
+     ```sh
+     gh variable set REFERENCE_APP_ID --body "<你的GitHub_App_ID>"
+     gh secret set WORKERS_AI_TOKEN
+     gh secret set REFERENCE_APP_PRIVATE_KEY < path/to/your-app.private-key.pem
+     # 若仓库尚未建标签，补建一次即可：
+     gh label create "ref:generate" --color "276749" --description "维护者触发速查文档生成" || true
+     ```
+   - 推荐同步在仓库 **Settings → Rules / Branches** 将默认分支设为合并前必须经过人工审核与 `Validate and publish / verify` 检查。
+
+### 日常使用与审核发布流程
+
+1. **提交或补充 Issue 材料**
+   - 通过仓库 Issue 表单（[.github/ISSUE_TEMPLATE/topic.yml](.github/ISSUE_TEMPLATE/topic.yml) 投稿或 [correction.yml](.github/ISSUE_TEMPLATE/correction.yml) 纠错）填写目标文档 ID（更新已有主题时必填，新主题可留空，留空默认生成 `issue-<编号>.md`）、适用版本、命令示例与官方 `https://` 来源。
+   - **材料要求**：尽量提供可直接验证的命令、预期输出和来源链接；证据不足（少于一定有效正文且无代码块和外部来源）时，工作流不会硬编内容，而是先生成待补清单。
+
+2. **维护者触发生成（3 种方式任选其一，触发者须具备写权限）**
+   - **方式 A（加标签）**：给 Issue 添加 `ref:generate` 标签（首次自动触发；若后续补充了评论，可先移除再重新添加，或改用方式 B）；
+   - **方式 B（精准评论指令）**：在 Issue 评论区发送**独立一行、前后不带任何额外文字**的 `/ref generate` 或 `/ref update`（`.github/workflows/reference.yml` 精确校验整条评论内容）；
+   - **方式 C（手动运行工作流）**：打开仓库 **Actions → Issue to reference → Run workflow**，填入 Issue 编号并选择模式：
+     - `organize`（默认）：仅整理 Issue 正文、分页评论及其中已有信息；
+     - `research`：在 `organize` 基础上，额外抓取 Issue 中属于受信任官方文档域名白名单（见 [scripts/automation/source.mjs](scripts/automation/source.mjs)）的页面纯文本补充上下文。
+
+3. **工作流内部执行与冲突保护**
+   - `prepare` 阶段：核对触发者仓库写权限 → 抓取 Issue 与全部分页评论（过滤 Bot 与 `/ref` 命令，检测并发修改）→ 调用 Workers AI 生成结构化 JSON 并用 `src/lib/reference.mjs` 校验（最多重试 3 次）。
+   - `publish` 阶段：通过 GitHub App 短期令牌以单次 Git 提交写入 `content/references/<id>.md`（`status: draft`）、`.reference/state/issue-<N>.json`、`.reference/baselines/issue-<N>.md` 与 `.reference/reviews/issue-<N>.json` 审核报告，并创建或复用同一轮草稿 PR `reference/issue-<N>-<round>`。
+   - `reconcile` 保护机制：同一轮重新触发更新时，仅替换仍与机器基线一致的卡片；人工已修改或删除的卡片会被原样保留，冲突候选写入 `.reference/reviews/issue-<N>.json`。日常有非指令新评论时，`source-status` 任务会自动在运行摘要中提示来源相对基线是否发生变化。
+
+4. **人工审核、同步与合并上线**
+   - 审核者打开生成的草稿 PR，阅读 `.reference/reviews/issue-<N>.json` 中的 `gaps`（缺失项）和 `conflicts`（冲突建议），逐项核对命令、版本、`https://` 来源与分类（`cli`、`commands`、`workflow`、`data`、`web`、`platform`、`ai`、`backend`、`hardware`）。
+   - 如为新主题且需公开发布，补充 [src/lib/topic-art.mjs](src/lib/topic-art.mjs)、`README.md` 收录清单及 [tests/browser.mjs](tests/browser.mjs) 视口校验路径；核验无误后将文档 Frontmatter 改为 `status: reviewed`（如已实测可填写 `last_verified_at`）。
+   - 将 PR 标为 Ready for review 并合并到 `master`：自动触发 `Validate and publish`，验证通过后同步部署上线。
+
+5. **常见触发异常排查**
+   - **评论了 `/ref generate` 但 Actions 未运行**：检查评论中是否夹带多余空格、说明文字或换行；也可改用 **Run workflow** 手动触发；
+   - **`prepare` 报 `触发者需要仓库写权限`**：当前触发人没有 `admin` / `maintain` / `write` 权限；
+   - **`prepare` 报 `需要 CLOUDFLARE_ACCOUNT_ID 和 WORKERS_AI_TOKEN`**：检查 `WORKERS_AI_TOKEN` 是否误放成 Variables 或缺少 Workers AI Edit 权限；
+   - **`app` / `publish` 阶段失败**：检查 `REFERENCE_APP_ID`（Variables）、`REFERENCE_APP_PRIVATE_KEY`（Secrets）是否已配齐且 App 已安装到当前仓库；
+   - **提示 `审核 PR 已关闭`**：先在 GitHub 重新打开对应历史 PR，或在确认弃用该轮分支后按提示处理。
 
 ## 部署及镜像配置
 
@@ -133,6 +186,25 @@ macOS 已安装 Google Chrome 时测试会直接使用它，也可用 `CHROME_PA
 - `npm test` 验证解析与导入、授权、分页、资料缺口、模型错误重试、来源变化、分支竞争、人工冲突、幂等以及提交后建 PR 失败的恢复。CLI 集成测试通过本地 HTTP 接口替身执行真正的 prepare 和 publish 入口。
 - 发布隔离测试在临时项目中生成 Markdown、模拟审核、构建子路径站点，检查草稿、私有文档和机器基线的隔离。
 - `npm run test:browser` 使用真实构建和 Wrangler 检查未知路径的 404、原文下载、中文 Pagefind 小节命中、字面参数搜索、剪贴板、主题与密度持久化、固定卡片、打印、断网重载和 320–1440px 四档布局。
+
+## 开源信息与致谢
+
+- **开源仓库**：[Shonee/cf-workers-references](https://github.com/Shonee/cf-workers-references)
+- **线上站点**：[cf-workers-references.1048394082.workers.dev](https://cf-workers-references.1048394082.workers.dev)
+- **投稿与纠错入口**：[提交速查投稿或内容纠错 Issue](https://github.com/Shonee/cf-workers-references/issues/new/choose)
+- **开源协议**：本项目代码与原创整理文档默认以 [MIT License](LICENSE) 开源（允许自由使用、修改与分发，需保留版权与许可声明）；通过 `npm run import:reference` 引入第三方速查资料时，须遵守上游仓库协议并保留来源与版权全文。
+
+### 依赖的开源技术栈与图标许可
+
+| 组件 | 用途 | 许可 / 说明 |
+| --- | --- | --- |
+| [Astro](https://astro.build/) | 静态站点构建 | MIT License |
+| [Pagefind](https://pagefind.app/) | 静态中文分词全文索引 | MIT License |
+| [Shiki](https://shiki.style/) | 构建期代码语法高亮（无客户端 JS 运行时） | MIT License |
+| [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid) | 构建期将 `mermaid` 围栏渲染为自包含 SVG | 随上游开源协议 |
+| [Devicon](https://devicon.dev/) / [@iconify-json/devicon-plain](https://iconify.design/) | 首页与专题卡片图标 | MIT License（完整许可声明见 [public/licenses/devicon.txt](public/licenses/devicon.txt)） |
+| [unified](https://unifiedjs.com/) / remark / rehype / [Zod](https://zod.dev/) | Markdown 解析与 Frontmatter/卡片协议校验 | MIT License |
+| [Playwright](https://playwright.dev/) / [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | 四视口 E2E 验收与 Cloudflare Workers Static Assets 发布 | Apache-2.0 / MIT 或 Apache-2.0 |
 
 ## 参考依据
 

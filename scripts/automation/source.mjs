@@ -28,6 +28,19 @@ const trusted = new Set([
   'www.python.org',
   'developer.chrome.com',
   'learn.microsoft.com',
+  'antigravity.google',
+  'kubernetes.io',
+  'vercel.com',
+  'cloud.google.com',
+  'cli.github.com',
+  'help.obsidian.md',
+  'developers.notion.com',
+  'open.feishu.cn',
+  'arthas.aliyun.com',
+  'alibaba.github.io',
+  'code.claude.com',
+  'geminicli.com',
+  'openai.com',
 ]);
 export async function snapshot(api, number) {
   const issue = await api('/issues/' + number);

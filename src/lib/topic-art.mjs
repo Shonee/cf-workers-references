@@ -33,6 +33,7 @@ export const topicArt = {
   'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
   istoreos: { glyph: 'iS', color: '#1f6374', name: 'iStoreOS', badge: 'OpenWrt', note: 'quickstart、旁路由、opkg 与磁盘扩容' },
   'java-bean': { icon: 'java', color: '#7a4526', name: 'Java 命名规范', badge: 'P3C / DDD', note: '标识符、方法动词、POJO/DO/DTO/VO 与分层边界' },
+  'java-logging': { icon: 'java', color: '#6b4228', name: 'Java 日志与 SLF4J', badge: 'Log', note: 'SLF4J 门面、Logback/Log4j2、二方包静音与排错' },
   javascript: { icon: 'javascript', color: '#725b23', name: 'JavaScript', badge: '数组', note: 'map、filter 与 find' },
   jq: { glyph: '{}', color: '#494277', name: 'JQ', badge: 'JSON', note: '提取字段与过滤数组' },
   'kubectl-cli': { icon: 'kubernetes', color: '#29578c', name: 'kubectl', badge: 'K8s', note: '集群上下文、Pod 排查、日志与发布' },
