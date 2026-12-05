@@ -158,15 +158,32 @@ export function reconcile(current, baseline, next, date) {
   parseReference(raw);
   return { raw, conflicts };
 }
+const unwrapJson = (value) => {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed);
+  return JSON.parse(fenced ? fenced[1] : trimmed);
+};
 export async function generate(request, context, check) {
+  let feedback = '';
   for (let attempt = 1; attempt <= 3; attempt++) {
+    let raw;
     try {
-      const result = await request(context);
-      const draft = draftSchema.parse(typeof result === 'string' ? JSON.parse(result) : result);
+      raw = await request(context, feedback);
+      const draft = draftSchema.parse(unwrapJson(raw));
       if (!draft.groups.length && !draft.gaps.length) throw Error('空草稿必须说明缺失项');
       return { draft, doc: draft.groups.length ? check(draft) : null, attempt };
     } catch (error) {
-      if (attempt === 3) throw Error('模型或结构校验连续失败三次：' + error.message);
+      feedback = error.message.slice(0, 1200);
+      if (attempt === 3) {
+        let parsedKeys = '';
+        try {
+          const obj = raw && typeof raw === 'string' ? unwrapJson(raw) : raw;
+          if (obj && typeof obj === 'object' && !Array.isArray(obj))
+            parsedKeys = ' (keys: ' + Object.keys(obj).join(',') + ')';
+        } catch {}
+        throw Error('模型或结构校验连续失败三次' + parsedKeys + '：' + error.message);
+      }
     }
   }
 }

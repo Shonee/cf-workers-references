@@ -42,8 +42,8 @@ const io = {
     if (data && data.encoding !== 'base64') throw Error('不支持的文件类型或大小 ' + path);
     return data ? Buffer.from(data.content, 'base64').toString() : null;
   },
-  model: (context) =>
-    workersAI(context, { account: env.CLOUDFLARE_ACCOUNT_ID, token: env.WORKERS_AI_TOKEN, model }),
+  model: (context, feedback) =>
+    workersAI(context, { account: env.CLOUDFLARE_ACCOUNT_ID, token: env.WORKERS_AI_TOKEN, model, feedback }),
   async commit(plan) {
     const parent = plan.head || plan.baseHead;
     const commit = await api('/git/commits/' + parent);

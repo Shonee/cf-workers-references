@@ -166,12 +166,16 @@ test('invalid output retries are bounded, unregistered sources fail, sparse requ
   };
   await assert.rejects(prepare(f.io, options), /三次/);
   assert.equal(calls, 3);
-  f.io.model = async () => {
-    if (++calls === 4) return '{';
+  const seenFeedback = [];
+  f.io.model = async (_ctx, feedback) => {
+    seenFeedback.push(feedback);
+    if (++calls === 4) return '```json\n{\n```';
     return f.draft;
   };
   const recovered = await prepare(f.io, options);
   assert.equal(JSON.parse(recovered.files['.reference/state/issue-42.json']).attempts, 2);
+  assert.equal(seenFeedback[0], '');
+  assert.ok(seenFeedback[1].length > 0);
   f.draft.groups[0].cards[0].source_ids = ['unregistered'];
   await assert.rejects(prepare(f.io, options));
   f.issue.body = '想要一篇速查';
@@ -181,12 +185,14 @@ test('invalid output retries are bounded, unregistered sources fail, sparse requ
   assert.match(p.files['.reference/reviews/issue-42.json'], /缺少/);
 });
 test('Workers AI request uses the schema and surfaces HTTP failures', async () => {
-  const cfg = { account: 'account', token: 'dummy', model: '@cf/test' };
+  const cfg = { account: 'account', token: 'dummy', model: '@cf/test', feedback: 'missing summary' };
   const result = await workersAI({}, cfg, async (url, init) => {
     assert.match(url, /ai\/run\/@cf\/test$/);
     const request = JSON.parse(init.body);
     assert.equal(request.response_format.type, 'json_object');
+    assert.equal(request.temperature, 0.2);
     assert.match(request.messages[0].content, /"groups"/);
+    assert.match(request.messages[2].content, /missing summary/);
     return Response.json({ success: true, result: { response: { ok: true } } });
   });
   assert.ok(result.ok);
