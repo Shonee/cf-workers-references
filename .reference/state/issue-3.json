@@ -1,0 +1,19 @@
+{
+  "number": 3,
+  "id": "verify-issue-pipeline",
+  "round": 1,
+  "digest": "923fc890924b250254ce71bf5a22941e9bd15bfd8940265da9bed78923deb553",
+  "sourceHash": "09466357afbf42faf9fa0fb5fd1242303a1d30a962a9fa13d035f2c321b33896",
+  "baseDocument": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "promptVersion": "1.7",
+  "schema": 1,
+  "cards": [
+    "ping",
+    "set-get-ttl"
+  ],
+  "issue": "https://github.com/Shonee/cf-workers-references/issues/3",
+  "comments": 0,
+  "mode": "organize",
+  "attempts": 1
+}
