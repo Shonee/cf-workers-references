@@ -88,7 +88,7 @@ printf '%s\n' 'client --retry 2' | grep -F -e '--retry'
 | `-n` | 输出匹配行及其行号 | `grep -n 'ERROR' app.log` |
 | `-r` / `-R` | 递归搜索目录下全部文件 | `grep -rn 'fetchData' ./src` |
 | `-v` | 反向筛选（排除匹配行） | `grep -v '^#' nginx.conf` |
-| `-E` | 启用扩展正则表达式 | `grep -E 'WARN|ERROR' app.log` |
+| `-E` | 启用扩展正则表达式 | `grep -E 'WARN\|ERROR' app.log` |
 | `-F` | 按纯字面量匹配（更快、不转义） | `grep -F 'v1.2.3' release.log` |
 | `-c` / `-l` | 只统计行数 / 只列出命中文件名 | `grep -rl 'TODO' ./src` |
 | `-A` / `-B` / `-C` | 输出后 N 行 / 前 N 行 / 上下文 N 行 | `grep -C 3 'panic' server.log` |

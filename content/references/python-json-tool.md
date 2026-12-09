@@ -11,7 +11,7 @@ tags:
   - JSON
   - 格式化
   - 校验
-aliases: []
+aliases: ["python", "json.tool", "python3 -m json.tool", "JSON 格式化", "JSON 校验"]
 version: Python 3
 status: reviewed
 visibility: public

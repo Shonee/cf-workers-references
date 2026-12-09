@@ -76,7 +76,7 @@ try {
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
-  assert.equal(await page.locator('[data-category="commands"] .topic').count(), 7);
+  assert.equal(await page.locator('[data-category="commands"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 3);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
@@ -98,6 +98,7 @@ try {
     ['java-logging', 'Java 日志与 SLF4J'],
     ['fde', 'FDE'],
     ['agy-cli', 'Antigravity CLI'],
+    ['homebrew', 'Homebrew'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -112,6 +113,20 @@ try {
     assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).colorScheme), scheme);
   }
   assert.equal(await columns(), 4);
+  const homeClips = await page.evaluate(() => {
+    const clipped = [];
+    for (const topic of document.querySelectorAll('.topic')) {
+      const id = topic.dataset.doc;
+      for (const cls of ['.topic-name', '.topic-note']) {
+        const el = topic.querySelector(cls);
+        if (el && el.scrollWidth > el.clientWidth + 1) {
+          clipped.push({ id, cls, text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth });
+        }
+      }
+    }
+    return clipped;
+  });
+  assert.deepEqual(homeClips, [], 'homepage cards should not clip at 1440px');
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await columns(), 2);
   await page.locator('.topic[data-doc="compose"]').click();
@@ -347,6 +362,7 @@ try {
       '/r/fde/',
       '/r/antigravity/',
       '/r/agy-cli/',
+      '/r/homebrew/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -385,7 +401,52 @@ try {
       Math.abs(istorePacking.row4[0].bottom - istorePacking.row4[1].bottom) <= 2,
     'chapter 4 normal + wide should sit side-by-side equal height: ' + JSON.stringify(istorePacking.row4),
   );
-  for (const diagramPath of ['/r/git/', '/r/java-bean/', '/r/java-logging/', '/r/istoreos/', '/r/docker-cli/', '/r/fde/', '/r/antigravity/']) {
+  await page.goto(origin + '/r/grep/');
+  assert.match(
+    await page.locator('#options').locator('..').locator('..').textContent(),
+    /grep -E 'WARN\|ERROR' app\.log/,
+  );
+  await page.goto(origin + '/r/homebrew/');
+  await page.waitForSelector('.chapters[data-balanced]');
+  const homebrewCh1 = await page.evaluate(() => {
+    const cards = [...document.querySelector('.group .grid').querySelectorAll('.card')].map((c) =>
+      c.getBoundingClientRect(),
+    );
+    return cards;
+  });
+  assert.equal(homebrewCh1.length, 2);
+  assert.ok(
+    Math.abs(homebrewCh1[0].width - homebrewCh1[1].width) <= 4 &&
+      Math.abs(homebrewCh1[0].top - homebrewCh1[1].top) <= 2 &&
+      Math.abs(homebrewCh1[0].bottom - homebrewCh1[1].bottom) <= 2,
+    'homebrew chapter 1 wide+wide should balance evenly: ' + JSON.stringify(homebrewCh1),
+  );
+  await page.goto(origin + '/r/git/');
+  await page.waitForSelector('.chapters[data-balanced]');
+  const gitCh3 = await page.evaluate(() => {
+    const grid = document.getElementById('commands').closest('.grid');
+    const gr = grid.getBoundingClientRect();
+    const cards = [...grid.querySelectorAll('.card')].map((c) => {
+      const r = c.getBoundingClientRect();
+      return { id: c.querySelector('h3')?.id, left: r.left, right: r.right, width: r.width };
+    });
+    return { gridRight: gr.right, gridWidth: gr.width, cards };
+  });
+  assert.ok(
+    gitCh3.gridRight - Math.max(...gitCh3.cards.map((c) => c.right)) <= 4 &&
+      Math.abs(gitCh3.cards.find((c) => c.id === 'commands').width - gitCh3.gridWidth) <= 4,
+    'git chapter 3 [N, N, W] should fill full width without orphan gap: ' + JSON.stringify(gitCh3),
+  );
+  for (const diagramPath of [
+    '/r/git/',
+    '/r/java-bean/',
+    '/r/java-logging/',
+    '/r/istoreos/',
+    '/r/docker-cli/',
+    '/r/fde/',
+    '/r/antigravity/',
+    '/r/kubectl-cli/',
+  ]) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
       const s = svg.getBoundingClientRect();
@@ -393,7 +454,7 @@ try {
       return { w: s.width, h: s.height, cardW: c.width };
     });
     assert.ok(
-      box.w > 40 && box.w <= box.cardW && box.h > 20 && box.h <= 260,
+      box.w > 40 && box.w <= box.cardW && box.h >= 30 && box.h <= 260,
       diagramPath + ' mermaid box: ' + JSON.stringify(box),
     );
     if (diagramPath === '/r/git/') {

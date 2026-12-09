@@ -10,7 +10,7 @@ tags: ["Kubernetes", "K8s", "CLI", "容器", "运维"]
 aliases: ["kubectl", "k8s", "kubeconfig", "kubectl logs", "kubectl exec", "kubectl port-forward"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: null
 sources:
   - { id: "ref", url: "https://kubernetes.io/docs/reference/kubectl/", label: "kubectl 官方参考" }
@@ -21,14 +21,25 @@ sources:
 
 ## 上下文管理与故障排查路径
 
+### macOS（Homebrew）安装与版本验证
+<!--ref:card {"id":"install","kind":"steps","priority":98,"width":"normal","source_ids":["ref"]} -->
+
+```bash
+# macOS 通过 Homebrew 安装官方 kubectl CLI
+brew install kubernetes-cli
+
+# 验证客户端版本（--client 不依赖已连接集群）
+kubectl version --client
+```
+
 ### 从集群切换到定位 Pod 异常
 <!--ref:card {"id":"debug-flow","kind":"note","priority":95,"width":"normal","source_ids":["ref"]} -->
 
 ```mermaid
 flowchart LR
-  Ctx["kubectl config current-context"] --> Pod["kubectl get pods"]
-  Pod --> Desc["kubectl describe pod"]
-  Desc --> Logs["kubectl logs --previous"]
+  Ctx["current-context"] --> Pod["get pods"]
+  Pod --> Desc["describe pod"]
+  Desc --> Logs["logs --previous"]
 ```
 
 - 生产环境操作前务必先确认当前 context 与 namespace，避免把配置应用到错误集群。

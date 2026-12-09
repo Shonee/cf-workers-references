@@ -10,7 +10,7 @@ tags: ["HTTP","请求"]
 aliases: ["curl","HTTP","请求","网络"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://curl.se/docs/manpage.html","label":"技术手册"},{"id":"install","url":"https://curl.se/download.html","label":"curl 平台下载"},{"id":"windows","url":"https://learn.microsoft.com/en-us/windows/curl/","label":"Windows 中的 curl"}]
 ---
@@ -28,7 +28,7 @@ sources: [{"id":"manual","url":"https://curl.se/docs/manpage.html","label":"技�
 curl --version
 ```
 
-- macOS 通常已有 `/usr/bin/curl`，可直接运行。
+- macOS 系统通常自带 `/usr/bin/curl`；如需通过 Homebrew 安装更新版本：`brew install curl`（属 `keg-only` 包，需将 `export PATH="$(brew --prefix curl)/bin:$PATH"` 写入 `~/.zshrc` 后用 `which curl && curl --version` 验证）。
 - Debian / Ubuntu 缺少命令时，运行 `sudo apt update`，再运行 `sudo apt install curl`。
 - Windows PowerShell：`curl.exe --version` 可避开同名别名。缺少程序时选用 [Windows 下载包](https://curl.se/download.html)。
 

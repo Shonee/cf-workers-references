@@ -10,7 +10,7 @@ tags: ["AI", "Antigravity", "CLI", "Agent", "MCP"]
 aliases: ["agy", "agy cli", "antigravity cli", "agy -p", "agy models", "agy mcp", "settings.json"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-04"
+updated_at: "2026-12-09"
 last_verified_at: null
 sources:
   - { id: "product", url: "https://antigravity.google/product/antigravity-cli", label: "Antigravity CLI 产品页" }
@@ -25,13 +25,16 @@ sources:
 
 ## 安装、升级与认证
 
-### 各系统一键安装与升级
+### macOS / Linux / Windows 安装与升级
 <!--ref:card {"id":"install","kind":"steps","priority":98,"width":"wide","source_ids":["getting-started","cli-ref"]} -->
 
-1. 根据操作系统执行官方安装脚本：
+1. **macOS（Homebrew 推荐）** 或各平台官方安装脚本：
 
 ```bash
-# macOS / Linux / Googlebook（默认安装到 ~/.local/bin/agy）
+# macOS 通过 Homebrew Cask 安装（官方同步提供）
+brew install --cask antigravity-cli
+
+# macOS / Linux / Googlebook（官方脚本，默认安装到 ~/.local/bin/agy）
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
@@ -40,14 +43,17 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash
 irm https://antigravity.google/cli/install.ps1 | iex
 ```
 
-2. 验证安装并初始化外观、渲染模式（Alt-Screen 或 Inline）及目录信任：
+2. **验证安装与升级**，并按交互提示完成外观、渲染模式（Alt-Screen 或 Inline）及目录信任：
 
 ```bash
+which agy
 agy --version
+
+# 升级（Homebrew 安装用 brew upgrade --cask antigravity-cli；脚本安装用 agy update）
 agy update
 ```
 
-- 自动化脚本不想改写 shell profile 时，可向安装脚本追加 `--skip-aliases` 或 `--skip-path`。
+- 自动化脚本不想改写 shell profile 时，可向 `install.sh` 追加 `--skip-aliases` 或 `--skip-path`。
 
 ### 四种登录认证与凭证切换
 <!--ref:card {"id":"auth","kind":"comparison","priority":95,"width":"wide","source_ids":["auth"]} -->

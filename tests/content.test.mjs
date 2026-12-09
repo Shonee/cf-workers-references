@@ -29,6 +29,13 @@ test('Markdown validates structure, source IDs, raw HTML, code fences and public
     false,
   );
 });
+test('Markdown validates table column balance and rejects unescaped pipes in cells', () => {
+  const brokenTable =
+    raw + "\n\n| 参数 | 示例 |\n| --- | --- |\n| `-E` | `grep -E 'a|b'` |\n";
+  assert.throws(() => parseReference(brokenTable), /表格列数不一致/);
+  const escapedTable = brokenTable.replace("grep -E 'a|b'", "grep -E 'a\\|b'");
+  assert.ok(parseReference(escapedTable));
+});
 test('legacy adapters preserve unsupported blocks for manual review and use stable IDs', () => {
   for (const legacy of [
     'Git\n===\n\n简介\n\n命令\n---\n\n### 状态\n<!--rehype:wrap-class=col-span-2-->\n\n`git status`',

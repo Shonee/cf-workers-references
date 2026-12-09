@@ -63,7 +63,7 @@ watch -n 2 'ls -lh dist/'
 find ./src -type f -name '*.js' -print0 | xargs -0 wc -l
 ```
 
-### 按频次分组统计与排序（sort + uniq）
+### 频次统计与排序（sort + uniq）
 <!--ref:card {"id":"sort-uniq","kind":"example","priority":92,"width":"normal","source_ids":["gnu-coreutils"]} -->
 
 `uniq` 只合并相邻重复行，统计频次前必须先 `sort`。
@@ -114,7 +114,7 @@ df -h
 du -sh ./* 2>/dev/null | sort -hr | head -n 10
 ```
 
-### 打包压缩与增量同步（tar / rsync）
+### 打包与增量同步（tar / rsync）
 <!--ref:card {"id":"tar-rsync","kind":"command","priority":86,"width":"normal","source_ids":["gnu-coreutils"]} -->
 
 `rsync` 同步目录时注意源路径末尾是否有斜杠（有 `/` 表示同步目录内部内容）。

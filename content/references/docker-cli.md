@@ -10,7 +10,7 @@ tags: ["Docker", "容器", "镜像", "DevOps", "CLI"]
 aliases: ["docker", "docker run", "docker build", "docker ps", "docker exec", "docker logs"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: null
 sources:
   - { id: "cli", url: "https://docs.docker.com/reference/cli/docker/", label: "Docker CLI 官方参考" }
@@ -20,6 +20,23 @@ sources:
 # Docker CLI
 
 ## 核心工作流与安装确认
+
+### macOS（Homebrew）安装与状态验证
+<!--ref:card {"id":"install","kind":"steps","priority":98,"width":"normal","source_ids":["cli"]} -->
+
+macOS 可直接通过 Homebrew 安装 Docker Desktop，或用轻量方案 `docker` CLI + `colima`：
+
+```bash
+# 方案 1：安装完整 Docker Desktop（含 GUI 与引擎）
+brew install --cask docker-desktop
+
+# 方案 2：轻量命令行组合（无需 Docker Desktop）
+brew install docker colima
+colima start
+
+# 验证客户端与守护进程均已就绪
+docker --version && docker info
+```
 
 ### 镜像、容器与运行态流转
 <!--ref:card {"id":"lifecycle","kind":"note","priority":95,"width":"normal","source_ids":["cli"]} -->

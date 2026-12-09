@@ -10,7 +10,7 @@ tags: ["快捷键","编辑器"]
 aliases: ["快捷键","编辑器","keyboard"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-01"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://code.visualstudio.com/docs/configure/keybindings","label":"技术手册"},{"id":"macos","url":"https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf","label":"macOS 默认键位"},{"id":"windows","url":"https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf","label":"Windows 默认键位"},{"id":"install","url":"https://code.visualstudio.com/docs/setup/setup-overview","label":"VS Code 安装与首次启动"}]
 ---
@@ -27,7 +27,7 @@ sources: [{"id":"manual","url":"https://code.visualstudio.com/docs/configure/key
 ### 安装桌面版并打开练习目录
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-1. 从 [官方安装页](https://code.visualstudio.com/docs/setup/setup-overview) 选择系统。Windows 运行用户安装程序，macOS 将应用移到 Applications，Linux 选择对应发行版的软件包。
+1. macOS 可直接执行 `brew install --cask visual-studio-code`（安装后运行 `code --version` 验证），或从 [官方安装页](https://code.visualstudio.com/docs/setup/setup-overview) 选择对应系统：Windows 运行安装程序，macOS 将应用拖入 Applications，Linux 选择对应发行版软件包。
 2. 启动 VS Code，选择 File → Open Folder，打开一个空的练习目录。
 3. 在资源管理器中新建并保存 `note.txt`。左侧能看到文件名，下一组的快速打开操作即可在此练习。
 

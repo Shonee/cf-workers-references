@@ -142,6 +142,21 @@ export function parseReference(raw) {
         throw Error('不支持此内容块 ' + child.type);
       if (child.type === 'link' && !/^https:\/\//i.test(child.url))
         throw Error('链接必须使用 HTTPS');
+      if (child.type === 'table') {
+        const expectedCols = child.children[0]?.children.length || 0;
+        const rows = body
+          .slice(child.position.start.offset, child.position.end.offset)
+          .split('\n')
+          .map((row) => row.trim())
+          .filter(Boolean);
+        const countPipes = (row) => row.replace(/\\\|/g, ' ').split('|').length;
+        const expectedPipes = rows[0] ? countPipes(rows[0]) : 0;
+        if (
+          child.children.some((row) => row.children.length !== expectedCols) ||
+          rows.some((row) => countPipes(row) !== expectedPipes)
+        )
+          throw Error('表格列数不一致（含未转义的 |）');
+      }
       if (child.type === 'code') {
         const literal = body.slice(child.position.start.offset, child.position.end.offset);
         const fence = /^\s*(`{3,}|~{3,})/.exec(literal)?.[1];

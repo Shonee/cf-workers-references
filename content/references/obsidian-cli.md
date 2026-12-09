@@ -10,7 +10,7 @@ tags: ["Obsidian", "CLI", "Markdown", "笔记"]
 aliases: ["obsidian", "obsidian cli", "obsidian daily", "obsidian search", "obsidian help"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: null
 sources:
   - { id: "download", url: "https://obsidian.md/download", label: "Obsidian 官方下载" }
@@ -21,10 +21,10 @@ sources:
 
 ## 安装与注册 PATH
 
-### 在 Obsidian 客户端启用 CLI
+### 安装客户端并在 Obsidian 启用 CLI
 <!--ref:card {"id":"enable","kind":"steps","priority":95,"width":"normal","source_ids":["download","cli-docs"]} -->
 
-1. 下载并安装最新版 Obsidian 客户端（[Obsidian 下载页](https://obsidian.md/download)）。
+1. 下载并安装最新版 Obsidian 客户端（macOS 可用 `brew install --cask obsidian`，或前往 [Obsidian 下载页](https://obsidian.md/download)）。
 2. 打开 **设置 → 关于 → 高级**，开启 **命令行界面**（Command Line Interface）。
 3. 按界面提示完成系统 PATH 注册，随后重启终端使环境变量生效。
 
@@ -41,7 +41,8 @@ sources:
 <!--ref:card {"id":"verify-cli","kind":"command","priority":80,"width":"normal","source_ids":["cli-docs"]} -->
 
 ```bash
-# 查看可用子命令与参数说明
+# 检查可执行路径与可用子命令
+which obsidian
 obsidian help
 
 # 直接启动交互式 TUI（支持命令自动补全）

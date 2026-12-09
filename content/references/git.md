@@ -10,7 +10,7 @@ tags: ["版本控制","分支"]
 aliases: ["版本控制","分支"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://git-scm.com/docs","label":"技术手册"},{"id":"push-manual","url":"https://git-scm.com/docs/git-push","label":"git push 手册"},{"id":"install","url":"https://git-scm.com/book/en/v2/Getting-Started-Installing-Git","label":"Git 安装指南"},{"id":"history","url":"https://git-scm.com/docs/git-log","label":"git log 手册"}]
 ---
@@ -35,11 +35,11 @@ flowchart LR
 
 | 平台 | 安装 |
 | --- | --- |
-| macOS | 运行 `git --version`，按提示安装命令行工具 |
+| macOS | 运行 `git --version` 触发命令行工具，或使用 Homebrew 安装最新版 `brew install git` |
 | Debian / Ubuntu | `sudo apt install git` |
 | Windows | 安装 [Git for Windows](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)，打开 Git Bash |
 
-验证：`git --version`，本页适用 2.23+。
+验证：`git --version && which git`（Homebrew 版本通常位于 `/opt/homebrew/bin/git`），本页适用 2.23+。
 
 ### 在练习仓库创建第一次提交
 <!--ref:card {"id":"first-commit","kind":"steps","priority":85,"width":"normal","source_ids":["manual"]} -->

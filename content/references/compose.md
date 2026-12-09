@@ -10,7 +10,7 @@ tags: ["容器","container"]
 aliases: ["容器","container","docker-compose"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://docs.docker.com/reference/cli/docker/compose/","label":"技术手册"},{"id":"install","url":"https://docs.docker.com/compose/install/","label":"Compose 安装方式"},{"id":"quick","url":"https://docs.docker.com/compose/gettingstarted/","label":"Compose 入门"},{"id":"ports","url":"https://docs.docker.com/reference/compose-file/services/#ports","label":"服务端口映射"}]
 ---
@@ -27,7 +27,8 @@ sources: [{"id":"manual","url":"https://docs.docker.com/reference/cli/docker/com
 ### 安装 Compose 并检查引擎
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
 
-- macOS / Windows：安装并启动 Docker Desktop。
+- macOS（Homebrew）：执行 `brew install --cask docker-desktop` 安装并启动桌面端，或单独安装 CLI 插件 `brew install docker-compose`。
+- Windows：安装并启动 Docker Desktop。
 - Linux：已有 Engine 且已配置 Docker apt 源时，执行 `sudo apt install docker-compose-plugin`。其他发行版见[安装指南](https://docs.docker.com/compose/install/)。
 
 ```sh

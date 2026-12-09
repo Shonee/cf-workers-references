@@ -86,6 +86,9 @@ function hasWideTable(card) {
     (table) => (table.rows[0]?.cells.length || 0) >= 3,
   );
 }
+function hasWideMedia(card) {
+  return hasWideTable(card) || Boolean(card.querySelector('.mermaid-diagram'));
+}
 function applySpans(cards, spans) {
   cards.forEach((card, idx) => {
     card.style.gridColumn = 'span ' + spans[idx];
@@ -120,6 +123,8 @@ function balanceChapters(sheet) {
     }
     const isFull = (c) => c.classList.contains('full');
     const isWide = (c) => c.classList.contains('wide');
+    const hasFull = cards.some(isFull);
+    const wideCount = cards.filter(isWide).length;
 
     if (cards.length === 1) {
       applySpans(cards, [12]);
@@ -128,13 +133,13 @@ function balanceChapters(sheet) {
     }
 
     if (cards.length === 2) {
-      if (cards.some(isFull)) {
+      if (hasFull || (wideCount === 2 && baseCols === 2)) {
         applySpans(cards, [12, 12]);
         grid.dataset.packMode = 'row';
         continue;
       }
-      const wIdx = cards.findIndex(isWide);
-      if (wIdx !== -1) {
+      if (wideCount === 1) {
+        const wIdx = cards.findIndex(isWide);
         if (baseCols === 3) {
           applySpans(cards, wIdx === 0 ? [8, 4] : [4, 8]);
         } else if (width >= 740) {
@@ -152,54 +157,123 @@ function balanceChapters(sheet) {
       const minH = Math.min(...heights);
       if (minH > 0 && maxH / minH >= 1.5 && width >= 960) {
         const tallIdx = heights[0] >= heights[1] ? 0 : 1;
-        applySpans(cards, tallIdx === 0 ? [7, 5] : [5, 7]);
-      }
-      grid.dataset.packMode = 'row';
-      continue;
-    }
-
-    if (cards.length === 3 && baseCols === 3 && !cards.some((c) => isWide(c) || isFull(c))) {
-      grid.dataset.packMode = 'measure';
-      applySpans(cards, [4, 4, 4]);
-      const heights = cards.map((c) => c.getBoundingClientRect().height);
-      const maxH = Math.max(...heights);
-      const minH = Math.min(...heights);
-      if (minH > 0 && maxH / minH >= 1.35 && width >= 1120) {
-        const ranked = [0, 1, 2].sort((a, b) => heights[b] - heights[a]);
-        if (!hasWideTable(cards[ranked[2]])) {
-          const spans = [4, 4, 4];
-          spans[ranked[0]] = 5;
-          spans[ranked[1]] = 4;
-          spans[ranked[2]] = 3;
-          applySpans(cards, spans);
+        const shortIdx = 1 - tallIdx;
+        if (!(wideCount === 2 && hasWideTable(cards[shortIdx]))) {
+          applySpans(cards, tallIdx === 0 ? [7, 5] : [5, 7]);
         }
       }
       grid.dataset.packMode = 'row';
       continue;
     }
 
-    if (cards.length === 4 && baseCols === 3 && !cards.some((c) => isWide(c) || isFull(c))) {
-      grid.dataset.packMode = 'measure';
-      applySpans(cards, [4, 4, 4, 4]);
-      const heights = cards.map((c) => c.getBoundingClientRect().height);
-      const sorted = [...heights].sort((a, b) => a - b);
-      if (sorted[0] + sorted[1] + gap <= sorted[3] * 1.25) {
-        packMasonry(grid, cards, gap);
-      } else {
-        applySpans(cards, [6, 6, 6, 6]);
+    if (cards.length === 3 && baseCols === 3 && !hasFull) {
+      if (wideCount === 0) {
+        grid.dataset.packMode = 'measure';
+        applySpans(cards, [4, 4, 4]);
+        const heights = cards.map((c) => c.getBoundingClientRect().height);
+        const maxH = Math.max(...heights);
+        const minH = Math.min(...heights);
+        if (minH > 0 && maxH / minH >= 1.35 && width >= 1120) {
+          const ranked = [0, 1, 2].sort((a, b) => heights[b] - heights[a]);
+          if (!hasWideMedia(cards[ranked[2]])) {
+            const spans = [4, 4, 4];
+            spans[ranked[0]] = 5;
+            spans[ranked[1]] = 4;
+            spans[ranked[2]] = 3;
+            applySpans(cards, spans);
+          }
+        }
         grid.dataset.packMode = 'row';
+        continue;
       }
-      continue;
+      if (wideCount === 1) {
+        const wIdx = cards.findIndex(isWide);
+        if (wIdx === 2) {
+          applySpans(cards, [6, 6, 12]);
+          grid.dataset.packMode = 'row';
+          continue;
+        }
+        if (wIdx === 0) {
+          grid.dataset.packMode = 'measure';
+          applySpans(cards, [8, 4, 4]);
+          const heights = cards.map((c) => c.getBoundingClientRect().height);
+          if (heights[0] >= (heights[1] + heights[2]) * 0.6) {
+            packMasonry(grid, cards, gap);
+          } else {
+            applySpans(cards, [12, 6, 6]);
+            grid.dataset.packMode = 'row';
+          }
+          continue;
+        }
+        grid.dataset.packMode = 'measure';
+        applySpans(cards, [4, 8, 4]);
+        const heights = cards.map((c) => c.getBoundingClientRect().height);
+        if (heights[1] >= (heights[0] + heights[2]) * 0.6) {
+          packMasonry(grid, cards, gap);
+        } else {
+          const canShrinkNormals = width >= 1120 && !hasWideMedia(cards[0]) && !hasWideMedia(cards[2]);
+          applySpans(cards, canShrinkNormals ? [3, 6, 3] : [4, 4, 4]);
+          grid.dataset.packMode = 'row';
+        }
+        continue;
+      }
+      if (wideCount === 2) {
+        const nIdx = cards.findIndex((c) => !isWide(c));
+        applySpans(cards, nIdx === 0 ? [4, 8, 12] : nIdx === 1 ? [8, 4, 12] : [12, 8, 4]);
+        grid.dataset.packMode = 'row';
+        continue;
+      }
+    }
+
+    if (cards.length === 4 && baseCols === 3 && !hasFull) {
+      if (wideCount === 0) {
+        grid.dataset.packMode = 'measure';
+        applySpans(cards, [4, 4, 4, 4]);
+        const heights = cards.map((c) => c.getBoundingClientRect().height);
+        const sorted = [...heights].sort((a, b) => a - b);
+        if (sorted[0] + sorted[1] + gap <= sorted[3] * 1.25) {
+          packMasonry(grid, cards, gap);
+        } else {
+          applySpans(cards, [6, 6, 6, 6]);
+          grid.dataset.packMode = 'row';
+        }
+        continue;
+      }
+      if (wideCount === 1 && isWide(cards[3])) {
+        applySpans(cards, [4, 4, 4, 12]);
+        grid.dataset.packMode = 'row';
+        continue;
+      }
+      if (
+        wideCount === 2 &&
+        isWide(cards[0]) !== isWide(cards[1]) &&
+        isWide(cards[2]) !== isWide(cards[3])
+      ) {
+        const pairSpans = (i, j) => {
+          const wideFirst = isWide(cards[i]);
+          const big = hasWideTable(cards[wideFirst ? i : j]) ? 8 : 7;
+          const small = 12 - big;
+          return wideFirst ? [big, small] : [small, big];
+        };
+        applySpans(cards, [...pairSpans(0, 1), ...pairSpans(2, 3)]);
+        grid.dataset.packMode = 'row';
+        continue;
+      }
     }
 
     grid.dataset.packMode = 'measure';
+    const hasNormal = cards.some((c) => !isWide(c) && !isFull(c));
     const spans = cards.map((c) => {
       if (isFull(c)) return 12;
-      if (isWide(c)) return baseCols === 3 ? 8 : 12;
+      if (isWide(c)) return baseCols === 3 ? (hasNormal ? 8 : 12) : 12;
       return baseCols === 3 ? 4 : 6;
     });
     applySpans(cards, spans);
-    packMasonry(grid, cards, gap);
+    if (spans.every((s) => s === 12)) {
+      grid.dataset.packMode = 'row';
+    } else {
+      packMasonry(grid, cards, gap);
+    }
   }
 
   sheet.dataset.balanced = '';

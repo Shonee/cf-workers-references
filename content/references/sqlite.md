@@ -10,7 +10,7 @@ tags: ["SQL","数据库"]
 aliases: ["SQL","数据库","聚合"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-01"
 sources: [{"id":"manual","url":"https://www.sqlite.org/lang.html","label":"技术手册"},{"id":"shell","url":"https://sqlite.org/cli.html","label":"sqlite3 命令行手册"},{"id":"install","url":"https://sqlite.org/download.html","label":"SQLite 工具下载"},{"id":"plan","url":"https://sqlite.org/eqp.html","label":"查询计划说明"}]
 ---
@@ -35,11 +35,11 @@ sqlite3 CLI            SQLite
 
 | 平台 | 安装或验证 |
 | --- | --- |
-| macOS | `sqlite3 --version` |
+| macOS | 系统自带可直接运行 `sqlite3 --version`；如需 Homebrew 新版则运行 `brew install sqlite`（属 `keg-only`，按提示将 `$(brew --prefix sqlite)/bin` 加入 `PATH` 前置） |
 | Debian / Ubuntu | `sudo apt install sqlite3` |
 | Windows | 解压 [sqlite-tools](https://sqlite.org/download.html)，运行 `.\sqlite3.exe --version` |
 
-安装后运行 `sqlite3 --version`，确认输出为 3.x。
+安装后运行 `which sqlite3 && sqlite3 --version`，确认输出为 3.x。
 
 ### 打开内存库做第一次查询
 <!--ref:card {"id":"first-session","kind":"command","priority":85,"width":"normal","source_ids":["shell"]} -->

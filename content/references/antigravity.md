@@ -10,7 +10,7 @@ tags: ["AI", "Agent", "IDE", "MCP", "Skills", "Models"]
 aliases: ["antigravity", "Antigravity 2.0", "Antigravity App", "Antigravity IDE", "Orchestrator", "Gemini 4 Neon", "GEMINI.md", "AGENTS.md"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-04"
+updated_at: "2026-12-09"
 last_verified_at: "2026-12-02"
 sources:
   - { id: "home", url: "https://antigravity.google", label: "Google Antigravity 官网" }
@@ -32,11 +32,13 @@ sources:
 
 | 形态 | 定位 | 适用场景与安装入口 |
 | --- | --- | --- |
-| **Antigravity App 2.0** | 独立桌面端并行 Agent 工作台 | macOS（Apple Silicon / Intel）、Windows、Linux；支持多会话、Worktree 隔离与定时任务（[官网下载](https://antigravity.google/download)） |
-| **Antigravity CLI（`agy`）** | 轻量终端交互式界面 | SSH 远程开发、无头脚本与键盘流（安装与命令详解见同站点 **Antigravity CLI** 专页） |
+| **Antigravity App 2.0** | 独立桌面端并行 Agent 工作台 | macOS（`brew install --cask antigravity` 或[官网下载](https://antigravity.google/download)）、Windows、Linux；支持多会话、Worktree 隔离与定时任务 |
+| **Antigravity CLI（`agy`）** | 轻量终端交互式界面 | macOS（`brew install --cask antigravity-cli`）、Linux、Windows；详解见同站点 **Antigravity CLI** 专页 |
 | **Antigravity IDE** | 独立 AI 原生编辑器 | 内置 Tab 补全、行内指令与 Agent 侧栏 Diff 审阅（[官网下载](https://antigravity.google/download#antigravity-ide)） |
 | **IDE Extensions** | 官方编辑器插件套件 | 原生接入 VS Code、JetBrains、Android Studio、Visual Studio、Zed、Xcode、Eclipse |
 | **Antigravity Python SDK** | 编程式 Agent 编排库 | `pip install google-antigravity`（Python 3.10+），用于自动化流水线与自定义工具 |
+
+- macOS 使用 Homebrew 安装后验证方式：`brew list --cask antigravity`（或检查 `/Applications/Antigravity.app`）及 `agy --version`。
 
 ### App 2.0 桌面端高频快捷键与斜杠指令
 <!--ref:card {"id":"app-shortcuts","kind":"parameters","priority":92,"width":"normal","source_ids":["getting-started"]} -->
