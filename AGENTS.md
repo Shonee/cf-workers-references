@@ -11,7 +11,10 @@
   - `npm test`（单元测试与隔离/工作流测试）
   - `ASTRO_TELEMETRY_DISABLED=1 npm run build`（完整构建 + Pagefind 中文索引 + 离线清单）
   - `HOME=/tmp/cf-ref-home npm run test:browser`（本地 Wrangler + Playwright 全功能与 320–1440px 四视口验收）
-  - `npx wrangler dev --local` / `npx wrangler deploy --dry-run`（本地预览与部署预演）
+  - `npm run preview:local` / `npx wrangler deploy --dry-run`（限时自动关闭的本地预览与部署预演）
+- **本地验证后启动限时预览并附完整目录命令**：本地构建与全部验证通过后，自动运行 `HOME=/tmp/cf-ref-home npm run preview:local` 拉起本地单实例预览服务（默认 10 分钟后自动退出并回收进程组，再次启动会自动回收旧实例，不长期占用端口），并在回复中同时提供：
+  1. 当前已启动的可访问本地服务地址、本次变更页面的直达 URL 及自动关闭超时时间；
+  2. 包含切换项目目录的一键本地启动命令（`cd /Users/dushouxin/WorkSpace/github/cf-workers-references && npm run preview:local`），方便用户在任意终端目录直接复制运行或延长预览。
 
 ### 推送分支与线上部署
 

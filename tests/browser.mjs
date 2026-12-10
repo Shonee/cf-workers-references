@@ -79,6 +79,7 @@ try {
   assert.equal(await page.locator('[data-category="commands"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 3);
+  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 5);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -99,6 +100,10 @@ try {
     ['fde', 'FDE'],
     ['agy-cli', 'Antigravity CLI'],
     ['homebrew', 'Homebrew'],
+    ['vercel', 'Vercel'],
+    ['cloudflare', 'Cloudflare'],
+    ['cloudflare-workers', 'Cloudflare Workers'],
+    ['cloudflare-pages', 'Cloudflare Pages'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -363,6 +368,10 @@ try {
       '/r/antigravity/',
       '/r/agy-cli/',
       '/r/homebrew/',
+      '/r/vercel/',
+      '/r/cloudflare/',
+      '/r/cloudflare-workers/',
+      '/r/cloudflare-pages/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -446,6 +455,10 @@ try {
     '/r/fde/',
     '/r/antigravity/',
     '/r/kubectl-cli/',
+    '/r/vercel/',
+    '/r/cloudflare/',
+    '/r/cloudflare-workers/',
+    '/r/cloudflare-pages/',
   ]) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {

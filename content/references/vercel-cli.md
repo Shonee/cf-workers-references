@@ -33,6 +33,7 @@ vercel link
 ```
 
 - 绑定完成后会在本地生成 `.vercel/project.json`（应加入 `.gitignore`），记录 `projectId` 与 `orgId`。
+- 账号注册、控制台 Git 导入与自定义域名 DNS/SSL 细则参见 `/r/vercel/`。
 
 ## 环境变量、本地开发与发布
 
@@ -76,6 +77,7 @@ vercel rollback
 | `vercel build` | 按 Vercel 构建规则在本地产出 `.vercel/output` | `vercel build --prod` |
 | `vercel deploy` | 上传并创建预览部署（加 `--prod` 进生产） | `vercel deploy --prod` |
 | `vercel logs` | 查看指定部署的实时或历史日志 | `vercel logs <url>` |
+| `vercel domains add / ls` | 为项目绑定自定义域名或查看域名状态 | `vercel domains add example.com` |
 | `vercel promote / rollback` | 将预览晋级为生产或触发快速回滚 | `vercel rollback` |
 
 ## 排查

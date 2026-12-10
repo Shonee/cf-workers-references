@@ -27,6 +27,7 @@ sources: [{"id":"manual","url":"https://developers.cloudflare.com/workers/static
 - `wrangler`：Cloudflare 官方 CLI，用于管理与部署 Workers、Static Assets、R2、KV 与 D1。
 - `create-cloudflare`（C3）：`npm create cloudflare@latest`，用于交互式初始化新项目。
 - `cloudflared`：独立隧道守护程序，用于将本地端口或内网服务安全暴露到 Cloudflare Zero Trust / Tunnel。
+- Cloudflare 账号与 DNS/SSL、Workers 绑定与 Pages 托管分别参见 `/r/cloudflare/`、`/r/cloudflare-workers/` 与 `/r/cloudflare-pages/`。
 
 ### 在项目内或全局安装 Wrangler 4
 <!--ref:card {"id":"install","kind":"steps","priority":90,"width":"normal","source_ids":["install"]} -->
