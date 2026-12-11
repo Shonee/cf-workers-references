@@ -79,7 +79,7 @@ try {
   assert.equal(await page.locator('[data-category="commands"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 3);
-  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 5);
+  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 7);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -104,6 +104,8 @@ try {
     ['cloudflare', 'Cloudflare'],
     ['cloudflare-workers', 'Cloudflare Workers'],
     ['cloudflare-pages', 'Cloudflare Pages'],
+    ['clash-verge', 'Clash Verge'],
+    ['v2ray', 'V2Ray & Xray'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -372,6 +374,8 @@ try {
       '/r/cloudflare/',
       '/r/cloudflare-workers/',
       '/r/cloudflare-pages/',
+      '/r/clash-verge/',
+      '/r/v2ray/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -459,6 +463,8 @@ try {
     '/r/cloudflare/',
     '/r/cloudflare-workers/',
     '/r/cloudflare-pages/',
+    '/r/clash-verge/',
+    '/r/v2ray/',
   ]) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
