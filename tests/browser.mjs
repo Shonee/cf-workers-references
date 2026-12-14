@@ -78,7 +78,7 @@ try {
   assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="commands"] .topic').count(), 8);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 8);
-  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 3);
+  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 4);
   assert.equal(await page.locator('[data-category="platform"] .topic').count(), 7);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
@@ -97,6 +97,7 @@ try {
     ['linux-cli', 'Linux 常用命令'],
     ['java-bean', 'Java 命名规范'],
     ['java-logging', 'Java 日志与 SLF4J'],
+    ['apollo', 'Apollo 配置中心'],
     ['fde', 'FDE'],
     ['agy-cli', 'Antigravity CLI'],
     ['homebrew', 'Homebrew'],
@@ -364,6 +365,7 @@ try {
       '/r/sqlite/',
       '/r/java-bean/',
       '/r/java-logging/',
+      '/r/apollo/',
       '/r/codex/',
       '/r/linux-cli/',
       '/r/fde/',
@@ -454,6 +456,7 @@ try {
     '/r/git/',
     '/r/java-bean/',
     '/r/java-logging/',
+    '/r/apollo/',
     '/r/istoreos/',
     '/r/docker-cli/',
     '/r/fde/',

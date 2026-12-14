@@ -15,6 +15,7 @@ export const categoryArt = {
 export const topicArt = {
   'agy-cli': { icon: 'google', color: '#1f5a7a', name: 'Antigravity CLI', badge: 'agy', note: '安装、认证、-p 无头与子命令' },
   antigravity: { icon: 'google', color: '#26517c', name: 'Antigravity', badge: 'App / IDE', note: '桌面端、模型选择与定制系统' },
+  apollo: { glyph: 'Ap', color: '#2b5783', name: 'Apollo 配置中心', badge: '配置', note: '多端部署、Spring 集成与热更新' },
   arthas: { glyph: 'A', color: '#254f68', name: 'Arthas', badge: 'JVM', note: '调用耗时、线程与 Dubbo 服务发现' },
   awk: { glyph: '$1', color: '#71512c', name: 'AWK', note: '按字段过滤、分组与汇总' },
   'claude-code': { glyph: 'CC', color: '#8a4c32', name: 'Claude Code', badge: 'Anthropic', note: '终端编程代理、-p 无头与 MCP' },
