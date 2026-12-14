@@ -76,7 +76,7 @@ try {
   assert.equal(await page.locator('#personal').count(), 0);
   assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
-  assert.equal(await page.locator('[data-category="commands"] .topic').count(), 8);
+  assert.equal(await page.locator('[data-category="commands"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 4);
   assert.equal(await page.locator('[data-category="platform"] .topic').count(), 7);
@@ -94,6 +94,8 @@ try {
     ['curl', 'Curl'],
     ['grep', 'Grep'],
     ['jq', 'JQ'],
+    ['mv', 'mv'],
+    ['ln', 'ln'],
     ['linux-cli', 'Linux 常用命令'],
     ['java-bean', 'Java 命名规范'],
     ['java-logging', 'Java 日志与 SLF4J'],
@@ -362,6 +364,8 @@ try {
       '/r/kubectl-cli/',
       '/r/grep/',
       '/r/jq/',
+      '/r/mv/',
+      '/r/ln/',
       '/r/wrangler/',
       '/r/javascript/',
       '/r/sqlite/',
@@ -458,6 +462,8 @@ try {
   );
   for (const diagramPath of [
     '/r/git/',
+    '/r/mv/',
+    '/r/ln/',
     '/r/java-bean/',
     '/r/java-logging/',
     '/r/apollo/',
