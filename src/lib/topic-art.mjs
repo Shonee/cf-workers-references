@@ -13,6 +13,7 @@ export const categoryArt = {
 };
 
 export const topicArt = {
+  'agents-md': { glyph: 'AG', color: '#3b4f7a', name: 'AGENTS.md', badge: '规范', note: '指令规范、.agents/skills 与跨工具' },
   'agy-cli': { icon: 'google', color: '#1f5a7a', name: 'Antigravity CLI', badge: 'agy', note: '安装、认证、-p 无头与子命令' },
   antigravity: { icon: 'google', color: '#26517c', name: 'Antigravity', badge: 'App / IDE', note: '桌面端、模型选择与定制系统' },
   apollo: { glyph: 'Ap', color: '#2b5783', name: 'Apollo 配置中心', badge: '配置', note: '多端部署、Spring 集成与热更新' },
