@@ -45,7 +45,9 @@ export const names = {
 export const categories = {
   cli: '产品与平台 CLI',
   commands: '常用终端命令',
+  languages: '编程语言与运行时',
   workflow: '开发工作流',
+  database: '数据库与存储',
   data: '数据处理',
   web: 'Web 开发',
   platform: '平台与部署',

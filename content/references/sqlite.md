@@ -3,7 +3,7 @@ schema_version: 1
 id: "sqlite"
 title: "SQLite"
 summary: "安装 sqlite3，进入内存数据库练习查询，再用索引、执行计划和表清单定位问题。"
-category: "data"
+category: "database"
 version: "SQLite 3.x"
 lang: "zh-CN"
 tags: ["SQL","数据库"]

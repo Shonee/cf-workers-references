@@ -77,9 +77,14 @@ try {
   assert.ok((await page.locator('.category-section').count()) >= 5);
   assert.equal(await page.locator('[data-category="cli"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="commands"] .topic').count(), 10);
-  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 11);
-  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 4);
-  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 7);
+  assert.equal(await page.locator('[data-category="languages"] .topic').count(), 3);
+  assert.equal(await page.locator('[data-category="workflow"] .topic').count(), 4);
+  assert.equal(await page.locator('[data-category="database"] .topic').count(), 3);
+  assert.equal(await page.locator('[data-category="data"] .topic').count(), 2);
+  assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 12);
+  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 8);
+  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 8);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -112,6 +117,22 @@ try {
     ['cc-switch', 'CC Switch'],
     ['magpie', 'magpie'],
     ['agents-md', 'AGENTS.md'],
+    ['agent-skills', 'Agent Skills'],
+    ['python-json-tool', 'JSON'],
+    ['python', 'Python'],
+    ['java', 'Java'],
+    ['nodejs', 'Node.js'],
+    ['mysql', 'MySQL'],
+    ['postgresql', 'PostgreSQL'],
+    ['nextjs', 'Next.js'],
+    ['playwright', 'Playwright'],
+    ['spring', 'Spring Framework'],
+    ['spring-boot', 'Spring Boot'],
+    ['spring-cloud', 'Spring Cloud'],
+    ['spring-ai', 'Spring AI'],
+    ['github-actions', 'GitHub Actions'],
+    ['intellij-idea', 'IntelliJ IDEA'],
+    ['tailscale', 'Tailscale'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -388,6 +409,22 @@ try {
       '/r/cc-switch/',
       '/r/magpie/',
       '/r/agents-md/',
+      '/r/agent-skills/',
+      '/r/python-json-tool/',
+      '/r/python/',
+      '/r/java/',
+      '/r/nodejs/',
+      '/r/mysql/',
+      '/r/postgresql/',
+      '/r/nextjs/',
+      '/r/playwright/',
+      '/r/spring/',
+      '/r/spring-boot/',
+      '/r/spring-cloud/',
+      '/r/spring-ai/',
+      '/r/github-actions/',
+      '/r/intellij-idea/',
+      '/r/tailscale/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -483,6 +520,14 @@ try {
     '/r/cc-switch/',
     '/r/magpie/',
     '/r/agents-md/',
+    '/r/agent-skills/',
+    '/r/nextjs/',
+    '/r/spring/',
+    '/r/spring-boot/',
+    '/r/spring-cloud/',
+    '/r/spring-ai/',
+    '/r/github-actions/',
+    '/r/tailscale/',
   ]) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
