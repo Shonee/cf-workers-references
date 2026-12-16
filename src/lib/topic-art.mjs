@@ -39,7 +39,7 @@ export const topicArt = {
   'gemini-cli': { icon: 'google', color: '#2f5e8e', name: 'Gemini CLI', badge: 'Google', note: '终端交互代理、GEMINI.md 与 MCP' },
   'gh-cli': { glyph: 'gh', color: '#2c3e50', name: 'GitHub CLI', badge: 'GitHub', note: '仓库、PR、Issue、Actions 与 API' },
   'github-actions': { icon: 'githubactions', color: '#205580', name: 'GitHub Actions', badge: 'CI/CD', note: '工作流、矩阵、缓存与产物发布' },
-  git: { icon: 'git', color: '#873d34', name: 'Git', note: '工作区、差异与提交历史' },
+  git: { icon: 'git', color: '#873d34', name: 'Git', note: '安装配置、SSH 平台关联与命令' },
   grep: { glyph: '-E', color: '#315e50', name: 'Grep', note: '日志匹配、上下文与退出码' },
   homebrew: { icon: 'homebrew', color: '#8a5a2b', name: 'Homebrew', badge: 'macOS', note: 'Formula、Cask 与 Brewfile' },
   'ilovbee-b87': { glyph: '⌨', color: '#5d4a79', name: 'iLovBee B87', badge: '键盘', note: '三模配对、旋钮与亮度键' },
