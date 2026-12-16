@@ -83,7 +83,7 @@ try {
   assert.equal(await page.locator('[data-category="data"] .topic').count(), 2);
   assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 12);
-  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 8);
+  assert.equal(await page.locator('[data-category="backend"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="platform"] .topic').count(), 8);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
@@ -133,6 +133,8 @@ try {
     ['github-actions', 'GitHub Actions'],
     ['intellij-idea', 'IntelliJ IDEA'],
     ['tailscale', 'Tailscale'],
+    ['process-engine', '流程引擎'],
+    ['rule-engine', '规则引擎'],
   ]) {
     assert.equal(await page.locator(`.topic[data-doc="${docId}"] .topic-name`).textContent(), expectedName);
   }
@@ -425,6 +427,8 @@ try {
       '/r/github-actions/',
       '/r/intellij-idea/',
       '/r/tailscale/',
+      '/r/process-engine/',
+      '/r/rule-engine/',
       '/r/istoreos/',
     ]) {
       await page.goto(origin + path);
@@ -528,6 +532,8 @@ try {
     '/r/spring-ai/',
     '/r/github-actions/',
     '/r/tailscale/',
+    '/r/process-engine/',
+    '/r/rule-engine/',
   ]) {
     await page.goto(origin + diagramPath);
     const box = await page.locator('.mermaid-canvas svg').first().evaluate((svg) => {
