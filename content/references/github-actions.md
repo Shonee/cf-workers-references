@@ -10,10 +10,12 @@ tags: ["GitHub", "CI/CD", "自动化", "工作流", "DevOps"]
 aliases: ["github-actions", "actions", "ci", "cd", "workflow", "GITHUB_TOKEN"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-15"
+updated_at: "2026-12-17"
 last_verified_at: null
 sources:
   - { id: "gh-actions-docs", url: "https://docs.github.com/en/actions", label: "GitHub Actions 官方文档" }
+  - { id: "gh-reusable-workflows", url: "https://docs.github.com/en/actions/sharing-automations/reusing-workflows", label: "Reusable Workflows 官方文档" }
+  - { id: "app-token-action", url: "https://github.com/actions/create-github-app-token", label: "actions/create-github-app-token" }
 ---
 
 # GitHub Actions
@@ -97,6 +99,46 @@ jobs:
 - **零配置缓存**：优先直接用 `actions/setup-node`（`cache: 'npm' \| 'pnpm'`）、`setup-java`（`cache: 'maven'`）与 `setup-python`（`cache: 'pip'`）内置缓存开关；手动自定义缓存用 `actions/cache@v4`。
 - **安全三条红线**：① 顶层设置 `permissions: contents: read`（按需仅在单 Job 提权）；② 云端部署（AWS/GCP/Azure）优先使用 **OIDC 短期联邦令牌（`id-token: write`）** 替代长期 Static Key；③ PR 中**严禁**把 `${{ github.event.pull_request.title }}` 等不可信外部文本直接内插进 `run:`（防命令注入，须先绑定到 `env:`）。
 
+## 工作流复用、环境审批与高级集成
+
+### Reusable Workflows（`workflow_call`）与 Composite Actions
+<!--ref:card {"id":"reusable-workflows","kind":"example","priority":78,"width":"wide","source_ids":["gh-reusable-workflows"]} -->
+
+多仓库或同仓多服务不要到处复制 `.yml`：多步骤复用推荐 **Composite Action**，整条 Job 级含 Runner/Secrets 复用使用 **`on: workflow_call`**：
+
+```yaml
+# 被调用方：.github/workflows/_reusable-build.yml
+on:
+  workflow_call:
+    inputs:
+      node-version: { required: false, type: string, default: "22" }
+    secrets:
+      deploy-token: { required: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Build with Node ${{ inputs.node-version }}"
+```
+
+```yaml
+# 调用方 CI
+jobs:
+  call-build:
+    uses: ./.github/workflows/_reusable-build.yml
+    with:
+      node-version: "22"
+    secrets:
+      deploy-token: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+```
+
+### Environments 部署审批门禁与 App Token 联动
+<!--ref:card {"id":"environments-and-app-token","kind":"note","priority":76,"width":"wide","source_ids":["gh-actions-docs","app-token-action"]} -->
+
+- **Environments（环境保护规则）**：在 Job 上指定 `environment: production`，即可在仓库 Settings → Environments 配置 **Required reviewers（上线人工审批）**、Wait timer（冷却等待时间）以及限定只允许 `main`/`master` 分支使用生产环境 Secrets。
+- **突破 `GITHUB_TOKEN` 无法链式触发 CI 的限制**：默认 `GITHUB_TOKEN` 新建或推送的 PR **不会**再次触发 `pull_request` 工作流；在流水线内改用 `actions/create-github-app-token@v1` 获取 GitHub App Token 后推送或开 PR，即可正常拉起校验门禁（详情与权限清单见 `/r/github-apps/`）。
+
 ## CLI 调试与排错
 
 ### 用 `gh` 查看日志、重跑作业与状态排查
@@ -123,7 +165,9 @@ gh run rerun <run-id> --failed
 | Cron 定时任务比设定时间晚数十分钟甚至跳过 | 整点/半点并发高峰期 GitHub Runner 排队抖动 | 错开整点触发（如 `17 2 * * *`）；连续多天无活动仓库约 60 天会自动停用 Cron |
 
 ### 官方文档与延伸阅读
-<!--ref:card {"id":"official-links","kind":"note","priority":85,"width":"wide","source_ids":["gh-actions-docs"]} -->
+<!--ref:card {"id":"official-links","kind":"note","priority":85,"width":"wide","source_ids":["gh-actions-docs","gh-reusable-workflows","app-token-action"]} -->
 
 - [GitHub Actions 官方文档](https://docs.github.com/en/actions)：Workflow 语法、Runner 规格、安全加固、OIDC 集成与 Marketplace Actions 指南。
-- **关联速查**：`gh` 命令行操作流水线见 `/r/gh-cli/`；Playwright 浏览器 CI 见 `/r/playwright/`。
+- [Reusable Workflows 官方文档](https://docs.github.com/en/actions/sharing-automations/reusing-workflows)：跨文件/跨仓库工作流调用、Inputs/Outputs 与 Secrets 传递约束。
+- [actions/create-github-app-token](https://github.com/actions/create-github-app-token)：在 CI 中安全签发短效 GitHub App Installation Token。
+- **关联速查**：`gh` 命令行操作流水线见 `/r/gh-cli/`；GitHub 平台与 Issue/PR 治理见 `/r/github/`；Pages 静态发布见 `/r/github-pages/`；GitHub App 开发与鉴权见 `/r/github-apps/`；Playwright 浏览器 CI 见 `/r/playwright/`。

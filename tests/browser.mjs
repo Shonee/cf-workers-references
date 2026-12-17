@@ -82,9 +82,9 @@ try {
   assert.equal(await page.locator('[data-category="database"] .topic').count(), 3);
   assert.equal(await page.locator('[data-category="data"] .topic').count(), 2);
   assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
-  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 12);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 14);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 10);
-  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 8);
+  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 11);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -130,8 +130,13 @@ try {
     ['spring-boot', 'Spring Boot'],
     ['spring-cloud', 'Spring Cloud'],
     ['spring-ai', 'Spring AI'],
+    ['github', 'GitHub'],
     ['github-actions', 'GitHub Actions'],
+    ['github-apps', 'GitHub Apps'],
+    ['github-pages', 'GitHub Pages'],
     ['intellij-idea', 'IntelliJ IDEA'],
+    ['langchain', 'LangChain'],
+    ['langgraph', 'LangGraph'],
     ['tailscale', 'Tailscale'],
     ['process-engine', '流程引擎'],
     ['rule-engine', '规则引擎'],
@@ -424,8 +429,13 @@ try {
       '/r/spring-boot/',
       '/r/spring-cloud/',
       '/r/spring-ai/',
+      '/r/github/',
       '/r/github-actions/',
+      '/r/github-apps/',
+      '/r/github-pages/',
       '/r/intellij-idea/',
+      '/r/langchain/',
+      '/r/langgraph/',
       '/r/tailscale/',
       '/r/process-engine/',
       '/r/rule-engine/',
@@ -530,7 +540,12 @@ try {
     '/r/spring-boot/',
     '/r/spring-cloud/',
     '/r/spring-ai/',
+    '/r/github/',
     '/r/github-actions/',
+    '/r/github-apps/',
+    '/r/github-pages/',
+    '/r/langchain/',
+    '/r/langgraph/',
     '/r/tailscale/',
     '/r/process-engine/',
     '/r/rule-engine/',
