@@ -55,6 +55,7 @@ export const topicArt = {
   jq: { glyph: '{}', color: '#494277', name: 'JQ', badge: 'JSON', note: '提取字段与过滤数组' },
   'kubectl-cli': { icon: 'kubernetes', color: '#29578c', name: 'kubectl', badge: 'K8s', note: '集群上下文、Pod 排查、日志与发布' },
   langchain: { icon: 'python', color: '#1f6b5c', name: 'LangChain', badge: 'LLM', note: 'LCEL 管道、工具绑定与 RAG' },
+  langfuse: { glyph: 'LF', color: '#1f5e6e', name: 'Langfuse', badge: '观测', note: 'Trace 追踪、Prompt 与评测' },
   langgraph: { icon: 'python', color: '#2b5f80', name: 'LangGraph', badge: 'Agent', note: '状态图循环、持久化与人工中断' },
   'lark-cli': { glyph: '飞书', color: '#1d6b66', name: 'Lark CLI', badge: '飞书', note: '飞书安装、auth login 与文档/日历域' },
   'linux-cli': { icon: 'linux', color: '#2d5866', name: 'Linux 常用命令', badge: 'Shell', note: 'find/xargs、端口进程与磁盘排查' },

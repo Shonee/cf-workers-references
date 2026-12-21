@@ -82,7 +82,7 @@ try {
   assert.equal(await page.locator('[data-category="database"] .topic').count(), 3);
   assert.equal(await page.locator('[data-category="data"] .topic').count(), 2);
   assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
-  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 14);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 15);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="platform"] .topic').count(), 11);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
@@ -136,6 +136,7 @@ try {
     ['github-pages', 'GitHub Pages'],
     ['intellij-idea', 'IntelliJ IDEA'],
     ['langchain', 'LangChain'],
+    ['langfuse', 'Langfuse'],
     ['langgraph', 'LangGraph'],
     ['tailscale', 'Tailscale'],
     ['process-engine', '流程引擎'],
@@ -435,6 +436,7 @@ try {
       '/r/github-pages/',
       '/r/intellij-idea/',
       '/r/langchain/',
+      '/r/langfuse/',
       '/r/langgraph/',
       '/r/tailscale/',
       '/r/process-engine/',
@@ -545,6 +547,7 @@ try {
     '/r/github-apps/',
     '/r/github-pages/',
     '/r/langchain/',
+    '/r/langfuse/',
     '/r/langgraph/',
     '/r/tailscale/',
     '/r/process-engine/',
