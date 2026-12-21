@@ -82,7 +82,7 @@ try {
   assert.equal(await page.locator('[data-category="database"] .topic').count(), 3);
   assert.equal(await page.locator('[data-category="data"] .topic').count(), 2);
   assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
-  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 15);
+  assert.equal(await page.locator('[data-category="ai"] .topic').count(), 18);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 10);
   assert.equal(await page.locator('[data-category="platform"] .topic').count(), 11);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
@@ -117,7 +117,10 @@ try {
     ['cc-switch', 'CC Switch'],
     ['magpie', 'magpie'],
     ['agents-md', 'AGENTS.md'],
+    ['agent-extensions', 'AI Agent 扩展体系'],
+    ['agent-plugins', 'Agent Plugins'],
     ['agent-skills', 'Agent Skills'],
+    ['mcp', 'MCP 与 Connector'],
     ['python-json-tool', 'JSON'],
     ['python', 'Python'],
     ['java', 'Java'],
@@ -417,7 +420,10 @@ try {
       '/r/cc-switch/',
       '/r/magpie/',
       '/r/agents-md/',
+      '/r/agent-extensions/',
+      '/r/agent-plugins/',
       '/r/agent-skills/',
+      '/r/mcp/',
       '/r/python-json-tool/',
       '/r/python/',
       '/r/java/',
@@ -536,7 +542,10 @@ try {
     '/r/cc-switch/',
     '/r/magpie/',
     '/r/agents-md/',
+    '/r/agent-extensions/',
+    '/r/agent-plugins/',
     '/r/agent-skills/',
+    '/r/mcp/',
     '/r/nextjs/',
     '/r/spring/',
     '/r/spring-boot/',

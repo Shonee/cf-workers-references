@@ -15,6 +15,8 @@ export const categoryArt = {
 };
 
 export const topicArt = {
+  'agent-extensions': { glyph: 'AE', color: '#3b4a7a', name: 'AI Agent 扩展体系', badge: '总览', note: '五层分层、选型与跨端机制' },
+  'agent-plugins': { glyph: 'PL', color: '#4f4678', name: 'Agent Plugins', badge: '插件', note: '打包规范、多工具加载与分发' },
   'agent-skills': { glyph: 'SK', color: '#45487e', name: 'Agent Skills', badge: 'SKILL.md', note: '渐进式加载、.agents 扫描与共用' },
   'agents-md': { glyph: 'AG', color: '#3b4f7a', name: 'AGENTS.md', badge: '规范', note: '项目指令、强约束与多工具单源' },
   'agy-cli': { icon: 'google', color: '#1f5a7a', name: 'Antigravity CLI', badge: 'agy', note: '安装、认证、-p 无头与子命令' },
@@ -62,6 +64,7 @@ export const topicArt = {
   ln: { glyph: 'ln', color: '#3b5978', name: 'ln', badge: '链接', note: '软硬链接、PATH 挂载与原子切换' },
   magpie: { glyph: 'Mp', color: '#3b4f6e', name: 'magpie', badge: '模型网关', note: '多订阅池化、路由组与隐私脱敏' },
   markdown: { glyph: 'M↓', color: '#414e66', name: 'Markdown', badge: 'GitHub', note: '任务列表、表格与代码块' },
+  mcp: { glyph: 'MC', color: '#1f6468', name: 'MCP 与 Connector', badge: '协议', note: 'Streamable HTTP、OAuth 与连接器' },
   mv: { glyph: 'mv', color: '#2b5d66', name: 'mv', badge: '移动', note: '移动重命名、隐藏文件与防覆盖' },
   mysql: { icon: 'mysql', color: '#1d5b82', name: 'MySQL', badge: '8.4 LTS', note: '建表索引、InnoDB 事务与备份' },
   nextjs: { icon: 'nextjs', color: '#1f2937', name: 'Next.js', badge: 'React', note: 'App Router、RSC 与部署' },

@@ -10,7 +10,7 @@ tags: ["AI", "Agent", "AGENTS.md", "CLAUDE.md", "规范"]
 aliases: ["AGENTS.md", "agents.md", "AGENTS.override.md", "CLAUDE.md", ".cursor/rules", "copilot-instructions", "rulesync", "ruler"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-15"
+updated_at: "2026-12-21"
 last_verified_at: null
 sources:
   - { id: "agents-md-site", url: "https://agents.md/", label: "AGENTS.md 官方网站" }
@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 - **来源与托管**：早期各 AI 编程工具各自发明私有配置文件（`.cursorrules`、`CLAUDE.md`、`.github/copilot-instructions.md`）。为消除重复维护，OpenAI 等厂商推动开放规范 **`AGENTS.md`**，并交由 **Linux 基金会旗下的 Agentic AI Foundation（AAIF）** 中立治理，已被数万个开源仓库采用。
-- **核心定位**：如果说 `README.md` 是写给人类开发者的项目说明，`AGENTS.md` 就是**写给 AI Agent 的常驻运行手册（“项目宪法”）**——每次启动会话默认读取，聚焦构建命令、目录边界、规范与红线（按需工作流则拆给 Agent Skills `/r/agent-skills/`）。
+- **核心定位**：如果说 `README.md` 是写给人类开发者的项目说明，`AGENTS.md` 就是**写给 AI Agent 的常驻运行手册（“项目宪法”）**——处于五层扩展体系的**治理约束层**（见 `/r/agent-extensions/`）。部分宿主（如 Antigravity）还支持 `always_on` 与 `model_decision` 条件触发规则；按需多步工作流拆给 Agent Skills（`/r/agent-skills/`），不可妥协的硬红线建议下沉为生命周期 Hook。
 
 ### 级联发现顺序、就近覆盖与上下文预算
 <!--ref:card {"id":"loading-cascade","kind":"comparison","priority":96,"width":"wide","source_ids":["agents-md-repo","agentic-guide","stormzhang-guide"]} -->
@@ -167,4 +167,4 @@ npx rulesync generate --targets claudecode,codexcli,cursor,copilot
 - [Claude Code 官方 Memory 与 `CLAUDE.md` 指南](https://code.claude.com/docs/en/memory)：`CLAUDE.md`、`CLAUDE.local.md`、`.claude/rules/` 与 `@import` 权威说明。
 - [intellectronica/ruler](https://github.com/intellectronica/ruler) 与 [dyoshikawa/rulesync](https://github.com/dyoshikawa/rulesync)：开源多工具规则单源同步与代码生成器。
 - [Agentic AI 指南 12.3 AGENTS.md](https://yeasy.gitbook.io/agentic_ai_guide/di-wu-bu-fen-fu-lu/12_appendix/12.3_agents_md)、[ai-coding-guide AGENTS.md](https://github.com/stormzhang/ai-coding-guide/blob/main/codex/11-agents-md.md) 与 [掘金 AGENTS.md 实战](https://juejin.cn/post/7639561816260886571)：中文实战经验与规范率提升案例。
-- **姊妹篇速查**：按需加载的可复用工作流与 `.agents/skills/` 跨端目录标准见 Agent Skills（`/r/agent-skills/`）。
+- **系列姊妹篇**：五层能力全景与选型见 `/r/agent-extensions/`；按需加载的工作流见 Agent Skills（`/r/agent-skills/`）；外部工具协议与连接器见 MCP 与 Connector（`/r/mcp/`）；多资产打包分发见 Agent Plugins（`/r/agent-plugins/`）。

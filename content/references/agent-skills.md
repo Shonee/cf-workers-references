@@ -10,7 +10,7 @@ tags: ["AI", "Agent", "SKILL.md", ".agents", "Skills"]
 aliases: ["Agent Skills", "SKILL.md", ".agents/skills", "npx skills", ".claude/skills", ".trae/skills", ".qoder/skills", ".codebuddy/skills"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-15"
+updated_at: "2026-12-21"
 last_verified_at: null
 sources:
   - { id: "skills-site", url: "https://agentskills.io/", label: "Agent Skills 官方网站" }
@@ -36,7 +36,7 @@ flowchart LR
   B --> R["按需调资源"]
 ```
 
-- **与 `AGENTS.md` 分工**：`AGENTS.md`（`/r/agents-md/`）是每回合常驻的“项目宪法”；**Agent Skills** 则是可插拔的“标准作业程序（SOP）”。把几十份复杂工作流全塞进 `AGENTS.md` 会撑爆上下文，封装为 Skill 则平时几乎不占 Token。
+- **与 `AGENTS.md` / `MCP` / `Plugin` 分工**：`AGENTS.md`（`/r/agents-md/`）是每回合常驻的“项目宪法”；**Agent Skills** 则是可插拔的“标准作业程序（SOP）”；连接外部 API 或 SaaS 账号交给 **MCP / Connector**（`/r/mcp/`）；当需要把多个 Skill 连同 MCP 打包给团队分发时再升级为 **Agent Plugin**（`/r/agent-plugins/`）。全景对比见 `/r/agent-extensions/`。
 - **三阶段 Token 预算模型**：
   1. **Discovery（启动发现）**：只解析每个技能 YAML 头里的 `name` 和 `description`（约百 Token/技能），不读正文。
   2. **Activation（触发激活）**：当提问语义命中 `description`，或用户手动输入 `/技能名`、`$技能名` 时，才加载完整 `SKILL.md` 正文（建议控制 `< 500` 行 / `< 5k` Token）。
@@ -177,4 +177,4 @@ for d in ~/.claude ~/.trae ~/.qoder ~/.codebuddy; do ln -sfn ~/.agents/skills "$
 - [agentskills/agentskills](https://github.com/agentskills/agentskills)：规范文本与官方校验证明工具（含 `skills-ref` 校验器）。
 - [vercel-labs/skills](https://github.com/vercel-labs/skills)：开放生态技能包管理器 `npx skills`，支持跨 18+ AI 工具安装分发。
 - [anthropics/skills](https://github.com/anthropics/skills)：官方开源技能模板库与 `skill-creator` 设计方法论参考。
-- **姊妹篇速查**：项目常驻规范、`CLAUDE.md` 与跨工具单源规则见 `AGENTS.md`（`/r/agents-md/`）。
+- **系列姊妹篇**：五层能力全景与选型见 `/r/agent-extensions/`；项目常驻规范与 `CLAUDE.md` 单源维护见 `AGENTS.md`（`/r/agents-md/`）；外部工具协议与连接器见 `/r/mcp/`；多技能/MCP 打包与跨工具插件机制见 `/r/agent-plugins/`。
