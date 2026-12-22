@@ -10,7 +10,7 @@ tags: ["GCP", "Google Cloud", "CLI", "SSH", "云平台"]
 aliases: ["gcloud", "google-cloud-sdk", "gcloud auth", "gcloud compute ssh", "google cloud cli"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-03"
+updated_at: "2026-12-22"
 last_verified_at: null
 sources:
   - { id: "install", url: "https://cloud.google.com/sdk/docs/install", label: "gcloud SDK 安装指南" }
@@ -85,3 +85,4 @@ gcloud compute ssh "<VM_NAME>" \
 
 - 安装后仍报 `command not found: gcloud`：确认 `~/.zshrc` 已引入 `google-cloud-sdk/path.zsh.inc` 并执行 `exec zsh`。
 - `--tunnel-through-iap` 连接失败：检查账号是否具备 `roles/iap.tunnelResourceAccessor` 与 `roles/compute.instanceAdmin.v1` 权限，且防火墙允许来自 `35.235.240.0/20`（IAP 网关段）的 TCP 22 入站流量。
+- **关联速查**：GCP 架构、Always Free 免费额度与计费治理见 `/r/google-cloud/`；应用后端与 Hosting 见 `/r/firebase/`；AI API 与 Colab 见 `/r/google-ai-studio/`、`/r/google-colab/`。
