@@ -10,11 +10,12 @@ tags: ["ai", "langchain", "llm", "lcel", "rag", "agent", "python", "structured-o
 summary: "LangChain 框架安装、ChatModels 与 LCEL 管道、结构化输出、工具调用与 LangChain/LangGraph/LangSmith 选型速查。"
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-17"
+updated_at: "2026-12-22"
 last_verified_at: null
 sources:
   - { id: "langchain-docs", url: "https://docs.langchain.com/oss/python/langchain/overview", label: "LangChain Python 官方文档" }
   - { id: "langchain-repo", url: "https://github.com/langchain-ai/langchain", label: "langchain-ai/langchain GitHub 仓库" }
+  - { id: "easy-langent", url: "https://github.com/datawhalechina/easy-langent", label: "Datawhale easy-langent 开源教程" }
 ---
 
 # LangChain
@@ -78,7 +79,12 @@ export LANGSMITH_API_KEY="lsv2_pt_..."
 export LANGSMITH_PROJECT="prod-assistant"
 ```
 
-- 生产代码避免把 `api_key` 硬编码到源码；本地调试可将上述变量写入 `.env` 并配合 `python-dotenv` 在入口处 `load_dotenv()`。
+- 生产代码避免把 `api_key` 硬编码到源码；本地调试可将上述变量写入 `.env` 并配合 `python-dotenv` 在入口处 `load_dotenv()`，缺少关键变量时显式抛出异常以免后续静默 401。
+
+```bash
+# 快速核验已安装版本（1.x 与旧版 0.x 存在不兼容变更，建议统一使用 1.0+）
+python -c "import langchain, importlib.metadata as m; print('langchain:', langchain.__version__, 'langgraph:', m.version('langgraph'))"
+```
 
 ### 统一模型初始化与通用参数
 <!--ref:card {"id":"model-init","kind":"example","priority":88,"width":"wide","source_ids":["langchain-docs"]} -->
@@ -238,10 +244,12 @@ async for event in chain.astream_events({"question": "总结 SLA 规则", "role"
 | `with_structured_output` 返回 `None` 或校验失败 | 第三方兼容网关未完整支持 Tool/JSON Schema，或字段缺少描述 | 传入 `method="json_mode"` 降级测试，或补充 `Field(description=...)` |
 | `bind_tools` 后模型只生成函数调用但未实际执行 | `bind_tools` 仅让模型输出 `tool_calls` JSON，不会自动循环执行工具 | 接入 LangGraph（`create_react_agent` / `ToolNode`）自动完成执行与回传 |
 | 流式响应在多阶段链里混入中间检索文本 | 未区分节点来源 | 使用 `astream_events(version="v2")` 并按 `event["metadata"]["langgraph_node"]` 或 `tags` 过滤 |
+| `.env` 读取为空或调用兼容网关报 401/模型不存在 | `.env` 未放项目根目录、Windows 误存为 `.env.txt`、或不同服务商模型名前缀不一致 | 显示文件扩展名确认文件名；核对服务商 `base_url` 与其专属模型 ID（部分聚合平台需带组织前缀） |
 
 ### 官方文档与延伸阅读
-<!--ref:card {"id":"official-links","kind":"note","priority":70,"width":"wide","source_ids":["langchain-docs","langchain-repo"]} -->
+<!--ref:card {"id":"official-links","kind":"note","priority":70,"width":"wide","source_ids":["langchain-docs","langchain-repo","easy-langent"]} -->
 
 - [LangChain Python 官方文档](https://docs.langchain.com/oss/python/langchain/overview)：核心概念、Models、Tools、Structured Output 与集成目录。
 - [langchain-ai/langchain GitHub 仓库](https://github.com/langchain-ai/langchain)：源码、`langchain-core` 发行说明与 Provider 集成包列表。
+- [Datawhale easy-langent](https://github.com/datawhalechina/easy-langent)：面向初学者的中文 LangChain / LangGraph 入门与环境搭建实践教程。
 - **关联速查**：有状态循环 Agent 与 Multi-Agent 编排见 `/r/langgraph/`；Java 生态对应框架见 `/r/spring-ai/`；工作流与编排对比见 `/r/process-engine/`。

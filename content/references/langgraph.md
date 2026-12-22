@@ -10,12 +10,13 @@ tags: ["ai", "langgraph", "agent", "state-machine", "workflow", "hitl", "python"
 summary: "LangGraph 有状态 Agent 图编排：StateGraph 节点与条件边、ReAct 闭环、Checkpointer 记忆持久化、interrupt 人工审批、Multi-Agent 与 LangGraph Studio 速查。"
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-17"
+updated_at: "2026-12-22"
 last_verified_at: null
 sources:
   - { id: "langgraph-docs", url: "https://docs.langchain.com/oss/python/langgraph/overview", label: "LangGraph Python 官方文档" }
   - { id: "langgraph-repo", url: "https://github.com/langchain-ai/langgraph", label: "langchain-ai/langgraph GitHub 仓库" }
   - { id: "runoob-langgraph", url: "https://www.runoob.com/ai-agent/langgraph-quick-start.html", label: "菜鸟教程 LangGraph 快速入门" }
+  - { id: "easy-langent", url: "https://github.com/datawhalechina/easy-langent", label: "Datawhale easy-langent 开源教程" }
 ---
 
 # LangGraph
@@ -73,6 +74,9 @@ builder.add_edge("reply", END)
 app = builder.compile()
 result = app.invoke({"messages": [("user", "你好 LangGraph")]})
 ```
+
+- **多字段流水线 State 技巧**：非对话类的多步骤工作流不一定只存 `messages`，可用 `class WorkflowState(TypedDict, total=False):` 定义可选中间字段，初始 `invoke({"topic": "..."})` 只需传入口参数，后续节点逐个回写新增字段。
+- **版本核验**：`langgraph` 模块本身无 `__version__` 属性，查看安装版本请用 `importlib.metadata.version("langgraph")`，并保持与 `langchain` 同为 `1.0+` 版本避免 API 不兼容。
 
 ## 状态设计、ReAct 闭环与持久化
 
@@ -234,9 +238,10 @@ langgraph dev
 | `interrupt()` 唤醒后前面外部请求被重复执行了两次 | `resume` 恢复时节点会从头重跑直到 `interrupt()` 处取值 | 将副作用操作移到 `interrupt()` 返回并校验通过之后执行，或拆分为独立下游节点 |
 
 ### 官方文档与延伸阅读
-<!--ref:card {"id":"official-links","kind":"note","priority":70,"width":"wide","source_ids":["langgraph-docs","langgraph-repo","runoob-langgraph"]} -->
+<!--ref:card {"id":"official-links","kind":"note","priority":70,"width":"wide","source_ids":["langgraph-docs","langgraph-repo","runoob-langgraph","easy-langent"]} -->
 
 - [LangGraph Python 官方文档](https://docs.langchain.com/oss/python/langgraph/overview)：StateGraph 核心概念、Persistence、Interrupts 与 Multi-Agent 专题。
 - [langchain-ai/langgraph GitHub 仓库](https://github.com/langchain-ai/langgraph)：源码、Checkpoint 生态包与示例 Notebooks。
 - [菜鸟教程 LangGraph 快速入门](https://www.runoob.com/ai-agent/langgraph-quick-start.html)：中文图结构、状态流转与最小可运行示例参考。
+- [Datawhale easy-langent](https://github.com/datawhalechina/easy-langent)：中文 LangChain / LangGraph 基础入门与多步状态工作流实践教程。
 - **关联速查**：模型/LCEL/Tool/RAG 基础组件见 `/r/langchain/`；流程引擎选型与区别见 `/r/process-engine/`；AI 应用编码规则见 `/r/agents-md/`。

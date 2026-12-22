@@ -10,7 +10,7 @@ tags: ["Python", "uv", "pip", "后端", "脚本"]
 aliases: ["python", "python3", "py", "uv", "pip", "venv", "pyproject.toml", "dataclass"]
 status: "reviewed"
 visibility: "public"
-updated_at: "2026-12-15"
+updated_at: "2026-12-22"
 last_verified_at: null
 sources:
   - { id: "py-docs", url: "https://docs.python.org/3/", label: "Python 3 官方文档" }
@@ -39,6 +39,22 @@ uv add httpx pydantic pytest
 # 3) 无需手动 source activate，直接在隔离环境中运行脚本或测试
 uv run python main.py
 uv run pytest -q
+```
+
+**国内 PyPI 镜像源配置（二选一，避免同一项目混用 `venv`、`conda` 与 `uv`）**：
+
+```toml
+# uv 镜像配置：Linux/macOS 写入 ~/.config/uv/uv.toml，Windows 写入 %AppData%\uv\uv.toml
+[[index]]
+url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple/"
+default = true
+```
+
+```sh
+# pip 永久配置清华源（备选中科大：https://mirrors.ustc.edu.cn/pypi/simple）
+pip config set global.index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
+# 仅单次命令临时加速
+pip install httpx -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
 ```
 
 ### 原生 `venv` + `pip` 与高频 CLI 命令速查表
@@ -134,6 +150,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 | `error: externally-managed-environment` | macOS Homebrew / 新版 Ubuntu 系统保护全局 Python（PEP 668） | 禁止直接 `pip install`，改用 `uv` 或先创建 `python3 -m venv .venv` |
 | 已用 `pip install` 但运行报 `ModuleNotFoundError` | `pip` 与 `python3` 不属于同一个解释器路径 | 用 `python3 -m pip install <pkg>` 或 `uv add <pkg>` 安装到当前环境 |
 | Windows 读取文件报 `UnicodeDecodeError: 'gbk'` | 未显式指定 UTF-8 编码 | 始终传入 `encoding="utf-8"`，或在运行前设 `PYTHONUTF8=1` |
+| Windows PowerShell 无法激活 `.venv` 或提示 `pip` 不是命令 | 脚本执行策略受限，或 Python 未加入 `PATH` | 管理员执行 `Set-ExecutionPolicy RemoteSigned`；安装依赖改用 `python -m pip` |
 | 列表作为默认参数出现跨实例共享污染 | 写了 `def add(x, items=[]):` 可变默认参数 | 改为 `items: list \| None = None` 并在函数内初始化，或用 `field(default_factory=list)` |
 | 多线程 CPU 计算速度没有随核数提升 | 受 CPython GIL 全局解释器锁限制 | CPU 密集用 `multiprocessing` / `ProcessPoolExecutor`；I/O 密集用 `asyncio` 或线程池 |
 
