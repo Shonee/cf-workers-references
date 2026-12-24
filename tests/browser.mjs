@@ -84,7 +84,7 @@ try {
   assert.equal(await page.locator('[data-category="web"] .topic').count(), 4);
   assert.equal(await page.locator('[data-category="ai"] .topic').count(), 23);
   assert.equal(await page.locator('[data-category="backend"] .topic').count(), 10);
-  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 13);
+  assert.equal(await page.locator('[data-category="platform"] .topic').count(), 14);
   assert.equal(await page.locator('.footer a[href*="github.com/Shonee"]').count(), 0);
   assert.equal(await page.locator('.footer-uptime').count(), 0);
   assert.doesNotMatch(await page.locator('.footer').textContent(), /构建|已稳定运行/);
@@ -144,6 +144,7 @@ try {
     ['google-flow', 'Google Flow'],
     ['google-flow-music', 'Google Flow Music'],
     ['notebooklm', 'NotebookLM'],
+    ['nas-google-drive', 'Google Drive'],
     ['intellij-idea', 'IntelliJ IDEA'],
     ['langchain', 'LangChain'],
     ['langfuse', 'Langfuse'],
@@ -454,6 +455,7 @@ try {
       '/r/google-flow/',
       '/r/google-flow-music/',
       '/r/notebooklm/',
+      '/r/nas-google-drive/',
       '/r/intellij-idea/',
       '/r/langchain/',
       '/r/langfuse/',
@@ -576,6 +578,7 @@ try {
     '/r/google-flow/',
     '/r/google-flow-music/',
     '/r/notebooklm/',
+    '/r/nas-google-drive/',
     '/r/langchain/',
     '/r/langfuse/',
     '/r/langgraph/',

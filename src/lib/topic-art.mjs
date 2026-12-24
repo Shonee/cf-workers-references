@@ -73,6 +73,7 @@ export const topicArt = {
   mcp: { glyph: 'MC', color: '#1f6468', name: 'MCP 与 Connector', badge: '协议', note: 'Streamable HTTP、OAuth 与连接器' },
   mv: { glyph: 'mv', color: '#2b5d66', name: 'mv', badge: '移动', note: '移动重命名、隐藏文件与防覆盖' },
   mysql: { icon: 'mysql', color: '#1d5b82', name: 'MySQL', badge: '8.4 LTS', note: '建表索引、InnoDB 事务与备份' },
+  'nas-google-drive': { glyph: 'GD', color: '#2b5f7a', name: 'Google Drive', badge: 'NAS', note: 'Drop-in 代理、Rclone 与 OpenList' },
   nextjs: { icon: 'nextjs', color: '#1f2937', name: 'Next.js', badge: 'React', note: 'App Router、RSC 与部署' },
   nodejs: { icon: 'nodejs', color: '#2d6a4f', name: 'Node.js', badge: 'LTS', note: 'fnm、ESM、事件循环与调优' },
   'notion-cli': { icon: 'notion', color: '#3b4252', name: 'Notion CLI', badge: 'API', note: 'Token、页面检索与社区 CLI' },
